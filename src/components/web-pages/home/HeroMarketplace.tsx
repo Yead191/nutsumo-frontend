@@ -64,8 +64,8 @@ export function HeroMarketplace({ popularCategories = [] }: HeroMarketplaceProps
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-16 sm:pt-36 sm:pb-20">
         <div className="max-w-2xl">
           <h1 className="font-display text-[40px] leading-[1.08] sm:text-6xl sm:leading-[1.05] font-semibold text-white! tracking-tight">
-            Our verified pros will{" "}
-            <span className="text-primary">take it from here</span>
+            Trust is earned through{" "}
+            <span className="text-primary">good work</span>
           </h1>
 
           <p className="mt-5 text-base sm:text-lg text-white/80 max-w-xl">
