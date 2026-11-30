@@ -20,6 +20,8 @@ export interface IPostJobService {
 export interface PostJobWizardProps {
   categories: IPostJobCategory[];
   initialServices?: IPostJobService[];
+  /** Pre-fill from a Nutsumo Assistant draft (?draft= on the page URL). */
+  initialDraft?: import("@/lib/job-draft").AssistantJobDraft | null;
 }
 
 export interface PostJobFormData {

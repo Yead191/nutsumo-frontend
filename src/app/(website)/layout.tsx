@@ -1,5 +1,6 @@
 import { Footer } from "@/components/layout/footer";
 import { NavServer } from "@/components/layout/NavServer";
+import { AssistantWidget } from "@/components/assistant/AssistantWidget";
 
 export default function WebsiteLayout({
   children,
@@ -11,6 +12,7 @@ export default function WebsiteLayout({
       <NavServer />
       <main className="flex-1">{children}</main>
       <Footer />
+      <AssistantWidget />
     </div>
   );
 }

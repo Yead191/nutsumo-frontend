@@ -35,6 +35,7 @@ const STEPS = [
 export function PostJobWizard({
   categories,
   initialServices = [],
+  initialDraft = null,
 }: PostJobWizardProps) {
   const router = useRouter();
 
@@ -42,16 +43,16 @@ export function PostJobWizard({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [formData, setFormData] = useState<PostJobFormData>({
-    title: "",
-    description: "",
-    category: "",
-    service: "",
-    serviceName: "",
+    title: initialDraft?.title ?? "",
+    description: initialDraft?.description ?? "",
+    category: initialDraft?.categoryId ?? "",
+    service: initialDraft?.serviceId ?? "",
+    serviceName: initialDraft?.serviceName ?? "",
     customServiceName: "",
-    location: "",
+    location: initialDraft?.location ?? "",
     postCode: "",
-    budget: "",
-    preferredDate: "",
+    budget: initialDraft?.budget ? String(initialDraft.budget) : "",
+    preferredDate: initialDraft?.preferredDate ?? "",
     images: [],
   });
 
@@ -189,6 +190,16 @@ export function PostJobWizard({
           </h1>
         </div>
       </div>
+
+      {initialDraft ? (
+        <div className="flex items-start gap-3 rounded-2xl bg-primary/5 p-4 text-sm text-title ring-1 ring-primary/20">
+          <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+          <p>
+            <strong className="font-semibold">Drafted by Nutsumo Assistant.</strong> We filled in what you told us.
+            Check each step, add photos if you like, and edit anything before you post.
+          </p>
+        </div>
+      ) : null}
 
       {/* STEPPER PROGRESS */}
       <div className="grid grid-cols-4 gap-2 sm:gap-4">

@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import getProfile from "@/helpers/next-fetch/core/getProfile";
 import { DashboardSidebar } from "@/components/layout/dashboard-sidebar";
 import { NavServer } from "@/components/layout/NavServer";
+import { AssistantWidget } from "@/components/assistant/AssistantWidget";
 
 const items = [
   { href: "/account/bookings", label: "My Bookings" },
@@ -40,6 +41,7 @@ export default async function UserDashboardLayout({
           {children}
         </div>
       </div>
+      <AssistantWidget />
     </div>
   );
 }
