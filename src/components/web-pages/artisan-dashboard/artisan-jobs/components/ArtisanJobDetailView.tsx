@@ -15,8 +15,6 @@ import {
   Wrench,
   CheckCircle2,
   AlertCircle,
-  Phone,
-  Mail,
   Loader2,
   Trash2,
   PackageCheck,
@@ -50,17 +48,23 @@ import {
   TOTAL_DEDUCTION_PERCENTAGE,
 } from "@/lib/taxCalculator";
 import { ImageLightboxModal } from "@/components/shared/ImageLightboxModal";
+import { ProTripCard } from "@/components/web-pages/live-tracking/ProTripCard";
+
+const TRACKABLE_BOOKING_STATUSES = ["CONFIRMED", "IN_PROGRESS", "REVISION_REQUESTED"];
 
 interface ArtisanJobDetailViewProps {
   job: IJobItem;
   existingQuotation?: IQuotationItem | null;
   booking?: IBookingItem | null;
+  /** Socket.IO origin for live location sharing. */
+  socketUrl?: string;
 }
 
 export function ArtisanJobDetailView({
   job,
   existingQuotation,
   booking,
+  socketUrl,
 }: ArtisanJobDetailViewProps) {
   const router = useRouter();
   const customerId =
@@ -576,6 +580,11 @@ export function ArtisanJobDetailView({
                 </StageNotice>
               ) : null}
 
+              {/* LIVE TRIP (on-site jobs): the card hides itself for remote jobs */}
+              {TRACKABLE_BOOKING_STATUSES.includes(booking.status) ? (
+                <ProTripCard bookingId={booking._id} socketUrl={socketUrl} />
+              ) : null}
+
               {/* CLIENT */}
               <section className="rounded-3xl border border-line bg-white p-6 shadow-2xs">
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted">Client</p>
@@ -588,20 +597,9 @@ export function ArtisanJobDetailView({
                     <p className="text-xs text-muted">Hired you for this job</p>
                   </div>
                 </div>
-                <div className="mt-4 space-y-2 text-sm">
-                  {booking.customer?.phone ? (
-                    <a href={`tel:${booking.customer.phone}`} className="flex items-center gap-2.5 text-copy hover:text-primary">
-                      <Phone className="h-4 w-4 text-muted" />
-                      {booking.customer.phone}
-                    </a>
-                  ) : null}
-                  {booking.customer?.email ? (
-                    <a href={`mailto:${booking.customer.email}`} className="flex min-w-0 items-center gap-2.5 text-copy hover:text-primary">
-                      <Mail className="h-4 w-4 shrink-0 text-muted" />
-                      <span className="truncate">{booking.customer.email}</span>
-                    </a>
-                  ) : null}
-                </div>
+                <p className="mt-4 text-xs leading-relaxed text-muted">
+                  Contact details stay private. Talk to your client through Nutsumo chat.
+                </p>
                 {customerId ? (
                   <Link
                     href={`/pro/messages?to=${customerId}&job=${job._id}`}

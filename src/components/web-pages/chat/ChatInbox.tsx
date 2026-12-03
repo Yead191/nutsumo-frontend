@@ -649,6 +649,13 @@ export function ChatInbox({
                                   {message.text}
                                 </p>
                               ) : null}
+                              {message.contactMasked ? (
+                                <p className={cn("mt-1 text-[10.5px] text-slate-400", mine ? "text-right" : "text-left")}>
+                                  {mine
+                                    ? "Contact details were hidden. Keep chats and payments on Nutsumo to stay protected."
+                                    : "Contact details were hidden by Nutsumo."}
+                                </p>
+                              ) : null}
                               <p className={cn("mt-1 flex items-center gap-1 text-[10.5px] text-slate-400", mine ? "justify-end" : "justify-start")}>
                                 {message.failed ? (
                                   <span className="font-semibold text-red-500">Not sent</span>

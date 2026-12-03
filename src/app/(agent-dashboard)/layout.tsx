@@ -15,6 +15,7 @@ const items = [
   { href: "/pro/messages", label: "Messages" },
   { href: "/pro/notifications", label: "Notifications" },
   { href: "/pro/reviews", label: "Reviews" },
+  { href: "/pro/referrals", label: "Refer & invite" },
   { href: "/pro/password", label: "Password" },
 ];
 

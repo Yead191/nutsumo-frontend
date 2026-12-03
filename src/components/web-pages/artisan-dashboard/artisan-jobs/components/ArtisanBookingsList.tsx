@@ -7,8 +7,7 @@ import {
   ArrowRight,
   ShieldCheck,
   User,
-  Phone,
-  Mail,
+  MessageSquare,
   Receipt,
   Clock,
   Briefcase,
@@ -48,8 +47,7 @@ export function ArtisanBookingsList({ bookings }: ArtisanBookingsListProps) {
         const jobTitle = booking.job?.title || "Contract Service";
         const location = booking.job?.location || "Accra, Ghana";
         const clientName = booking.customer?.name || "Verified Client";
-        const clientPhone = booking.customer?.phone;
-        const clientEmail = booking.customer?.email;
+        const clientId = booking.customer?._id;
 
         const scheduledDate = booking.startDate
           ? new Date(booking.startDate).toLocaleDateString(undefined, {
@@ -145,21 +143,14 @@ export function ArtisanBookingsList({ bookings }: ArtisanBookingsListProps) {
                   <User className="h-3.5 w-3.5 text-muted" />
                   <span>{clientName}</span>
                 </div>
-                {clientPhone ? (
-                  <div className="flex items-center gap-2 text-slate-700">
-                    <Phone className="h-3.5 w-3.5 text-muted" />
-                    <a href={`tel:${clientPhone}`} className="hover:text-primary transition-colors">
-                      {clientPhone}
-                    </a>
-                  </div>
-                ) : null}
-                {clientEmail ? (
-                  <div className="flex items-center gap-2 text-slate-700">
-                    <Mail className="h-3.5 w-3.5 text-muted" />
-                    <a href={`mailto:${clientEmail}`} className="hover:text-primary transition-colors">
-                      {clientEmail}
-                    </a>
-                  </div>
+                {clientId ? (
+                  <Link
+                    href={`/pro/messages?recipient=${clientId}`}
+                    className="inline-flex items-center gap-2 font-semibold text-primary hover:underline"
+                  >
+                    <MessageSquare className="h-3.5 w-3.5" />
+                    <span>Message client on Nutsumo</span>
+                  </Link>
                 ) : null}
               </div>
             </div>

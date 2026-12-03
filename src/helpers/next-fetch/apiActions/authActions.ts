@@ -17,10 +17,12 @@ export interface GoogleLoginResponseData {
  */
 export async function loginWithGoogle(
   idToken: string,
+  referralCode?: string,
 ): Promise<FetchResponse<GoogleLoginResponseData>> {
   return nextFetch<GoogleLoginResponseData>("/auth/google-login", {
     method: "POST",
-    body: { idToken },
+    // referralCode only matters when this creates a new account.
+    body: { idToken, ...(referralCode ? { referralCode } : {}) },
   });
 }
 

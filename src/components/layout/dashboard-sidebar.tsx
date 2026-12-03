@@ -14,6 +14,7 @@ import {
   Layers,
   Award,
   FileCheck,
+  Gift,
   KeyRound,
   LayoutDashboard,
   MessageSquare,
@@ -26,6 +27,7 @@ import { cn } from "@/lib/cn";
 
 function getSidebarIcon(label: string) {
   const norm = label.toLowerCase();
+  if (norm.includes("refer") || norm.includes("invite")) return Gift;
   if (norm.includes("booking")) return CalendarCheck;
   if (norm.includes("dashboard") || norm.includes("overview")) return LayoutDashboard;
   if (norm.includes("post")) return PlusCircle;

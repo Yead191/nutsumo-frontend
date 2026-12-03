@@ -59,11 +59,15 @@ export default async function ProJobDetailPage({ params }: ProJobDetailPageProps
       return bJobId === id;
     }) || null;
 
+  const socketUrl =
+    process.env.SOCKET_URL || new URL(process.env.BASE_URL || "http://localhost:5005").origin;
+
   return (
     <ArtisanJobDetailView
       job={job}
       existingQuotation={existingQuotation}
       booking={booking}
+      socketUrl={socketUrl}
     />
   );
 }

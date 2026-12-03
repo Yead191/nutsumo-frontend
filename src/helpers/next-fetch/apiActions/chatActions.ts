@@ -26,6 +26,8 @@ export interface IChatMessage {
   sender: string;
   text: string;
   images: string[];
+  /** Phone numbers, emails or messenger links were hidden by Nutsumo. */
+  contactMasked?: boolean;
   readBy: string[];
   createdAt: string;
 }

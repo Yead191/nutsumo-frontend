@@ -4,7 +4,6 @@ import {
   Calendar,
   MapPin,
   ShieldCheck,
-  Phone,
   MessageSquare,
   ArrowRight,
   Clock,
@@ -179,7 +178,7 @@ export function BookingCard({ booking }: BookingCardProps) {
                 )}
               </div>
               <p className="text-xs text-muted truncate">
-                {artisan?.phone || artisan?.email || "Hired Professional"}
+                Hired Professional
               </p>
             </div>
           </div>
@@ -197,16 +196,6 @@ export function BookingCard({ booking }: BookingCardProps) {
       {/* FOOTER ACTIONS */}
       <div className="mt-5 pt-4 border-t border-line/60 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          {artisan?.phone && (
-            <a
-              href={`tel:${artisan.phone}`}
-              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-1.5 text-xs font-semibold text-title hover:border-emerald-500 hover:text-emerald-700 transition-colors shadow-2xs"
-            >
-              <Phone className="h-3.5 w-3.5 text-emerald-600" />
-              <span>Call Pro</span>
-            </a>
-          )}
-
           <Link
             href={`/account/messages?recipient=${artisan?._id}`}
             className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-1.5 text-xs font-semibold text-title hover:border-[#FE375D] hover:text-[#FE375D] transition-colors shadow-2xs"

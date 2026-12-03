@@ -35,6 +35,8 @@ export interface PostJobFormData {
   postCode: string;
   latitude?: number;
   longitude?: number;
+  /** ON_SITE: the professional comes to the address (enables live tracking). */
+  workMode: "ON_SITE" | "REMOTE";
   budget: string;
   preferredDate: string;
   images: File[];

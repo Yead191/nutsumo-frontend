@@ -2,8 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { Eye, EyeOff, Loader2, ArrowRight, UserCheck, Wrench } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Eye, EyeOff, Loader2, ArrowRight, UserCheck, Wrench, Gift } from "lucide-react";
 import { toast } from "sonner";
 import { useGoogleLogin } from "@react-oauth/google";
 import { nextFetch } from "@/helpers/next-fetch/core/NextFetch";
@@ -11,10 +11,42 @@ import { loginWithGoogle } from "@/helpers/next-fetch/apiActions/authActions";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import Cookies from "js-cookie";
 import { cn } from "@/lib/cn";
+import {
+  clearReferralCode,
+  getReferralCode,
+  normalizeReferralCode,
+  saveReferralCode,
+} from "@/lib/referral";
+import { validateReferralCodeAction } from "@/helpers/next-fetch/apiActions/referralActions";
 
 export function SignupForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [role, setRole] = React.useState<"USER" | "ARTISAN">("USER");
+
+  // Referral: ?ref=CODE from an invite link (also remembered for 30 days).
+  const [referralCode, setReferralCode] = React.useState("");
+  const [referrerName, setReferrerName] = React.useState("");
+
+  React.useEffect(() => {
+    const fromUrl = normalizeReferralCode(searchParams.get("ref"));
+    if (fromUrl) saveReferralCode(fromUrl);
+    const code = fromUrl || getReferralCode();
+    if (!code) return;
+    let cancelled = false;
+    validateReferralCodeAction(code).then((res) => {
+      if (cancelled) return;
+      if (res?.success && res.data?.valid) {
+        setReferralCode(code);
+        setReferrerName(res.data.referrer?.name || "");
+      } else {
+        clearReferralCode();
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [searchParams]);
 
   // Form fields matching the mobile app screens
   const [name, setName] = React.useState("");
@@ -60,6 +92,7 @@ export function SignupForm() {
           phone: phone || undefined,
           role,
           trade: role === "ARTISAN" ? trade : undefined,
+          referralCode: referralCode || undefined,
         },
       });
 
@@ -81,6 +114,7 @@ export function SignupForm() {
         return;
       }
 
+      clearReferralCode();
       toast.success(
         res.message || "Account created! Please check your email for the verification code."
       );
@@ -100,8 +134,12 @@ export function SignupForm() {
   const handleGoogleSuccess = async (tokenResponse: any) => {
     try {
       setIsGoogleLoading(true);
-      const res = await loginWithGoogle(tokenResponse.access_token);
+      const res = await loginWithGoogle(
+        tokenResponse.access_token,
+        referralCode || undefined,
+      );
       if (res?.success) {
+        clearReferralCode();
         const token =
           (res.data as any)?.createToken ||
           (res.data as any)?.accessToken ||
@@ -191,6 +229,22 @@ export function SignupForm() {
           ? "Sign up to find trusted Job Seekers, compare quotes and manage your services with ease."
           : "Sign up as a Professional to showcase your skills  formal or informal  connect with clients, get verified, and grow your work."}
       </p>
+
+      {referralCode && (
+        <div className="mb-5 flex items-center gap-2.5 rounded-xl border border-primary/20 bg-smoke p-3 text-xs text-title">
+          <Gift className="h-4 w-4 shrink-0 text-primary" />
+          <span>
+            {referrerName ? (
+              <>
+                You were invited by <strong>{referrerName}</strong>.
+              </>
+            ) : (
+              "You're signing up with an invite."
+            )}{" "}
+            <span className="text-copy">Referral code {referralCode}</span>
+          </span>
+        </div>
+      )}
 
       {error && (
         <div className="mb-5 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-600 font-medium animate-in fade-in duration-200">

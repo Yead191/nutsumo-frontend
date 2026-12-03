@@ -51,6 +51,7 @@ export function PostJobWizard({
     customServiceName: "",
     location: initialDraft?.location ?? "",
     postCode: "",
+    workMode: "ON_SITE",
     budget: initialDraft?.budget ? String(initialDraft.budget) : "",
     preferredDate: initialDraft?.preferredDate ?? "",
     images: [],
@@ -113,6 +114,7 @@ export function PostJobWizard({
         description: formData.description.trim(),
         location: formData.location.trim(),
         budget: Number(formData.budget),
+        workMode: formData.workMode,
       };
 
       if (formData.category) jobJsonPayload.category = formData.category;
@@ -148,6 +150,7 @@ export function PostJobWizard({
       }
       dataPayload.append("location", formData.location.trim());
       if (formData.postCode) dataPayload.append("postCode", formData.postCode.trim());
+      dataPayload.append("workMode", formData.workMode);
       dataPayload.append("budget", String(Number(formData.budget)));
       if (formData.preferredDate) {
         dataPayload.append("preferredDate", new Date(formData.preferredDate).toISOString());
@@ -329,6 +332,36 @@ export function PostJobWizard({
               <p className="text-xs text-muted">
                 Location enables our automated matching engine to notify nearby verified pros.
               </p>
+            </div>
+
+            {/* On-site or remote */}
+            <div>
+              <label className="block text-xs font-semibold text-title mb-1.5">
+                How will the work be done?
+              </label>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" role="radiogroup">
+                {([
+                  { value: "ON_SITE", label: "At my location", hint: "The professional comes to you. You can follow their trip live." },
+                  { value: "REMOTE", label: "Remotely", hint: "No visit needed (e.g. online or delivered work)." },
+                ] as const).map((option) => {
+                  const active = formData.workMode === option.value;
+                  return (
+                    <button
+                      key={option.value}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => setFormData({ ...formData, workMode: option.value })}
+                      className={`rounded-xl border px-3.5 py-2.5 text-left transition-colors cursor-pointer ${
+                        active ? "border-primary bg-smoke" : "border-line bg-white hover:border-primary/50"
+                      }`}
+                    >
+                      <span className="block text-xs sm:text-sm font-semibold text-title">{option.label}</span>
+                      <span className="block text-[11px] text-muted">{option.hint}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Location */}

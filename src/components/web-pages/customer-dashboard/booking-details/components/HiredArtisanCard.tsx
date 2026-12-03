@@ -1,14 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ShieldCheck,
-  Phone,
-  Mail,
-  MessageSquare,
-  MapPin,
-  Star,
-  ExternalLink,
-} from "lucide-react";
+import { ShieldCheck, MessageSquare, MapPin, ExternalLink, Lock } from "lucide-react";
 import { getImageUrl } from "@/lib/getImageUrl";
 import type { IBookingUser } from "@/helpers/next-fetch/apiActions/bookingActions";
 
@@ -63,42 +55,18 @@ export function HiredArtisanCard({ artisan }: HiredArtisanCardProps) {
               <span>{artisan.location}</span>
             </p>
           )}
-
-          <div className="mt-2 flex flex-wrap gap-2 text-xs">
-            {artisan?.phone && (
-              <span className="text-muted">
-                Phone: <strong className="text-title">{artisan.phone}</strong>
-              </span>
-            )}
-            {artisan?.email && (
-              <span className="text-muted">
-                Email: <strong className="text-title">{artisan.email}</strong>
-              </span>
-            )}
-          </div>
         </div>
       </div>
 
       {/* QUICK ACTIONS ROW */}
       <div className="grid grid-cols-2 gap-3 pt-2">
-        {artisan?.phone ? (
-          <a
-            href={`tel:${artisan.phone}`}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-white hover:border-emerald-500 hover:text-emerald-700 py-2.5 text-xs font-semibold text-title shadow-2xs transition-colors"
-          >
-            <Phone className="h-4 w-4 text-emerald-600" />
-            <span>Direct Call</span>
-          </a>
-        ) : (
-          <button
-            type="button"
-            disabled
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-slate-50 py-2.5 text-xs font-semibold text-muted opacity-50"
-          >
-            <Phone className="h-4 w-4" />
-            <span>No Phone</span>
-          </button>
-        )}
+        <Link
+          href={`/job-seeker/${artisan?._id}`}
+          className="inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-white hover:border-primary hover:text-primary py-2.5 text-xs font-semibold text-title shadow-2xs transition-colors"
+        >
+          <ExternalLink className="h-4 w-4" />
+          <span>View profile</span>
+        </Link>
 
         <Link
           href={`/account/messages?recipient=${artisan?._id}`}
@@ -108,6 +76,14 @@ export function HiredArtisanCard({ artisan }: HiredArtisanCardProps) {
           <span>Chat on Nutsumo</span>
         </Link>
       </div>
+
+      <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-muted">
+        <Lock className="mt-0.5 h-3 w-3 shrink-0" />
+        <span>
+          Contact details stay private. Keep messages and payments on Nutsumo so your
+          escrow protection and dispute support apply.
+        </span>
+      </p>
     </div>
   );
 }

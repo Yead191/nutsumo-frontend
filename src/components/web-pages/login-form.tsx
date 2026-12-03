@@ -10,6 +10,7 @@ import { useGoogleLogin } from "@react-oauth/google";
 import { nextFetch } from "@/helpers/next-fetch/core/NextFetch";
 import { loginWithGoogle } from "@/helpers/next-fetch/apiActions/authActions";
 import { GoogleIcon } from "@/components/ui/google-icon";
+import { clearReferralCode, getReferralCode } from "@/lib/referral";
 
 export function LoginForm() {
   const router = useRouter();
@@ -117,8 +118,13 @@ export function LoginForm() {
   const handleGoogleSuccess = async (tokenResponse: any) => {
     try {
       setIsGoogleLoading(true);
-      const res = await loginWithGoogle(tokenResponse.access_token);
+      // A saved invite code only counts if Google creates a new account.
+      const res = await loginWithGoogle(
+        tokenResponse.access_token,
+        getReferralCode() || undefined,
+      );
       if (res?.success) {
+        clearReferralCode();
         const token =
           (res.data as any)?.createToken ||
           (res.data as any)?.accessToken ||
