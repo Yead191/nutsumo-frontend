@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getJobDetailsAction } from "@/helpers/next-fetch/apiActions/jobActions";
 import { getMyQuotationsAction } from "@/helpers/next-fetch/apiActions/quotationActions";
 import { getMyBookingsAction } from "@/helpers/next-fetch/apiActions/bookingActions";
+import { getFeeRatesAction } from "@/helpers/next-fetch/apiActions/settingsActions";
 import { ArtisanJobDetailView } from "@/components/web-pages/artisan-dashboard/artisan-jobs/components/ArtisanJobDetailView";
 
 interface ProJobDetailPageProps {
@@ -29,10 +30,11 @@ export async function generateMetadata({
 export default async function ProJobDetailPage({ params }: ProJobDetailPageProps) {
   const { id } = await params;
 
-  const [jobRes, quotesRes, bookingsRes] = await Promise.all([
+  const [jobRes, quotesRes, bookingsRes, feeRates] = await Promise.all([
     getJobDetailsAction(id),
     getMyQuotationsAction(),
     getMyBookingsAction(),
+    getFeeRatesAction(),
   ]);
 
   if (!jobRes.success || !jobRes.data) {
@@ -68,6 +70,7 @@ export default async function ProJobDetailPage({ params }: ProJobDetailPageProps
       existingQuotation={existingQuotation}
       booking={booking}
       socketUrl={socketUrl}
+      feeRates={feeRates}
     />
   );
 }

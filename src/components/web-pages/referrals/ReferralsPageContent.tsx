@@ -1,13 +1,20 @@
+import { cookies } from "next/headers";
 import {
-  getMyReferralSummaryAction,
+  getMyReferralDashboardAction,
   getMyReferralsAction,
+  type ReferralRole,
 } from "@/helpers/next-fetch/apiActions/referralActions";
 import { ReferralsView } from "./ReferralsView";
 
 /** Server part shared by /account/referrals and /pro/referrals. */
-export async function ReferralsPageContent() {
+export async function ReferralsPageContent({ fallbackRole }: { fallbackRole: ReferralRole }) {
+  const cookieRole = (await cookies()).get("role")?.value;
+  // NUTSUMO_BALANCE withdrawals depend on the account's current role, not the URL.
+  const role: ReferralRole =
+    cookieRole === "ARTISAN" || cookieRole === "USER" ? cookieRole : fallbackRole;
+
   const [summary, list] = await Promise.all([
-    getMyReferralSummaryAction(),
+    getMyReferralDashboardAction(),
     getMyReferralsAction({ page: 1, limit: 10 }),
   ]);
 
@@ -22,6 +29,7 @@ export async function ReferralsPageContent() {
   return (
     <ReferralsView
       summary={summary.data}
+      role={role}
       initialReferrals={list.success && Array.isArray(list.data) ? list.data : []}
       initialPagination={list.pagination}
     />

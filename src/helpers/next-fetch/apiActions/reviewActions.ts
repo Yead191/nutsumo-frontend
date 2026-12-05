@@ -52,6 +52,8 @@ export interface IReviewItem {
   qualityRating?: number | null;
   communicationRating?: number | null;
   timelinessRating?: number | null;
+  professionalismRating?: number | null;
+  valueRating?: number | null;
   reply?: IReviewReply | null;
   isPublic: boolean;
   status: "ACTIVE" | "FLAGGED" | "HIDDEN";
@@ -69,6 +71,8 @@ export interface IReviewSummary {
     "2": number;
     "1": number;
   };
+  /** Per-criterion averages over the five review criteria. */
+  criteria?: import("@/lib/reviewCriteria").ICriterionAverage[];
 }
 
 export interface IArtisanReviewsResponse {
@@ -83,6 +87,8 @@ export interface ICreateReviewPayload {
   qualityRating?: number;
   communicationRating?: number;
   timelinessRating?: number;
+  professionalismRating?: number;
+  valueRating?: number;
 }
 
 export interface IGetReviewsParams {

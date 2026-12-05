@@ -1,9 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { Star, X, Loader2, CheckCircle2, ShieldCheck, ThumbsUp, MessageSquare, Clock, Award } from "lucide-react";
+import { Star, X, Loader2, CheckCircle2, ShieldCheck, ThumbsUp } from "lucide-react";
 import { toast } from "sonner";
 import { confirmBookingCompletionAction } from "@/helpers/next-fetch/apiActions/bookingActions";
+import {
+  REVIEW_CRITERIA,
+  averageOfCriteria,
+  type ReviewCriteriaScores,
+  type ReviewCriterionKey,
+} from "@/lib/reviewCriteria";
 
 interface ConfirmCompletionModalProps {
   bookingId: string;
@@ -12,37 +18,45 @@ interface ConfirmCompletionModalProps {
   onSuccess: () => void;
 }
 
+function verdict(score: number) {
+  if (score >= 4.5) return "Exceptional";
+  if (score >= 3.5) return "Good";
+  if (score >= 2.5) return "Average";
+  return "Below expectations";
+}
+
 export function ConfirmCompletionModal({
   bookingId,
   isOpen,
   onClose,
   onSuccess,
 }: ConfirmCompletionModalProps) {
-  const [rating, setRating] = useState<number>(5);
-  const [hoverRating, setHoverRating] = useState<number>(0);
+  const [scores, setScores] = useState<ReviewCriteriaScores>({});
+  const [hover, setHover] = useState<{ key: ReviewCriterionKey; value: number } | null>(null);
   const [feedback, setFeedback] = useState("");
-
-  // Detailed sub-ratings
-  const [qualityRating, setQualityRating] = useState<number>(5);
-  const [communicationRating, setCommunicationRating] = useState<number>(5);
-  const [timelinessRating, setTimelinessRating] = useState<number>(5);
-  const [showDetailedRatings, setShowDetailedRatings] = useState(false);
-
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (!isOpen) return null;
 
+  const overall = averageOfCriteria(scores);
+  const scoredCount = REVIEW_CRITERIA.filter((c) => (scores[c.key] ?? 0) > 0).length;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (overall === null) {
+      toast.error("Please score all five criteria.");
+      return;
+    }
     setIsSubmitting(true);
     try {
       const res = await confirmBookingCompletionAction(bookingId, {
-        rating,
+        rating: overall,
         feedback: feedback.trim() || undefined,
+        ...(scores as Record<ReviewCriterionKey, number>),
       });
 
       if (res.success) {
-        toast.success("Work confirmed & approved! Escrow released to payout 🎉");
+        toast.success("Job confirmed. The payout goes to the professional after the final check.");
         onSuccess();
         onClose();
       } else {
@@ -55,50 +69,19 @@ export function ConfirmCompletionModal({
     }
   };
 
-  const renderStarRow = (
-    value: number,
-    onChange: (val: number) => void,
-    label: string,
-    Icon: any = Star,
-  ) => (
-    <div className="flex items-center justify-between py-1.5 border-b border-line/60 last:border-none">
-      <span className="text-xs font-medium text-title flex items-center gap-1.5">
-        <Icon className="h-3.5 w-3.5 text-primary" />
-        <span>{label}</span>
-      </span>
-      <div className="flex items-center gap-1">
-        {[1, 2, 3, 4, 5].map((star) => (
-          <button
-            key={star}
-            type="button"
-            onClick={() => onChange(star)}
-            className="p-1 hover:scale-110 transition-transform cursor-pointer"
-          >
-            <Star
-              className={`h-4 w-4 ${
-                star <= value ? "fill-amber-400 text-amber-400" : "text-slate-300"
-              }`}
-            />
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Backdrop */}
       <div
         className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
         onClick={!isSubmitting ? onClose : undefined}
       />
 
-      {/* Modal Dialog */}
       <div className="relative w-full max-w-lg rounded-3xl bg-white p-6 sm:p-8 shadow-2xl border border-line z-10 animate-in fade-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
         <button
           type="button"
           disabled={isSubmitting}
           onClick={onClose}
+          aria-label="Close"
           className="absolute right-4 top-4 grid h-8 w-8 place-items-center rounded-full text-muted hover:bg-smoke hover:text-title transition-colors cursor-pointer"
         >
           <X className="h-4 w-4" />
@@ -109,88 +92,75 @@ export function ConfirmCompletionModal({
             <CheckCircle2 className="h-6 w-6 stroke-[2]" />
           </div>
           <div>
-            <h3 className="font-display text-lg font-bold text-title">
-              Confirm Completion & Release Escrow
-            </h3>
+            <h3 className="font-display text-lg font-bold text-title">Confirm the job is done</h3>
             <p className="text-xs text-muted">
-              Rate your professional and authorize the final milestone payout.
+              Rate the professional on five points. Your review helps other clients choose.
             </p>
           </div>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* OVERALL RATING */}
-          <div className="rounded-2xl border border-line bg-smoke/40 p-4 text-center space-y-2">
-            <label className="block text-xs font-bold text-title">
-              Overall Satisfaction Rating
-            </label>
-            <div className="flex items-center justify-center gap-2">
-              {[1, 2, 3, 4, 5].map((star) => (
-                <button
-                  key={star}
-                  type="button"
-                  onClick={() => setRating(star)}
-                  onMouseEnter={() => setHoverRating(star)}
-                  onMouseLeave={() => setHoverRating(0)}
-                  className="grid h-10 w-10 place-items-center rounded-xl hover:bg-amber-50 transition-colors cursor-pointer"
-                >
-                  <Star
-                    className={`h-7 w-7 transition-all ${
-                      (hoverRating || rating) >= star
-                        ? "fill-amber-400 text-amber-400 scale-110"
-                        : "text-slate-300"
-                    }`}
-                  />
-                </button>
-              ))}
-            </div>
-            <span className="text-xs font-extrabold text-title">
-              {hoverRating || rating} / 5 Stars ·{" "}
-              {(hoverRating || rating) === 5
-                ? "Exceptional Service"
-                : (hoverRating || rating) === 4
-                  ? "Good Experience"
-                  : (hoverRating || rating) === 3
-                    ? "Average"
-                    : "Below Expectations"}
-            </span>
+          {/* FIVE CRITERIA */}
+          <div className="rounded-2xl border border-line bg-white divide-y divide-line/60">
+            {REVIEW_CRITERIA.map((criterion) => {
+              const value = scores[criterion.key] ?? 0;
+              const shown = hover?.key === criterion.key ? hover.value : value;
+              return (
+                <div key={criterion.key} className="flex items-center justify-between gap-3 px-4 py-2.5">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-title">{criterion.label}</p>
+                    <p className="text-[11px] text-muted">{criterion.hint}</p>
+                  </div>
+                  <div className="flex shrink-0 items-center" role="radiogroup" aria-label={criterion.label}>
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <button
+                        key={star}
+                        type="button"
+                        role="radio"
+                        aria-checked={value === star}
+                        aria-label={`${star} star${star > 1 ? "s" : ""}`}
+                        onClick={() => setScores((s) => ({ ...s, [criterion.key]: star }))}
+                        onMouseEnter={() => setHover({ key: criterion.key, value: star })}
+                        onMouseLeave={() => setHover(null)}
+                        className="p-1 hover:scale-110 transition-transform cursor-pointer"
+                      >
+                        <Star
+                          className={`h-5 w-5 ${
+                            star <= shown ? "fill-amber-400 text-amber-400" : "text-slate-300"
+                          }`}
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
           </div>
 
-          {/* DETAILED RATINGS TOGGLE */}
-          <div className="border border-line/80 rounded-2xl p-3.5 bg-white">
-            <button
-              type="button"
-              onClick={() => setShowDetailedRatings(!showDetailedRatings)}
-              className="w-full flex items-center justify-between text-xs font-semibold text-title cursor-pointer"
-            >
-              <span className="flex items-center gap-1.5">
-                <Award className="h-4 w-4 text-primary" />
-                <span>Rate specific aspects (Quality, Communication, Timeliness)</span>
+          {/* OVERALL */}
+          <div className="flex items-center justify-between rounded-2xl bg-smoke/60 px-4 py-3">
+            <span className="text-xs font-semibold text-title">Overall rating</span>
+            {overall !== null ? (
+              <span className="flex items-center gap-1.5 text-sm font-bold text-title">
+                <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                {overall.toFixed(1)} / 5 · {verdict(overall)}
               </span>
-              <span className="text-primary font-bold">
-                {showDetailedRatings ? "Hide" : "Expand"}
-              </span>
-            </button>
-
-            {showDetailedRatings && (
-              <div className="mt-3 pt-3 border-t border-line/60 space-y-1">
-                {renderStarRow(qualityRating, setQualityRating, "Quality of Work", Award)}
-                {renderStarRow(communicationRating, setCommunicationRating, "Communication", MessageSquare)}
-                {renderStarRow(timelinessRating, setTimelinessRating, "Timeliness & Punctuality", Clock)}
-              </div>
+            ) : (
+              <span className="text-xs text-muted">{scoredCount} of 5 scored</span>
             )}
           </div>
 
           {/* FEEDBACK COMMENT */}
           <div>
-            <label className="block text-xs font-semibold text-title mb-1.5">
-              Review & Testimonial <span className="text-muted font-normal">(Optional)</span>
+            <label htmlFor="review-feedback" className="block text-xs font-semibold text-title mb-1.5">
+              Your review <span className="text-muted font-normal">(optional)</span>
             </label>
             <textarea
+              id="review-feedback"
               rows={3}
               value={feedback}
               onChange={(e) => setFeedback(e.target.value)}
-              placeholder="Share what impressed you most with this professional to help other clients..."
+              placeholder="What went well? What could be better?"
               className="w-full rounded-2xl border border-line bg-smoke/40 p-3 text-xs sm:text-sm text-title placeholder:text-muted focus:bg-white focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
             />
           </div>
@@ -199,11 +169,12 @@ export function ConfirmCompletionModal({
           <div className="rounded-2xl bg-emerald-50/70 p-3.5 border border-emerald-100 text-xs text-emerald-950 flex items-start gap-2.5">
             <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
             <p className="leading-relaxed">
-              By confirming, you acknowledge that you have inspected the delivered work and authorize the platform to disburse the held escrow funds to the professional.
+              By confirming, you say you have inspected the work and are happy with it. Nutsumo
+              then releases the escrow payment to the professional. If something is wrong, request
+              a revision instead.
             </p>
           </div>
 
-          {/* ACTIONS */}
           <div className="flex items-center justify-end gap-3 pt-2">
             <button
               type="button"
@@ -215,18 +186,18 @@ export function ConfirmCompletionModal({
             </button>
             <button
               type="submit"
-              disabled={isSubmitting}
-              className="inline-flex items-center gap-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 text-xs sm:text-sm font-bold shadow-md transition-all hover:scale-[1.02] cursor-pointer disabled:opacity-50"
+              disabled={isSubmitting || overall === null}
+              className="inline-flex items-center gap-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 text-xs sm:text-sm font-bold shadow-md transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Releasing Escrow...</span>
+                  <span>Confirming…</span>
                 </>
               ) : (
                 <>
                   <ThumbsUp className="h-4 w-4" />
-                  <span>Confirm & Release Escrow</span>
+                  <span>Confirm &amp; release payment</span>
                 </>
               )}
             </button>

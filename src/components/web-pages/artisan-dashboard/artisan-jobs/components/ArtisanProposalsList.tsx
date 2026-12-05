@@ -25,9 +25,10 @@ import {
 import { WithdrawProposalModal } from "./WithdrawProposalModal";
 import { getImageUrl } from "@/lib/getImageUrl";
 import {
-  ARTISAN_NET_PAYOUT_PERCENTAGE,
   calculateFeeBreakdown,
-  TOTAL_DEDUCTION_PERCENTAGE,
+  DEFAULT_FEE_RATES,
+  totalDeductionRate,
+  type IFeeRates,
 } from "@/lib/taxCalculator";
 import type { IQuotationItem, IBookingItem } from "../types";
 
@@ -35,6 +36,8 @@ interface ArtisanProposalsListProps {
   quotations: IQuotationItem[];
   bookings?: IBookingItem[];
   onViewContract?: () => void;
+  /** Live tax/fee rates (admin-configured). */
+  feeRates?: IFeeRates;
 }
 
 type ProposalSubFilter =
@@ -228,7 +231,11 @@ export function ArtisanProposalsList({
   quotations = [],
   bookings = [],
   onViewContract,
+  feeRates = DEFAULT_FEE_RATES,
 }: ArtisanProposalsListProps) {
+  const deductionPct = totalDeductionRate(feeRates);
+  const netPct = Number((100 - deductionPct).toFixed(2));
+  const pctOf = (n: number) => `${Number(n.toFixed(2))}%`;
   const router = useRouter();
   const [subFilter, setSubFilter] = useState<ProposalSubFilter>("ALL");
   const [expandedMessages, setExpandedMessages] = useState<
@@ -343,7 +350,7 @@ export function ArtisanProposalsList({
             const matchingBooking = statusInfo.matchingBooking;
 
             const proposedAmount = quotation.proposedAmount || 0;
-            const feeBreakdown = calculateFeeBreakdown(proposedAmount);
+            const feeBreakdown = calculateFeeBreakdown(proposedAmount, feeRates);
 
             const isMessageLong = (quotation.message || "").length > 180;
             const isExpanded = Boolean(expandedMessages[quotation._id]);
@@ -471,8 +478,8 @@ export function ArtisanProposalsList({
                       </span>
                     </div>
                     <div className="border-x border-line/70">
-                      <span className="block text-[10px] text-muted font-medium uppercase" title="VAT 15%, NHIL 2.5%, GETFund 2.5%, platform fee 2.5%">
-                        Deductions ({TOTAL_DEDUCTION_PERCENTAGE}%)
+                      <span className="block text-[10px] text-muted font-medium uppercase" title="Statutory taxes (VAT, NHIL, GETFund) plus the Nutsumo platform fee">
+                        Deductions ({deductionPct}%)
                       </span>
                       <span className="font-semibold text-rose-600">
                         -GH₵{feeBreakdown.totalDeductions.toFixed(2)}
@@ -480,7 +487,7 @@ export function ArtisanProposalsList({
                     </div>
                     <div>
                       <span className="block text-[10px] text-emerald-700 font-semibold uppercase">
-                        Net Take-Home ({ARTISAN_NET_PAYOUT_PERCENTAGE}%)
+                        Net Take-Home ({netPct}%)
                       </span>
                       <span className="font-bold text-emerald-700">
                         GH₵{feeBreakdown.netPayoutAmount.toFixed(2)}
@@ -488,13 +495,13 @@ export function ArtisanProposalsList({
                     </div>
                   </div>
                   <div className="text-[10px] text-muted text-center pt-1.5 border-t border-line/40 flex items-center justify-center gap-2 flex-wrap font-medium">
-                    <span>VAT 15%: -GH₵{feeBreakdown.vatAmount.toFixed(2)}</span>
+                    <span>VAT {pctOf(feeBreakdown.vatRate)}: -GH₵{feeBreakdown.vatAmount.toFixed(2)}</span>
                     <span className="text-line">•</span>
-                    <span>NHIL 2.5%: -GH₵{feeBreakdown.nhilAmount.toFixed(2)}</span>
+                    <span>NHIL {pctOf(feeBreakdown.nhilRate)}: -GH₵{feeBreakdown.nhilAmount.toFixed(2)}</span>
                     <span className="text-line">•</span>
-                    <span>GETFund 2.5%: -GH₵{feeBreakdown.getFundLevyAmount.toFixed(2)}</span>
+                    <span>GETFund {pctOf(feeBreakdown.getFundLevyRate)}: -GH₵{feeBreakdown.getFundLevyAmount.toFixed(2)}</span>
                     <span className="text-line">•</span>
-                    <span>Platform 2.5%: -GH₵{feeBreakdown.platformServiceFeeAmount.toFixed(2)}</span>
+                    <span>Platform fee {pctOf(feeBreakdown.platformServiceFeeRate)}: -GH₵{feeBreakdown.platformServiceFeeAmount.toFixed(2)}</span>
                   </div>
                 </div>
 

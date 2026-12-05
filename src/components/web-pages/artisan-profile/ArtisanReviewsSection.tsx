@@ -12,6 +12,8 @@ import {
 import { getImageUrl } from "@/lib/getImageUrl";
 import type { IArtisanReviewData } from "@/helpers/next-fetch/apiActions/marketplaceActions";
 import { formatDate } from "@/hooks/formatDate";
+import { ReviewCriteriaScores } from "@/components/shared/ReviewCriteriaScores";
+import { averagesToScores, criteriaAverages } from "@/lib/reviewCriteria";
 
 interface ArtisanReviewsSectionProps {
   reviewData?: IArtisanReviewData;
@@ -108,6 +110,21 @@ export function ArtisanReviewsSection({
           ))}
         </div>
       </div>
+
+      {/* 1b. FIVE-CRITERIA AVERAGES */}
+      {(() => {
+        const criteria =
+          reviewData?.summary?.criteria && reviewData.summary.criteria.length > 0
+            ? reviewData.summary.criteria
+            : criteriaAverages(reviews);
+        if (!criteria.some((c) => c.count > 0)) return null;
+        return (
+          <div className="pb-8 border-b border-slate-100">
+            <h3 className="font-display text-sm font-bold text-title mb-3">How clients rate this professional</h3>
+            <ReviewCriteriaScores scores={averagesToScores(criteria)} className="max-w-xl" />
+          </div>
+        );
+      })()}
 
       {/* 2. REVIEWS LIST */}
       <div className="space-y-6">
@@ -206,8 +223,10 @@ export function ArtisanReviewsSection({
 
                   {/* Review Comment */}
                   <p className="text-xs sm:text-sm text-copy leading-relaxed">
-                    "{rev.comment}"
+                    &ldquo;{rev.comment}&rdquo;
                   </p>
+
+                  <ReviewCriteriaScores scores={rev} compact className="max-w-md" />
 
                   {/* Official Artisan Reply Box */}
                   {rev.reply?.comment && (

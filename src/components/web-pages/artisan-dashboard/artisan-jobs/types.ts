@@ -8,6 +8,8 @@ export type { IQuotationItem, IBookingItem, IJobItem, IPaginationData };
 export type ArtisanJobsTab = "proposals" | "bookings" | "leads";
 
 export interface ArtisanJobsManagerProps {
+  /** Live tax/fee rates (admin-configured). */
+  feeRates?: import("@/lib/taxCalculator").IFeeRates;
   initialQuotations: IQuotationItem[];
   initialBookings: IBookingItem[];
   availableJobs: IJobItem[];

@@ -17,6 +17,7 @@ import {
 import { toast } from "sonner";
 import { cn } from "@/lib/cn";
 import { acquireChatSocket, CHAT_EVENTS } from "@/lib/chat-socket";
+import { CallButtons } from "@/components/call/CallButtons";
 import {
   getConversationsAction,
   getMessagesAction,
@@ -575,6 +576,15 @@ export function ChatInbox({
                   <Briefcase className="h-3.5 w-3.5 shrink-0" />
                   <span className="truncate">{active.job.title}</span>
                 </Link>
+              ) : null}
+              {activeOther?._id ? (
+                <CallButtons
+                  calleeId={activeOther._id}
+                  name={activeOther.name}
+                  image={activeOther.image}
+                  role={activeOther.role}
+                  conversationId={active._id}
+                />
               ) : null}
             </header>
 

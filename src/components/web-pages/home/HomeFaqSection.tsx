@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { fillFees } from "@/lib/feeCopy";
+import { useFeeRates } from "@/hooks/useFeeRates";
 import { ChevronDown, HelpCircle } from "lucide-react";
 import type { IFaqItem } from "@/helpers/next-fetch/apiActions/marketplaceActions";
 
@@ -10,6 +12,7 @@ interface HomeFaqSectionProps {
 
 export function HomeFaqSection({ faqs = [] }: HomeFaqSectionProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const rates = useFeeRates();
 
   const fallbackFaqs = [
     {
@@ -20,9 +23,9 @@ export function HomeFaqSection({ faqs = [] }: HomeFaqSectionProps) {
     },
     {
       _id: "faq-2",
-      question: "What is the 22.5% fee shown on quotations?",
+      question: "What is the {total} fee shown on quotations?",
       answer:
-        "Every quote shows the full 22.5%: VAT 15%, NHIL 2.5%, GETFund 2.5%, and a 2.5% Nutsumo platform fee. Clients pay the agreed contract price. Workers and professionals receive 77.5% in their Nutsumo balance and withdraw it to a bank account or mobile money.",
+        "Every quote shows the full {total}: VAT {vat}, NHIL {nhil}, GETFund {getFund}, and a {platform} Nutsumo platform fee. Clients pay the agreed contract price. Workers and professionals receive {net} in their Nutsumo balance and withdraw it to a bank account or mobile money.",
     },
     {
       _id: "faq-3",
@@ -81,7 +84,7 @@ export function HomeFaqSection({ faqs = [] }: HomeFaqSectionProps) {
                   className="w-full flex items-center justify-between gap-4 p-5 sm:p-6 text-left cursor-pointer hover:bg-slate-50/70 transition-colors"
                 >
                   <span className="font-display text-sm sm:text-base font-bold text-title">
-                    {item.question}
+                    {fillFees(item.question, rates)}
                   </span>
                   <div
                     className={`grid h-8 w-8 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-600 transition-transform duration-200 ${
@@ -94,7 +97,7 @@ export function HomeFaqSection({ faqs = [] }: HomeFaqSectionProps) {
 
                 {isOpen && (
                   <div className="px-5 pb-5 sm:px-6 sm:pb-6 pt-0 border-t border-slate-100 text-xs sm:text-sm text-copy leading-relaxed font-sans animate-in fade-in duration-200">
-                    <p className="pt-3">{item.answer}</p>
+                    <p className="pt-3">{fillFees(item.answer, rates)}</p>
                   </div>
                 )}
               </div>

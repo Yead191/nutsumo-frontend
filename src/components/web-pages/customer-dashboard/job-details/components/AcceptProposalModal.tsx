@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { CheckCircle2, ShieldCheck, X, Loader2, DollarSign, Calendar } from "lucide-react";
+import { CheckCircle2, ShieldCheck, X, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { getImageUrl } from "@/lib/getImageUrl";
 import type { IQuotationItem } from "@/helpers/next-fetch/apiActions/quotationActions";
@@ -143,7 +143,8 @@ export function AcceptProposalModal({
             </div>
 
             <p className="text-[10px] text-muted pt-1">
-              * The artisan's payout later deducts VAT 15%, NHIL 2.5%, GETFund 2.5%, and a 2.5% platform fee. You pay the quoted amount.
+              * Statutory taxes (VAT, NHIL, GETFund) and the Nutsumo platform fee come out of the professional&apos;s payout, not on top of your price.
+              {" "}You pay the quoted amount.
             </p>
           </div>
 

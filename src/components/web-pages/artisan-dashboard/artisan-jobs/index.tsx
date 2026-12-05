@@ -22,6 +22,7 @@ export function ArtisanJobsManager({
   availableJobs = [],
   pagination,
   initialParams,
+  feeRates,
 }: ArtisanJobsManagerProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -201,12 +202,13 @@ export function ArtisanJobsManager({
             <ArtisanProposalsList
               quotations={initialQuotations}
               bookings={initialBookings}
+              feeRates={feeRates}
               onViewContract={() => handleTabChange("bookings")}
             />
           )}
 
           {activeTab === "bookings" && (
-            <ArtisanBookingsList bookings={initialBookings} />
+            <ArtisanBookingsList bookings={initialBookings} feeRates={feeRates} />
           )}
 
           {activeTab === "leads" && (

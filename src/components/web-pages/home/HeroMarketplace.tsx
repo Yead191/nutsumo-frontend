@@ -64,13 +64,18 @@ export function HeroMarketplace({ popularCategories = [] }: HeroMarketplaceProps
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-16 sm:pt-36 sm:pb-20">
         <div className="max-w-2xl">
           <h1 className="font-display text-[40px] leading-[1.08] sm:text-6xl sm:leading-[1.05] font-semibold text-white! tracking-tight">
-            Trust is earned through{" "}
-            <span className="text-primary">good work</span>
+            Find the right person for{" "}
+            <span className="text-primary">every job</span>
           </h1>
 
-          <p className="mt-5 text-base sm:text-lg text-white/80 max-w-xl">
-            Chefs, drivers, nannies, tradespeople, office and creative talent 
-            hire with confidence and pay only when the job is done.
+          <p className="mt-4 font-display text-lg sm:text-2xl font-medium text-white/95">
+            Trust is earned through good work.
+          </p>
+
+          <p className="mt-3 text-base sm:text-lg text-white/80 max-w-xl">
+            Post a job for free, compare quotes from identity-verified chefs, drivers,
+            nannies, tradespeople, office and creative talent, and pay into escrow.
+            The professional is paid only when you confirm the job is done.
           </p>
 
           {/* Search */}

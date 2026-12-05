@@ -76,8 +76,26 @@ export interface IBookingItem {
   platformCommissionRate?: number;
   platformServiceFeeRate?: number;
   platformServiceFeeAmount?: number;
+  /** Taxes only (VAT + NHIL + GETFund). */
+  statutoryLevyRate?: number | null;
+  statutoryLevyAmount?: number | null;
   platformFee?: number;
   artisanPayoutAmount?: number;
+  /**
+   * Legacy only: old bookings may carry a referral discount covered by
+   * Nutsumo (the customer paid amountPayable). New bookings never get one.
+   */
+  discountAmount?: number;
+  amountPayable?: number | null;
+  disputeStatus?: "NONE" | "OPEN" | "RESOLVED";
+  disputeResolution?: {
+    decision: "RELEASE_TO_ARTISAN" | "REFUND_CUSTOMER" | "RESUME_WORK";
+    notes?: string;
+    refundAmount?: number;
+    resolvedAt?: string | null;
+  } | null;
+  refundAmount?: number;
+  cancelledAt?: string | null;
   stripeSessionId?: string;
   startDate?: string | null;
   completionDate?: string | null;
@@ -278,7 +296,15 @@ export async function disputeBookingAction(
  */
 export async function confirmBookingCompletionAction(
   bookingId: string,
-  payload: { rating?: number; feedback?: string },
+  payload: {
+    rating?: number;
+    feedback?: string;
+    qualityRating?: number;
+    communicationRating?: number;
+    timelinessRating?: number;
+    professionalismRating?: number;
+    valueRating?: number;
+  },
 ): Promise<FetchResponse<IBookingItem>> {
   const res = await nextFetch<IBookingItem>(
     `/booking/${bookingId}/confirm-completion`,

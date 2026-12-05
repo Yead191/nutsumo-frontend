@@ -42,11 +42,16 @@ import { WithdrawProposalModal } from "./WithdrawProposalModal";
 import type { IJobItem } from "../types";
 import { getImageUrl } from "@/lib/getImageUrl";
 import {
-  ARTISAN_NET_PAYOUT_PERCENTAGE,
+  bookingFeeBreakdown,
   calculateFeeBreakdown,
-  TAX_RATES,
-  TOTAL_DEDUCTION_PERCENTAGE,
+  DEFAULT_FEE_RATES,
+  totalDeductionRate,
+  type IFeeRates,
 } from "@/lib/taxCalculator";
+import { PaymentBreakdown } from "@/components/shared/PaymentBreakdown";
+import { BookingStageTimeline } from "@/components/shared/BookingStageTimeline";
+import { ReviewCriteriaScores } from "@/components/shared/ReviewCriteriaScores";
+import { CallButtons } from "@/components/call/CallButtons";
 import { ImageLightboxModal } from "@/components/shared/ImageLightboxModal";
 import { ProTripCard } from "@/components/web-pages/live-tracking/ProTripCard";
 
@@ -58,14 +63,25 @@ interface ArtisanJobDetailViewProps {
   booking?: IBookingItem | null;
   /** Socket.IO origin for live location sharing. */
   socketUrl?: string;
+  /** Live tax/fee rates (admin-configured); defaults are used if missing. */
+  feeRates?: IFeeRates;
 }
+
+const payoutStatusLabel: Record<string, string> = {
+  PENDING: "Awaiting Nutsumo approval",
+  APPROVED: "Approved, being released",
+  RELEASED: "Released to you",
+  REJECTED: "Not paid (refunded to client)",
+};
 
 export function ArtisanJobDetailView({
   job,
   existingQuotation,
   booking,
   socketUrl,
+  feeRates = DEFAULT_FEE_RATES,
 }: ArtisanJobDetailViewProps) {
+  const deductionPct = totalDeductionRate(feeRates);
   const router = useRouter();
   const customerId =
     job.customer?._id ||
@@ -321,7 +337,11 @@ export function ArtisanJobDetailView({
               </InfoTile>
             </dl>
 
-            {booking ? <JobProgress status={booking.status} /> : null}
+            {booking ? (
+              <div className="mt-6">
+                <BookingStageTimeline booking={booking} audience="pro" />
+              </div>
+            ) : null}
           </section>
 
           {/* PHOTOS */}
@@ -407,15 +427,10 @@ export function ArtisanJobDetailView({
 
                 {(() => {
                   const bookingGross = booking.totalAmount || 0;
-                  const bookingFees = calculateFeeBreakdown(bookingGross);
-                  const vatAmount = booking.vatAmount ?? bookingFees.vatAmount;
-                  const nhilAmount = booking.nhilAmount ?? bookingFees.nhilAmount;
-                  const getFundAmount = booking.getFundLevyAmount ?? bookingFees.getFundLevyAmount;
-                  const serviceFee = booking.platformServiceFeeAmount ?? 0;
-                  const totalDeductions = booking.platformFee ?? bookingFees.totalDeductions;
-                  const deductionRate = booking.platformCommissionRate ?? TOTAL_DEDUCTION_PERCENTAGE;
+                  const bookingFees = bookingFeeBreakdown(booking, feeRates);
+                  const deductionRate = bookingFees.platformCommissionRate;
                   const netRate = Number((100 - deductionRate).toFixed(1));
-                  const netPayout = booking.artisanPayoutAmount ?? bookingFees.netPayoutAmount;
+                  const netPayout = bookingFees.netPayoutAmount;
                   const escrowHeld = booking.paymentStatus === "ESCROW_HELD";
 
                   return (
@@ -440,18 +455,15 @@ export function ArtisanJobDetailView({
                         </p>
                       </div>
 
-                      <dl className="mt-4 space-y-2 text-sm">
-                        <FeeRow label="Job total" value={`GH₵${bookingGross.toFixed(2)}`} strong />
-                        <FeeRow label="VAT (15%)" value={`−GH₵${vatAmount.toFixed(2)}`} />
-                        <FeeRow label="NHIL (2.5%)" value={`−GH₵${nhilAmount.toFixed(2)}`} />
-                        <FeeRow label="GETFund levy (2.5%)" value={`−GH₵${getFundAmount.toFixed(2)}`} />
-                        {serviceFee > 0 ? (
-                          <FeeRow label="Platform fee (2.5%)" value={`−GH₵${serviceFee.toFixed(2)}`} />
-                        ) : null}
-                        <div className="border-t border-dashed border-line pt-2">
-                          <FeeRow label={`Total deductions (${deductionRate}%)`} value={`−GH₵${totalDeductions.toFixed(2)}`} strong />
-                        </div>
-                      </dl>
+                      <PaymentBreakdown booking={booking} audience="pro" fallbackRates={feeRates} className="mt-4" />
+                      {booking.payoutStatus ? (
+                        <p className="mt-3 text-xs text-muted">
+                          Payout status:{" "}
+                          <span className="font-semibold text-title">
+                            {payoutStatusLabel[booking.payoutStatus] || booking.payoutStatus.replace(/_/g, " ")}
+                          </span>
+                        </p>
+                      ) : null}
                     </div>
                   );
                 })()}
@@ -572,6 +584,13 @@ export function ArtisanJobDetailView({
                   {booking.customerRating ? (
                     <p className="mt-2 font-semibold text-amber-600">★ {booking.customerRating}/5 from the client</p>
                   ) : null}
+                  {booking.review ? (
+                    <ReviewCriteriaScores
+                      scores={booking.review}
+                      compact
+                      className="mt-2 rounded-xl bg-white p-3 ring-1 ring-emerald-100"
+                    />
+                  ) : null}
                   {booking.customerFeedback ? (
                     <p className="mt-2 rounded-xl bg-white p-3 italic text-copy ring-1 ring-emerald-100">
                       &ldquo;{booking.customerFeedback}&rdquo;
@@ -598,7 +617,7 @@ export function ArtisanJobDetailView({
                   </div>
                 </div>
                 <p className="mt-4 text-xs leading-relaxed text-muted">
-                  Contact details stay private. Talk to your client through Nutsumo chat.
+                  Contact details stay private. Call or message your client inside Nutsumo.
                 </p>
                 {customerId ? (
                   <Link
@@ -608,6 +627,17 @@ export function ArtisanJobDetailView({
                     <MessageSquare className="h-4 w-4" />
                     Message client
                   </Link>
+                ) : null}
+                {customerId && booking.status !== "CANCELLED" ? (
+                  <CallButtons
+                    variant="pill"
+                    className="mt-2"
+                    calleeId={customerId}
+                    name={booking.customer?.name}
+                    image={booking.customer?.image}
+                    role="USER"
+                    bookingId={booking._id}
+                  />
                 ) : null}
               </section>
 
@@ -797,24 +827,27 @@ export function ArtisanJobDetailView({
                 {/* LIVE TAKE-HOME CALCULATOR */}
                 {Number(proposedAmount) > 0 &&
                   (() => {
-                    const fees = calculateFeeBreakdown(proposedAmount);
+                    const fees = calculateFeeBreakdown(proposedAmount, feeRates);
+                    const pctLabel = (n: number) => `${Number(n.toFixed(2))}%`;
                     return (
                       <div className="rounded-2xl bg-slate-50 p-4">
                         <div className="flex items-baseline justify-between gap-2">
                           <span className="text-xs font-medium text-muted">
-                            You&apos;ll receive ({ARTISAN_NET_PAYOUT_PERCENTAGE}%)
+                            You&apos;ll receive ({pctLabel(100 - deductionPct)})
                           </span>
                           <span className="font-display text-xl font-bold text-emerald-700 tabular-nums">
                             GH₵{fees.netPayoutAmount.toFixed(2)}
                           </span>
                         </div>
                         <dl className="mt-3 space-y-1.5 border-t border-line pt-3 text-xs">
-                          <FeeRow label={`VAT (${TAX_RATES.VAT}%)`} value={`−GH₵${fees.vatAmount.toFixed(2)}`} />
-                          <FeeRow label={`NHIL (${TAX_RATES.NHIL}%)`} value={`−GH₵${fees.nhilAmount.toFixed(2)}`} />
-                          <FeeRow label={`GETFund levy (${TAX_RATES.GET_FUND_LEVY}%)`} value={`−GH₵${fees.getFundLevyAmount.toFixed(2)}`} />
-                          <FeeRow label={`Platform fee (${TAX_RATES.PLATFORM}%)`} value={`−GH₵${fees.platformServiceFeeAmount.toFixed(2)}`} />
+                          <p className="text-[11px] font-semibold text-muted">Statutory taxes</p>
+                          <FeeRow label={`VAT (${pctLabel(fees.vatRate)})`} value={`−GH₵${fees.vatAmount.toFixed(2)}`} />
+                          <FeeRow label={`NHIL (${pctLabel(fees.nhilRate)})`} value={`−GH₵${fees.nhilAmount.toFixed(2)}`} />
+                          <FeeRow label={`GETFund levy (${pctLabel(fees.getFundLevyRate)})`} value={`−GH₵${fees.getFundLevyAmount.toFixed(2)}`} />
+                          <p className="pt-1 text-[11px] font-semibold text-muted">Nutsumo</p>
+                          <FeeRow label={`Platform fee (${pctLabel(fees.platformServiceFeeRate)})`} value={`−GH₵${fees.platformServiceFeeAmount.toFixed(2)}`} />
                           <div className="border-t border-dashed border-line pt-1.5">
-                            <FeeRow label={`Total deductions (${TOTAL_DEDUCTION_PERCENTAGE}%)`} value={`−GH₵${fees.totalDeductions.toFixed(2)}`} strong />
+                            <FeeRow label={`Total deductions (${pctLabel(deductionPct)})`} value={`−GH₵${fees.totalDeductions.toFixed(2)}`} strong />
                           </div>
                         </dl>
                       </div>
@@ -967,46 +1000,3 @@ function StageNotice({
   );
 }
 
-const PROGRESS_STEPS = ["Hired", "Deposit", "In progress", "Delivered", "Completed"];
-const PROGRESS_INDEX: Record<string, number> = {
-  AWAITING_PAYMENT: 1,
-  CONFIRMED: 2,
-  IN_PROGRESS: 2,
-  DELIVERED: 3,
-  REVISION_REQUESTED: 2,
-  DISPUTED: 3,
-  COMPLETED: 5,
-};
-
-/** Booking journey: steps before `current` are done, `current` is highlighted. */
-function JobProgress({ status }: { status: string }) {
-  const current = PROGRESS_INDEX[status] ?? 0;
-  return (
-    <ol className="mt-6 flex items-center gap-2 border-t border-line pt-6" aria-label="Job progress">
-      {PROGRESS_STEPS.map((step, index) => {
-        const done = index < current;
-        const active = index === current;
-        return (
-          <li key={step} className="flex min-w-0 flex-1 flex-col items-center gap-2 text-center">
-            <div className="flex w-full items-center">
-              <span className={`h-0.5 flex-1 rounded ${index === 0 ? "opacity-0" : done || active ? "bg-emerald-500" : "bg-slate-200"}`} />
-              <span
-                className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-bold ${
-                  done
-                    ? "bg-emerald-500 text-white"
-                    : active
-                      ? "bg-white text-primary ring-2 ring-primary"
-                      : "bg-slate-100 text-slate-400"
-                }`}
-              >
-                {done ? <CheckCircle2 className="h-4 w-4" /> : index + 1}
-              </span>
-              <span className={`h-0.5 flex-1 rounded ${index === PROGRESS_STEPS.length - 1 ? "opacity-0" : done ? "bg-emerald-500" : "bg-slate-200"}`} />
-            </div>
-            <span className={`truncate text-[11px] font-medium sm:text-xs ${done || active ? "text-title" : "text-muted"}`}>{step}</span>
-          </li>
-        );
-      })}
-    </ol>
-  );
-}

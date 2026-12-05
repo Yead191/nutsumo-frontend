@@ -13,12 +13,15 @@ import {
   Briefcase,
 } from "lucide-react";
 import type { IBookingItem } from "../types";
+import { bookingFeeBreakdown, DEFAULT_FEE_RATES, type IFeeRates } from "@/lib/taxCalculator";
 
 interface ArtisanBookingsListProps {
   bookings: IBookingItem[];
+  /** Live tax/fee rates, used only for bookings without stored amounts. */
+  feeRates?: IFeeRates;
 }
 
-export function ArtisanBookingsList({ bookings }: ArtisanBookingsListProps) {
+export function ArtisanBookingsList({ bookings, feeRates = DEFAULT_FEE_RATES }: ArtisanBookingsListProps) {
   if (bookings.length === 0) {
     return (
       <div className="rounded-3xl border border-dashed border-line bg-smoke/40 p-12 text-center">
@@ -107,9 +110,9 @@ export function ArtisanBookingsList({ bookings }: ArtisanBookingsListProps) {
                   </span>
                 </div>
                 {booking.totalAmount !== undefined && (
-                  <span className="text-[10px] text-emerald-700 font-semibold block" title="VAT 15% + NHIL 2.5% + GETFund 2.5% + platform fee 2.5%">
+                  <span className="text-[10px] text-emerald-700 font-semibold block" title="After statutory taxes (VAT, NHIL, GETFund) and the Nutsumo platform fee">
                     Your net payout: GH₵
-                    {(booking.artisanPayoutAmount ?? Number((booking.totalAmount * 0.775).toFixed(2))).toLocaleString()}
+                    {bookingFeeBreakdown(booking, feeRates).netPayoutAmount.toLocaleString()}
                   </span>
                 )}
               </div>

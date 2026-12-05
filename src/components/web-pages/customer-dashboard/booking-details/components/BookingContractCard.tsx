@@ -10,6 +10,7 @@ import {
   FileText,
 } from "lucide-react";
 import type { IBookingItem } from "@/helpers/next-fetch/apiActions/bookingActions";
+import { PaymentBreakdown, ghs } from "@/components/shared/PaymentBreakdown";
 
 interface BookingContractCardProps {
   booking: IBookingItem;
@@ -39,14 +40,16 @@ export function BookingContractCard({ booking }: BookingContractCardProps) {
           <div className="rounded-2xl border border-line bg-smoke/70 p-3.5">
             <span className="text-[11px] text-muted block">Total Agreed Rate</span>
             <span className="font-display text-xl font-bold text-primary mt-0.5 block">
-              GH₵ {booking.totalAmount}
+              {ghs(booking.totalAmount)}
             </span>
             <span className="text-[10px] text-muted uppercase font-semibold">
               ({booking.rateType} Pricing)
             </span>
-            <span className="text-[9px] text-slate-500 block mt-1 font-medium">
-              Professional payout deducts VAT, NHIL, GETFund, and the platform fee
-            </span>
+            {Number(booking.discountAmount || 0) > 0 && (
+              <span className="mt-1 block text-[10px] font-semibold text-emerald-700">
+                You pay {ghs(booking.amountPayable ?? booking.totalAmount - (booking.discountAmount || 0))} with your referral discount
+              </span>
+            )}
           </div>
 
           <div className="rounded-2xl border border-line bg-smoke/70 p-3.5">
@@ -75,6 +78,12 @@ export function BookingContractCard({ booking }: BookingContractCardProps) {
             </div>
           )}
         </div>
+      </div>
+
+      {/* 1b. PAYMENT BREAKDOWN */}
+      <div>
+        <h3 className="font-display text-sm font-bold text-title mb-3">Payment breakdown</h3>
+        <PaymentBreakdown booking={booking} audience="customer" />
       </div>
 
       {/* 2. JOB DETAILS & LOCATION */}

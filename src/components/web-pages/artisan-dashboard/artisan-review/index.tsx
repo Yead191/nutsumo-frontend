@@ -13,6 +13,8 @@ import { ReviewFilterTabs } from "./components/ReviewFilterTabs";
 import { ReviewCard } from "./components/ReviewCard";
 import { RequestReviewModal } from "./components/RequestReviewModal";
 import { ReviewEmptyState } from "./components/ReviewEmptyState";
+import { ReviewCriteriaScores } from "@/components/shared/ReviewCriteriaScores";
+import { averagesToScores, criteriaAverages } from "@/lib/reviewCriteria";
 import type {
   ArtisanReviewViewProps,
   FilterType,
@@ -82,6 +84,8 @@ export default function ArtisanReviewView({
     });
   }, [reviews]);
 
+  const criteriaSummary = useMemo(() => criteriaAverages(reviews), [reviews]);
+
   // Filter reviews dynamically based on current tab/star
   const filteredReviews = useMemo(() => {
     switch (selectedFilter) {
@@ -140,6 +144,15 @@ export default function ArtisanReviewView({
         selectedFilter={selectedFilter}
         onSelectFilter={setSelectedFilter}
       />
+
+      {criteriaSummary.some((c) => c.count > 0) && (
+        <div className="rounded-xl border border-line/80 bg-white p-5 sm:p-6 shadow-xs">
+          <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-muted mb-3">
+            Your scores by criterion
+          </p>
+          <ReviewCriteriaScores scores={averagesToScores(criteriaSummary)} className="max-w-xl" />
+        </div>
+      )}
 
       {/* 3. Filter Tabs Row */}
       <ReviewFilterTabs

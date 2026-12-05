@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { getImageUrl } from "@/lib/getImageUrl";
 import { cn } from "@/lib/cn";
+import { RoleSwitchButton } from "./RoleSwitchButton";
 
 function getInitials(name?: string) {
   if (!name) return "U";
@@ -265,6 +266,12 @@ export function ProfileMenu({ user, onLogout }: ProfileMenuProps) {
               <Settings className="h-4 w-4 text-slate-400" />
               <span>Security Settings</span>
             </Link>
+
+            <RoleSwitchButton
+              currentRole={user?.role}
+              email={user?.email}
+              onDone={() => setIsOpen(false)}
+            />
           </div>
 
           <div className="h-px bg-slate-100 my-1" />

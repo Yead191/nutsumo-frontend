@@ -17,6 +17,7 @@ const entryLabel: Record<IArtisanWallet["ledger"][number]["entryType"], string> 
   CREDIT_RELEASE: "Job released to balance",
   DEBIT_WITHDRAW: "Withdrawal",
   CREDIT_REVERSAL: "Withdrawal returned",
+  CREDIT_REFERRAL: "Referral earnings transfer",
 };
 
 export function ArtisanWallet({
@@ -29,6 +30,13 @@ export function ArtisanWallet({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [amount, setAmount] = useState("");
+  const feeFlat = wallet.withdrawalFeeFlat ?? 0;
+  const feeRate = wallet.withdrawalFeeRate ?? 0;
+  const maxWithdrawal = wallet.maximumWithdrawal ?? 0;
+  const requested = Number(amount) || 0;
+  const fee = requested > 0 ? Math.min(requested, Number((feeFlat + (requested * feeRate) / 100).toFixed(2))) : 0;
+  const hasFee = feeFlat > 0 || feeRate > 0;
+  const feeLabel = [feeFlat > 0 ? money(feeFlat) : null, feeRate > 0 ? `${feeRate}%` : null].filter(Boolean).join(" + ");
 
   const refresh = () => {
     startTransition(() => {
@@ -104,7 +112,9 @@ export function ArtisanWallet({
         >
           <h2 className="font-display text-base font-bold text-title">Withdraw</h2>
           <p className="text-xs text-muted">
-            Minimum {money(wallet.minimumWithdrawal)}. The amount leaves your balance when Stripe accepts the transfer.
+            Minimum {money(wallet.minimumWithdrawal)}
+            {maxWithdrawal > 0 ? `, maximum ${money(maxWithdrawal)} at a time` : ""}.
+            {hasFee ? ` Withdrawal fee: ${feeLabel}.` : ""} The amount leaves your balance when Stripe accepts the transfer.
           </p>
           <label className="block text-xs font-semibold text-title">
             Amount
@@ -112,6 +122,7 @@ export function ArtisanWallet({
               required
               type="number"
               min={wallet.minimumWithdrawal}
+              max={maxWithdrawal > 0 ? maxWithdrawal : undefined}
               step="0.01"
               value={amount}
               placeholder={`Enter amount to withdraw. Minimum ${money(wallet.minimumWithdrawal)}`}
@@ -119,6 +130,12 @@ export function ArtisanWallet({
               className="mt-1 w-full rounded-xl border border-line px-3 py-2 text-sm"
             />
           </label>
+          {hasFee && requested > 0 ? (
+            <div className="rounded-xl bg-slate-50 px-3 py-2 text-xs text-copy">
+              <p className="flex justify-between"><span>Withdrawal fee</span><span className="font-semibold text-title">−{money(fee)}</span></p>
+              <p className="mt-1 flex justify-between"><span>You receive</span><span className="font-semibold text-emerald-700">{money(Math.max(0, requested - fee))}</span></p>
+            </div>
+          ) : null}
           <Button
             type="submit"
             size="sm"
@@ -132,7 +149,10 @@ export function ArtisanWallet({
             ) : (
               wallet.withdrawals.map((item) => (
                 <li key={item._id} className="flex items-center justify-between gap-3 text-sm">
-                  <span className="font-semibold text-title">{money(item.amount)}</span>
+                  <span className="font-semibold text-title">
+                    {money(item.amount)}
+                    {item.fee ? <span className="ml-1 text-xs font-normal text-muted">(fee {money(item.fee)})</span> : null}
+                  </span>
                   <span className="text-xs font-semibold text-muted">{item.status}</span>
                 </li>
               ))

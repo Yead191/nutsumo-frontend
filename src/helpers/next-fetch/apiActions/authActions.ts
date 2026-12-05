@@ -18,11 +18,16 @@ export interface GoogleLoginResponseData {
 export async function loginWithGoogle(
   idToken: string,
   referralCode?: string,
+  deviceId?: string,
 ): Promise<FetchResponse<GoogleLoginResponseData>> {
   return nextFetch<GoogleLoginResponseData>("/auth/google-login", {
     method: "POST",
     // referralCode only matters when this creates a new account.
-    body: { idToken, ...(referralCode ? { referralCode } : {}) },
+    body: {
+      idToken,
+      ...(referralCode ? { referralCode } : {}),
+      ...(deviceId ? { deviceId } : {}),
+    },
   });
 }
 
@@ -62,4 +67,39 @@ export async function getIdentityStatus(email?: string) {
   return nextFetch(`/auth/identity-status${query}`, {
     method: "GET",
   });
+}
+
+export interface ISwitchRoleResult {
+  accessToken: string;
+  role: "USER" | "ARTISAN";
+  identityStatus?: string;
+  needsVerification: boolean;
+  /** Open bookings the user still has in the role they are leaving. */
+  activeBookingsInOtherRole: number;
+}
+
+/**
+ * POST /user/switch-role: switch between customer (USER) and professional
+ * (ARTISAN) on the same account. Data in both roles is kept. On success the
+ * new access token and role cookies are stored and cached pages refreshed.
+ */
+export async function switchRoleAction(
+  role: "USER" | "ARTISAN",
+): Promise<FetchResponse<ISwitchRoleResult>> {
+  const res = await nextFetch<ISwitchRoleResult>("/user/switch-role", {
+    method: "POST",
+    body: { role },
+  });
+
+  if (res.success && res.data?.accessToken) {
+    const cookieStore = await cookies();
+    const options = { path: "/", maxAge: 60 * 60 * 24 * 7, sameSite: "lax" as const };
+    cookieStore.set("accessToken", res.data.accessToken, options);
+    cookieStore.set("role", res.data.role, options);
+    if (res.data.identityStatus) cookieStore.set("identityStatus", res.data.identityStatus, options);
+    revalidateTags(["user-profile"]);
+    revalidatePath("/", "layout");
+  }
+
+  return res;
 }

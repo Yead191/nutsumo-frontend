@@ -1,5 +1,6 @@
 "use client";
 
+import { REVIEW_CRITERIA } from "@/lib/reviewCriteria";
 import { useState } from "react";
 import Image from "next/image";
 import {
@@ -179,20 +180,15 @@ export function ReviewCard({ review, profile, onPostReply }: ReviewCardProps) {
             {review.job.title}
           </span>
         )}
-        {review.qualityRating != null && (
-          <span className="rounded-md bg-slate-50 border border-line/60 px-2 py-0.5 text-[11px] font-medium text-title">
-            Quality: {review.qualityRating}/5
-          </span>
-        )}
-        {review.communicationRating != null && (
-          <span className="rounded-md bg-slate-50 border border-line/60 px-2 py-0.5 text-[11px] font-medium text-title">
-            Communication: {review.communicationRating}/5
-          </span>
-        )}
-        {review.timelinessRating != null && (
-          <span className="rounded-md bg-slate-50 border border-line/60 px-2 py-0.5 text-[11px] font-medium text-title">
-            Timeliness: {review.timelinessRating}/5
-          </span>
+        {REVIEW_CRITERIA.map((c) =>
+          review[c.key] != null ? (
+            <span
+              key={c.key}
+              className="rounded-md bg-slate-50 border border-line/60 px-2 py-0.5 text-[11px] font-medium text-title"
+            >
+              {c.label}: {review[c.key]}/5
+            </span>
+          ) : null,
         )}
       </div>
 

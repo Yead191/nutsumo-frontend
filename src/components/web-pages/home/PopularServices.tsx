@@ -1,13 +1,12 @@
 "use client";
 
-import { createElement, useRef, useState } from "react";
+import { createElement, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, ChevronRight } from "lucide-react";
 import type { ICategoryItem } from "@/helpers/next-fetch/apiActions/marketplaceActions";
-import { getImageUrl } from "@/lib/getImageUrl";
 import { groupCategories } from "@/lib/category-groups";
-import { categoryPhoto } from "@/lib/stock-photos";
+import { assignUniquePhotos } from "@/lib/unique-category-photos";
 import { getCategoryIcon } from "./category-icons";
 
 interface PopularServicesProps {
@@ -31,20 +30,21 @@ const TILE_THEMES = [
 /** Varying heights give the masonry its staggered, Fiverr-like rhythm. */
 const ASPECTS = ["aspect-[4/5]", "aspect-[3/2]", "aspect-[5/6]", "aspect-[4/3]", "aspect-square", "aspect-[3/4]", "aspect-[16/11]", "aspect-[5/4]"];
 
-function photoFor(category: ICategoryItem) {
-  // Admin-uploaded image first, then a matching stock photo; otherwise an illustrated tile.
-  if (category.image) return getImageUrl(category.image);
-  return categoryPhoto(category.name, category.slug);
-}
-
 /**
  * Fiverr-style "browse by category": pill tabs for each group, then a masonry of
  * large image cards with the category name underneath.
  */
 export function PopularServices({ categories }: PopularServicesProps) {
-  const groups = groupCategories((categories || []).filter((c) => c.isActive !== false));
+  const groups = useMemo(() => groupCategories((categories || []).filter((c) => c.isActive !== false)), [categories]);
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
+
+  // One photo per card, never repeated: admin image first, then an unused on-topic
+  // stock photo. Cards with no unused relevant photo fall back to an illustrated tile.
+  const photos = useMemo(
+    () => assignUniquePhotos(groups.flatMap((group) => group.categories.slice(0, CARDS_PER_GROUP))),
+    [groups],
+  );
 
   if (groups.length === 0) return null;
   const active = groups.find((group) => group.key === activeKey) ?? groups[0];
@@ -97,7 +97,7 @@ export function PopularServices({ categories }: PopularServicesProps) {
         {/* Masonry of category cards */}
         <div key={active.key} role="tabpanel" className="columns-2 gap-4 sm:gap-6 lg:columns-4">
           {shown.map((category, index) => (
-            <CategoryCard key={category._id} category={category} index={index} />
+            <CategoryCard key={category._id} category={category} index={index} photo={photos.get(category._id) ?? null} />
           ))}
         </div>
 
@@ -117,8 +117,7 @@ export function PopularServices({ categories }: PopularServicesProps) {
   );
 }
 
-function CategoryCard({ category, index }: { category: ICategoryItem; index: number }) {
-  const photo = photoFor(category);
+function CategoryCard({ category, index, photo }: { category: ICategoryItem; index: number; photo: string | null }) {
   const theme = TILE_THEMES[index % TILE_THEMES.length];
   const icon = getCategoryIcon(category.name, category.slug);
   const aspect = ASPECTS[index % ASPECTS.length];

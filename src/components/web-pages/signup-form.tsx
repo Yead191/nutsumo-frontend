@@ -18,6 +18,7 @@ import {
   saveReferralCode,
 } from "@/lib/referral";
 import { validateReferralCodeAction } from "@/helpers/next-fetch/apiActions/referralActions";
+import { getDeviceId } from "@/lib/deviceId";
 
 export function SignupForm() {
   const router = useRouter();
@@ -27,6 +28,7 @@ export function SignupForm() {
   // Referral: ?ref=CODE from an invite link (also remembered for 30 days).
   const [referralCode, setReferralCode] = React.useState("");
   const [referrerName, setReferrerName] = React.useState("");
+  const [welcomePercent, setWelcomePercent] = React.useState<number | null>(null);
 
   React.useEffect(() => {
     const fromUrl = normalizeReferralCode(searchParams.get("ref"));
@@ -39,6 +41,11 @@ export function SignupForm() {
       if (res?.success && res.data?.valid) {
         setReferralCode(code);
         setReferrerName(res.data.referrer?.name || "");
+        setWelcomePercent(
+          typeof res.data.welcomeRewardPercent === "number" && res.data.welcomeRewardPercent > 0
+            ? res.data.welcomeRewardPercent
+            : null,
+        );
       } else {
         clearReferralCode();
       }
@@ -93,6 +100,7 @@ export function SignupForm() {
           role,
           trade: role === "ARTISAN" ? trade : undefined,
           referralCode: referralCode || undefined,
+          deviceId: getDeviceId() || undefined,
         },
       });
 
@@ -137,6 +145,7 @@ export function SignupForm() {
       const res = await loginWithGoogle(
         tokenResponse.access_token,
         referralCode || undefined,
+        getDeviceId() || undefined,
       );
       if (res?.success) {
         clearReferralCode();
@@ -231,17 +240,24 @@ export function SignupForm() {
       </p>
 
       {referralCode && (
-        <div className="mb-5 flex items-center gap-2.5 rounded-xl border border-primary/20 bg-smoke p-3 text-xs text-title">
-          <Gift className="h-4 w-4 shrink-0 text-primary" />
+        <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-primary/20 bg-smoke p-3 text-xs text-title">
+          <Gift className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
           <span>
             {referrerName ? (
               <>
-                You were invited by <strong>{referrerName}</strong>.
+                Invited by <strong>{referrerName}</strong>.
               </>
             ) : (
               "You're signing up with an invite."
             )}{" "}
-            <span className="text-copy">Referral code {referralCode}</span>
+            {welcomePercent ? (
+              <span className="text-copy">
+                Complete your first job on Nutsumo to get a welcome reward worth {welcomePercent}% of
+                Nutsumo&apos;s fee on that job.
+              </span>
+            ) : (
+              <span className="text-copy">Referral code {referralCode}</span>
+            )}
           </span>
         </div>
       )}

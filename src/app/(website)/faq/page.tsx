@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { fillFees } from "@/lib/feeCopy";
+import { useFeeRates } from "@/hooks/useFeeRates";
 import Link from "next/link";
 import Image from "next/image";
 import { PageBanner } from "@/components/layout/page-banner";
@@ -58,13 +60,13 @@ const faqs: FaqItem[] = [
   },
   {
     category: "artisan",
-    q: "How does the 22.5% fee work?",
-    a: "Nutsumo deducts 22.5% only when a funded job is completed and released. That is 15% Ghana VAT, 2.5% NHIL, 2.5% GETFund, and a 2.5% Nutsumo platform fee. You keep 77.5% in your Nutsumo balance.",
+    q: "How does the {total} fee work?",
+    a: "Nutsumo deducts {total} only when a funded job is completed and released. That is {vat} Ghana VAT, {nhil} NHIL, {getFund} GETFund, and a {platform} Nutsumo platform fee. You keep {net} in your Nutsumo balance.",
   },
   {
     category: "artisan",
     q: "How and when do I receive payout after job completion?",
-    a: "After you deliver and the customer confirms, Nutsumo reviews the job and releases your 77.5% net into your Nutsumo balance. From Overview you withdraw that balance to a Ghanaian bank account or MTN MoMo, Vodafone Cash, or AirtelTigo.",
+    a: "After you deliver and the customer confirms, Nutsumo reviews the job and releases your {net} net into your Nutsumo balance. From Overview you withdraw that balance to a Ghanaian bank account or MTN MoMo, Vodafone Cash, or AirtelTigo.",
   },
   {
     category: "artisan",
@@ -87,6 +89,7 @@ export default function FaqPage() {
   const [activeTab, setActiveTab] = useState<"homeowner" | "artisan">("homeowner");
   const [openIndex, setOpenIndex] = useState<number | null>(0);
   const [query, setQuery] = useState("");
+  const rates = useFeeRates();
 
   const q = query.trim().toLowerCase();
   const filteredFaqs = faqs.filter(
@@ -155,7 +158,7 @@ export default function FaqPage() {
                       className="group flex w-full items-center justify-between gap-6 py-6 text-left cursor-pointer"
                     >
                       <span className={`font-display text-base font-semibold transition-colors sm:text-lg ${isOpen ? "text-primary" : "text-title group-hover:text-primary"}`}>
-                        {faq.q}
+                        {fillFees(faq.q, rates)}
                       </span>
                       <span
                         className={`grid h-9 w-9 shrink-0 place-items-center rounded-full transition-colors ${
@@ -167,7 +170,7 @@ export default function FaqPage() {
                     </button>
                     {isOpen && (
                       <p className="-mt-2 pb-6 pr-12 text-[15px] leading-relaxed text-copy animate-[fadeUp_.3s_ease_both]">
-                        {faq.a}
+                        {fillFees(faq.a, rates)}
                       </p>
                     )}
                   </div>

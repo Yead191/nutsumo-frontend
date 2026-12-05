@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { feeFigures } from "@/lib/feeCopy";
+import { useFeeRates } from "@/hooks/useFeeRates";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -53,6 +55,7 @@ export function ServiceArtisansContainer({
   filterParams,
   viewer = null,
 }: ServiceArtisansContainerProps) {
+  const feeRates = useFeeRates();
   // Direct Quote Modal state
   const [selectedArtisanForQuote, setSelectedArtisanForQuote] =
     useState<IArtisanProfileItem | null>(null);
@@ -125,7 +128,7 @@ export function ServiceArtisansContainer({
               </span>
               <span className="inline-flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-white" />
-                Transparent 22.5% fees
+                Transparent {feeFigures(feeRates).total} fees
               </span>
             </div>
           </div>

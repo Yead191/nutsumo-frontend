@@ -132,6 +132,7 @@ export interface IArtisanReviewData {
     averageRating: number;
     totalReviews: number;
     ratingDistribution?: Record<string, number>;
+    criteria?: import("@/lib/reviewCriteria").ICriterionAverage[];
   };
   reviews: Array<{
     _id: string;
@@ -152,6 +153,11 @@ export interface IArtisanReviewData {
     };
     rating: number;
     comment: string;
+    qualityRating?: number | null;
+    communicationRating?: number | null;
+    timelinessRating?: number | null;
+    professionalismRating?: number | null;
+    valueRating?: number | null;
     reply?: {
       comment: string;
       repliedAt: string;

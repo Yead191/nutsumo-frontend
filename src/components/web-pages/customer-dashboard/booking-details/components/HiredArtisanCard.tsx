@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ShieldCheck, MessageSquare, MapPin, ExternalLink, Lock } from "lucide-react";
 import { getImageUrl } from "@/lib/getImageUrl";
 import type { IBookingUser } from "@/helpers/next-fetch/apiActions/bookingActions";
+import { CallButtons } from "@/components/call/CallButtons";
 
 interface HiredArtisanCardProps {
   artisan: IBookingUser;
@@ -77,10 +78,20 @@ export function HiredArtisanCard({ artisan }: HiredArtisanCardProps) {
         </Link>
       </div>
 
+      {artisan?._id ? (
+        <CallButtons
+          variant="pill"
+          calleeId={artisan._id}
+          name={artisan.name}
+          image={artisan.image}
+          role="ARTISAN"
+        />
+      ) : null}
+
       <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-muted">
         <Lock className="mt-0.5 h-3 w-3 shrink-0" />
         <span>
-          Contact details stay private. Keep messages and payments on Nutsumo so your
+          Contact details stay private: calls and messages run inside Nutsumo. Keep payments on Nutsumo so your
           escrow protection and dispute support apply.
         </span>
       </p>

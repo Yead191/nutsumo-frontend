@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { feeFigures, fillFees } from "@/lib/feeCopy";
+import { useFeeRates } from "@/hooks/useFeeRates";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -83,7 +85,7 @@ const TRACKS: Record<
       {
         title: "Submit official itemized quotations",
         description:
-          "Propose your exact rate (hourly or fixed) and completion timeline. The quote shows 22.5% in total: 15% VAT, 2.5% NHIL, 2.5% GETFund, and a 2.5% platform fee.",
+          "Propose your exact rate (hourly or fixed) and completion timeline. The quote shows {total} in total: {vat} VAT, {nhil} NHIL, {getFund} GETFund, and a {platform} platform fee.",
         badge: "Zero dead-lead fees",
         image: stock.signing,
       },
@@ -98,12 +100,12 @@ const TRACKS: Record<
   },
 };
 
-const FEES = [
-  { label: "VAT", value: 15, className: "bg-title" },
-  { label: "NHIL", value: 2.5, className: "bg-[#8A1D35]" },
-  { label: "GETFund", value: 2.5, className: "bg-[#C2264A]" },
-  { label: "Platform fee", value: 2.5, className: "bg-primary" },
-];
+const FEE_STYLES = [
+  { label: "VAT", key: "vatRate", className: "bg-title" },
+  { label: "NHIL", key: "nhilRate", className: "bg-[#8A1D35]" },
+  { label: "GETFund", key: "getFundRate", className: "bg-[#C2264A]" },
+  { label: "Platform fee", key: "platformFeeRate", className: "bg-primary" },
+] as const;
 
 const COMPARISON = [
   { feature: "Upfront deposit safety", cash: "0% (high risk)", nutsumo: "100% escrow protected" },
@@ -115,6 +117,9 @@ const COMPARISON = [
 export function HowItWorksContent() {
   const [audience, setAudience] = useState<Audience>("client");
   const track = TRACKS[audience];
+  const rates = useFeeRates();
+  const figures = feeFigures(rates);
+  const FEES = FEE_STYLES.map((f) => ({ ...f, value: rates[f.key] }));
 
   return (
     <div className="bg-white min-h-screen">
@@ -189,7 +194,7 @@ export function HowItWorksContent() {
                     </span>
                   </div>
                   <h3 className="mt-6 font-display text-2xl sm:text-3xl font-semibold text-title">{step.title}</h3>
-                  <p className="mt-4 max-w-lg text-base sm:text-lg leading-relaxed text-copy">{step.description}</p>
+                  <p className="mt-4 max-w-lg text-base sm:text-lg leading-relaxed text-copy">{fillFees(step.description, rates)}</p>
                   <p className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-emerald-700">
                     <ShieldCheck className="h-4 w-4" />
                     Backed by escrow protection
@@ -222,8 +227,8 @@ export function HowItWorksContent() {
                 Every cedi accounted for
               </h2>
               <p className="mt-4 max-w-md text-base sm:text-lg text-white/70">
-                Each quotation shows a 22.5% statutory and platform deduction,
-                itemized line by line. Professionals keep 77.5% net take-home
+                Each quotation shows a {figures.total} statutory and platform deduction,
+                itemized line by line. Professionals keep {figures.net} net take-home
                 earnings.
               </p>
             </div>
@@ -231,11 +236,11 @@ export function HowItWorksContent() {
             <div className="relative rounded-2xl bg-white p-6 sm:p-8">
               <div className="flex items-baseline justify-between">
                 <p className="text-sm font-semibold text-copy">Deductions on a quote</p>
-                <p className="font-display text-3xl font-semibold text-title">22.5%</p>
+                <p className="font-display text-3xl font-semibold text-title">{figures.total}</p>
               </div>
               <div className="mt-5 flex h-3 overflow-hidden rounded-full bg-slate-100">
                 {FEES.map((fee) => (
-                  <span key={fee.label} className={fee.className} style={{ width: `${(fee.value / 22.5) * 100}%` }} />
+                  <span key={fee.label} className={fee.className} style={{ width: `${(fee.value / (figures.totalValue || 1)) * 100}%` }} />
                 ))}
               </div>
               <ul className="mt-6 grid gap-4 sm:grid-cols-2 sm:gap-x-8">
@@ -249,7 +254,7 @@ export function HowItWorksContent() {
               </ul>
               <div className="mt-6 flex items-center justify-between rounded-xl bg-emerald-50 px-4 py-3">
                 <span className="text-sm font-semibold text-emerald-800">Professional take-home</span>
-                <span className="font-display text-xl font-semibold text-emerald-700">77.5%</span>
+                <span className="font-display text-xl font-semibold text-emerald-700">{figures.net}</span>
               </div>
             </div>
           </div>

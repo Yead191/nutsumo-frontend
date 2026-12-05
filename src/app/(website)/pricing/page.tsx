@@ -3,21 +3,15 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Check, ShieldCheck, HelpCircle, Wallet } from "lucide-react";
 import { stock } from "@/lib/stock-photos";
+import { fillFees, feeFigures } from "@/lib/feeCopy";
+import { getFeeRatesAction } from "@/helpers/next-fetch/apiActions/settingsActions";
 
 export const metadata: Metadata = {
   title: "Pricing & Transparent Platform Fees | Nutsumo",
   description:
-    "100% free for clients to browse and request quotes. Zero upfront lead fees for professionals. Learn about the 22.5% fee: statutory levies plus a 2.5% platform fee.",
+    "100% free for clients to browse and request quotes. Zero upfront lead fees for professionals. See exactly how statutory levies and the Nutsumo platform fee are deducted.",
 };
 
-const BREAKDOWN = [
-  { name: "Ghana VAT (Standard)", rate: 15, note: "Direct statutory value-added tax", color: "#4A0D1E" },
-  { name: "NHIL (National Health Insurance)", rate: 2.5, note: "Healthcare infrastructure fund", color: "#8A1D35" },
-  { name: "GETFund (Ghana Education Trust)", rate: 2.5, note: "National education support levy", color: "#C2264A" },
-  { name: "Nutsumo platform fee", rate: 2.5, note: "Charged only on a completed funded job", color: "#FE375D" },
-];
-const TOTAL = 22.5;
-const NET = 77.5;
 /** Worked example on a GH₵ 1,000 job, computed from the rates above. */
 const EXAMPLE_JOB = 1000;
 
@@ -31,14 +25,26 @@ const CLIENT_FEATURES = [
 const PRO_FEATURES = [
   { strong: "Zero upfront cost:", text: "free profile listing and quote submission" },
   { strong: "Zero pay-per-lead charges:", text: "never pay for dead inquiries" },
-  { strong: "77.5% net:", text: "lands in your Nutsumo balance, then withdraw to bank or mobile money" },
-  { strong: "Full breakdown:", text: "15% VAT, 2.5% NHIL, 2.5% GETFund, plus a 2.5% platform fee" },
+  { strong: "{net} net:", text: "lands in your Nutsumo balance, then withdraw to bank or mobile money" },
+  { strong: "Full breakdown:", text: "{vat} VAT, {nhil} NHIL, {getFund} GETFund, plus a {platform} platform fee" },
 ];
 
 const cedi = (value: number) =>
   `GH₵ ${value.toLocaleString("en-GH", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
 
-export default function PricingPage() {
+export default async function PricingPage() {
+  // Live, admin-configured rates (cached; defaults if the API is unreachable).
+  const rates = await getFeeRatesAction();
+  const figures = feeFigures(rates);
+  const BREAKDOWN = [
+    { name: "Ghana VAT (Standard)", rate: rates.vatRate, note: "Direct statutory value-added tax", color: "#4A0D1E" },
+    { name: "NHIL (National Health Insurance)", rate: rates.nhilRate, note: "Healthcare infrastructure fund", color: "#8A1D35" },
+    { name: "GETFund (Ghana Education Trust)", rate: rates.getFundRate, note: "National education support levy", color: "#C2264A" },
+    { name: "Nutsumo platform fee", rate: rates.platformFeeRate, note: "Charged only on a completed funded job", color: "#FE375D" },
+  ];
+  const TOTAL = figures.totalValue;
+  const NET = figures.netValue;
+  const proFeatures = PRO_FEATURES.map((f) => ({ strong: fillFees(f.strong, rates), text: fillFees(f.text, rates) }));
   return (
     <div className="min-h-screen bg-white pt-18">
       {/* 1. Hero */}
@@ -149,7 +155,7 @@ export default function PricingPage() {
                 complete a funded job.
               </p>
               <ul className="relative mt-8 flex-1 space-y-4 border-t border-white/10 pt-8">
-                {PRO_FEATURES.map((feature) => (
+                {proFeatures.map((feature) => (
                   <li key={feature.strong} className="flex gap-3 text-[15px] text-white/85">
                     <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary">
                       <Check className="h-3 w-3 text-white" strokeWidth={3} />

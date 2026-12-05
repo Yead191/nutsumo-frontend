@@ -7,6 +7,7 @@ import { AssistantWidget } from "@/components/assistant/AssistantWidget";
 const items = [
   { href: "/pro", label: "Overview" },
   { href: "/pro/wallet", label: "Wallet" },
+  { href: "/pro/earnings", label: "Earnings & Payouts" },
   { href: "/pro/profile", label: "Professional Profile" },
   { href: "/pro/services", label: "Services & Rates" },
   { href: "/pro/portfolio", label: "Portfolio Showcase" },
@@ -15,7 +16,7 @@ const items = [
   { href: "/pro/messages", label: "Messages" },
   { href: "/pro/notifications", label: "Notifications" },
   { href: "/pro/reviews", label: "Reviews" },
-  { href: "/pro/referrals", label: "Refer & invite" },
+  { href: "/pro/referrals", label: "Refer & earn" },
   { href: "/pro/password", label: "Password" },
 ];
 

@@ -11,6 +11,7 @@ import { nextFetch } from "@/helpers/next-fetch/core/NextFetch";
 import { loginWithGoogle } from "@/helpers/next-fetch/apiActions/authActions";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { clearReferralCode, getReferralCode } from "@/lib/referral";
+import { getDeviceId } from "@/lib/deviceId";
 
 export function LoginForm() {
   const router = useRouter();
@@ -41,7 +42,7 @@ export function LoginForm() {
 
       const response = await nextFetch("/auth/login", {
         method: "POST",
-        body: { email, password },
+        body: { email, password, deviceId: getDeviceId() || undefined },
       });
       console.log(response, "auth");
       // Handle unverified account
@@ -122,6 +123,7 @@ export function LoginForm() {
       const res = await loginWithGoogle(
         tokenResponse.access_token,
         getReferralCode() || undefined,
+        getDeviceId() || undefined,
       );
       if (res?.success) {
         clearReferralCode();

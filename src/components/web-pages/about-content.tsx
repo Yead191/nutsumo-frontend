@@ -12,6 +12,8 @@ import {
   BadgeCheck,
 } from "lucide-react";
 import { stock } from "@/lib/stock-photos";
+import { fillFees } from "@/lib/feeCopy";
+import { getFeeRatesAction } from "@/helpers/next-fetch/apiActions/settingsActions";
 
 const PILLARS = [
   {
@@ -30,13 +32,13 @@ const PILLARS = [
     icon: TrendingUp,
     title: "Statutory Tax Compliance",
     description:
-      "A transparent 22.5% deduction (15% VAT, 2.5% NHIL, 2.5% GETFund, and a 2.5% Nutsumo platform fee) brings formal trust to every kind of work in Ghana, protecting both client and worker.",
+      "A transparent {total} deduction ({vat} VAT, {nhil} NHIL, {getFund} GETFund, and a {platform} Nutsumo platform fee) brings formal trust to every kind of work in Ghana, protecting both client and worker.",
   },
   {
     icon: HeartHandshake,
     title: "Fair Pay for Every Worker",
     description:
-      "No predatory bidding wars, no charging workers for dead leads. Formal and informal professionals keep 77.5% net take-home earnings, then withdraw from their Nutsumo balance.",
+      "No predatory bidding wars, no charging workers for dead leads. Formal and informal professionals keep {net} net take-home earnings, then withdraw from their Nutsumo balance.",
   },
 ];
 
@@ -70,7 +72,8 @@ const TALENT = [
   { label: "Tech & software", q: "Software", image: stock.techTeam },
 ];
 
-export function AboutContent() {
+export async function AboutContent() {
+  const rates = await getFeeRatesAction();
   return (
     <div className="bg-white min-h-screen">
       {/* 1. Hero: copy + photo collage */}
@@ -230,7 +233,7 @@ export function AboutContent() {
                   <Icon className="h-6 w-6" strokeWidth={1.8} />
                 </span>
                 <h3 className="mt-6 font-display text-lg font-semibold text-title">{title}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-copy">{description}</p>
+                <p className="mt-2 text-[15px] leading-relaxed text-copy">{fillFees(description, rates)}</p>
               </div>
             ))}
           </div>

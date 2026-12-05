@@ -18,7 +18,7 @@ export interface IPayoutDestination {
 
 export interface IWalletLedgerEntry {
   _id: string;
-  entryType: "CREDIT_RELEASE" | "DEBIT_WITHDRAW" | "CREDIT_REVERSAL";
+  entryType: "CREDIT_RELEASE" | "DEBIT_WITHDRAW" | "CREDIT_REVERSAL" | "CREDIT_REFERRAL";
   amount: number;
   balanceAfter: number;
   note?: string;
@@ -28,6 +28,8 @@ export interface IWalletLedgerEntry {
 export interface IWithdrawalItem {
   _id: string;
   amount: number;
+  fee?: number;
+  netAmount?: number;
   status: "REQUESTED" | "PROCESSING" | "PAID" | "FAILED";
   method: "BANK" | "MOMO" | "STRIPE";
   reference?: string;
@@ -43,6 +45,10 @@ export interface IArtisanWallet {
   lifetimeWithdrawn: number;
   currency: string;
   minimumWithdrawal: number;
+  /** Admin-set withdrawal limits and fees (0 = none). */
+  maximumWithdrawal?: number;
+  withdrawalFeeFlat?: number;
+  withdrawalFeeRate?: number;
   completedJobs: number;
   stripeConnected: boolean;
   destination: IPayoutDestination | null;
@@ -101,6 +107,67 @@ export async function getArtisanDashboardAction(): Promise<
   FetchResponse<IArtisanDashboard>
 > {
   return nextFetch<IArtisanDashboard>("/wallet/dashboard", {
+    method: "GET",
+    cache: "no-store",
+    tags: ["artisan-wallet"],
+  });
+}
+
+export type BookingPayoutStatus = "PENDING" | "APPROVED" | "RELEASED" | "REJECTED";
+
+export interface IEarningsBooking {
+  _id: string;
+  bookingNumber?: string;
+  job?: { _id: string; title?: string } | string | null;
+  status: string;
+  payoutStatus: BookingPayoutStatus;
+  paidAt?: string | null;
+  completionDate?: string | null;
+  payoutReleasedAt?: string | null;
+  totalAmount: number;
+  vatRate?: number;
+  vatAmount?: number;
+  nhilRate?: number;
+  nhilAmount?: number;
+  getFundLevyRate?: number;
+  getFundLevyAmount?: number;
+  platformServiceFeeRate?: number;
+  platformServiceFeeAmount?: number;
+  platformFee?: number;
+  artisanPayoutAmount?: number;
+}
+
+export interface IArtisanEarnings {
+  totals: {
+    bookings: number;
+    gross: number;
+    deductions: {
+      vat: number;
+      nhil: number;
+      getFund: number;
+      taxes: number;
+      platformFee: number;
+      total: number;
+    };
+    net: number;
+    payouts: { inEscrow: number; awaitingApproval: number; approved: number; released: number };
+  };
+  bookings: IEarningsBooking[];
+  withdrawals: IWithdrawalItem[];
+}
+
+/** GET /wallet/earnings: totals, tax/fee deductions, payout stages, per-job rows. */
+export async function getArtisanEarningsAction(params: {
+  page?: number;
+  limit?: number;
+  payoutStatus?: BookingPayoutStatus;
+} = {}): Promise<FetchResponse<IArtisanEarnings>> {
+  const query = new URLSearchParams({
+    page: String(params.page ?? 1),
+    limit: String(params.limit ?? 10),
+    ...(params.payoutStatus ? { payoutStatus: params.payoutStatus } : {}),
+  });
+  return nextFetch<IArtisanEarnings>(`/wallet/earnings?${query}`, {
     method: "GET",
     cache: "no-store",
     tags: ["artisan-wallet"],

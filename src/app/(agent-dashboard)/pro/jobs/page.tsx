@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getMyQuotationsAction } from "@/helpers/next-fetch/apiActions/quotationActions";
 import { getMyBookingsAction } from "@/helpers/next-fetch/apiActions/bookingActions";
 import { getActiveJobsMarketplaceAction } from "@/helpers/next-fetch/apiActions/jobActions";
+import { getFeeRatesAction } from "@/helpers/next-fetch/apiActions/settingsActions";
 import { ArtisanJobsManager } from "@/components/web-pages/artisan-dashboard/artisan-jobs";
 
 export const metadata: Metadata = {
@@ -26,7 +27,7 @@ export default async function ProJobsPage({ searchParams }: ProJobsPageProps) {
   const page = resolvedParams.page ? Number(resolvedParams.page) : 1;
   const limit = resolvedParams.limit ? Number(resolvedParams.limit) : 10;
 
-  const [quotationsRes, bookingsRes, jobsRes] = await Promise.all([
+  const [quotationsRes, bookingsRes, jobsRes, feeRates] = await Promise.all([
     getMyQuotationsAction(),
     getMyBookingsAction(),
     getActiveJobsMarketplaceAction({
@@ -36,6 +37,7 @@ export default async function ProJobsPage({ searchParams }: ProJobsPageProps) {
       category: resolvedParams.category,
       service: resolvedParams.service,
     }),
+    getFeeRatesAction(),
   ]);
 
   const quotations =
@@ -59,6 +61,7 @@ export default async function ProJobsPage({ searchParams }: ProJobsPageProps) {
       initialBookings={bookings}
       availableJobs={availableJobs}
       pagination={pagination}
+      feeRates={feeRates}
       initialParams={{
         page,
         searchTerm: resolvedParams.searchTerm,

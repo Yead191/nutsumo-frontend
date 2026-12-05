@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { createBookingCheckoutSessionAction } from "@/helpers/next-fetch/apiActions/bookingActions";
+import { ReviewCriteriaScores } from "@/components/shared/ReviewCriteriaScores";
 import type { IBookingItem } from "@/helpers/next-fetch/apiActions/bookingActions";
 import { ConfirmCompletionModal } from "./ConfirmCompletionModal";
 import { RequestRevisionModal } from "./RequestRevisionModal";
@@ -385,8 +386,9 @@ export function CustomerEscrowActionCard({
         )}
 
         <p className="text-xs text-slate-600 leading-relaxed">
-          Both parties will be contacted via email/messages. Neither payment
-          payout nor refund can proceed without admin resolution.
+          Nutsumo&apos;s team reviews the case and may message both of you. The
+          escrow payment stays frozen until the team decides: release it to the
+          professional, refund you, or let the work continue.
         </p>
       </div>
     );
@@ -408,7 +410,10 @@ export function CustomerEscrowActionCard({
           {booking.customerConfirmedAt
             ? new Date(booking.customerConfirmedAt).toLocaleDateString()
             : "record"}
-          . Escrow funds have been successfully released to the professional.
+          .{" "}
+          {booking.payoutStatus === "RELEASED"
+            ? "The escrow payment has been released to the professional."
+            : "Nutsumo is releasing the escrow payment to the professional."}
         </p>
 
         {booking.customerRating && (
@@ -430,6 +435,14 @@ export function CustomerEscrowActionCard({
               {booking.customerRating}/5
             </span>
           </div>
+        )}
+
+        {booking.review && (
+          <ReviewCriteriaScores
+            scores={booking.review}
+            compact
+            className="rounded-xl border border-emerald-100 bg-white p-3"
+          />
         )}
 
         {booking.customerFeedback && (

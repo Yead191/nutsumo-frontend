@@ -11,7 +11,7 @@ const items = [
   { href: "/account/messages", label: "Messages" },
   { href: "/account/notifications", label: "Notifications" },
   { href: "/account/saved", label: "Saved pros" },
-  { href: "/account/referrals", label: "Refer & invite" },
+  { href: "/account/referrals", label: "Refer & earn" },
   { href: "/account/profile", label: "Profile" },
   { href: "/account/password", label: "Password" },
 ];

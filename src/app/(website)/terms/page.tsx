@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { LegalSections, type LegalSection } from "@/components/web-pages/legal-sections";
+import { getFeeRatesAction } from "@/helpers/next-fetch/apiActions/settingsActions";
+import { fillFees } from "@/lib/feeCopy";
 
 export const metadata: Metadata = {
   title: "Terms & Conditions  Nutsumo Marketplace",
@@ -20,7 +22,7 @@ const sections: LegalSection[] = [
   },
   {
     title: "3. Direct Custom Quotations & Statutory Deductions",
-    body: "Professionals submit transparent quotations specifying proposed labor, materials, and timeframes. Completed orders deduct 22.5% in total: 15% Ghana VAT, 2.5% NHIL, 2.5% GETFund, and a 2.5% Nutsumo platform fee. Professionals receive 77.5% in their Nutsumo balance and withdraw it to a bank account or mobile money.",
+    body: "Professionals submit transparent quotations specifying proposed labor, materials, and timeframes. Completed orders deduct {total} in total: {vat} Ghana VAT, {nhil} NHIL, {getFund} GETFund, and a {platform} Nutsumo platform fee. Professionals receive {net} in their Nutsumo balance and withdraw it to a bank account or mobile money.",
     note: "Statutory Transparency: Both client and professional receive a fully itemized receipt detailing statutory levies upon payment completion.",
   },
   {
@@ -40,7 +42,9 @@ const sections: LegalSection[] = [
   },
 ];
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const rates = await getFeeRatesAction();
+  const liveSections = sections.map((s) => ({ ...s, body: fillFees(s.body, rates) }));
   return (
     <div className="bg-white min-h-screen pb-24">
       <section className="bg-gradient-to-b from-slate-50 via-white to-slate-50/50 py-16 sm:py-20 border-b border-slate-200">
@@ -58,7 +62,7 @@ export default function TermsPage() {
       </section>
 
       <section className="py-12 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <LegalSections sections={sections} />
+        <LegalSections sections={liveSections} />
       </section>
     </div>
   );
