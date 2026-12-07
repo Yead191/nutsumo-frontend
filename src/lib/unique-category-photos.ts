@@ -107,6 +107,15 @@ const p = {
   dogsRunning: unsplash("photo-1548199973-03cce0bbc87b"),
   catAndDog: unsplash("photo-1450778869180-41d0601e046e"),
 
+  doctorWithSenior: unsplash("photo-1631217868264-e5b90bb7e133"),
+  nurseVisit: unsplash("photo-1576765974257-b414b9ea0051"),
+  seniorCouple: unsplash("photo-1559234938-b60fff04894d"),
+  seniorPortrait: unsplash("photo-1447005497901-b3e9ee359928"),
+  holdingHands: unsplash("photo-1584515933487-779824d29309"),
+  happyDog: unsplash("photo-1587300003388-59208cc962cb"),
+  dogsPlaying: unsplash("photo-1558929996-da64ba858215"),
+  dogRunningGrass: unsplash("photo-1534361960057-19889db9621e"),
+
   // Health & beauty
   massageOil: unsplash("photo-1544161515-4ab6ce6db874"),
   massage: unsplash("photo-1519823551278-64ac92734fb1"),
@@ -127,6 +136,23 @@ const p = {
   truck: unsplash("photo-1601584115197-04ecc0da31d7"),
   truckRoad: unsplash("photo-1519003722824-194d4455a60c"),
   movingVan: unsplash("photo-1600518464441-9154a4dea21b"),
+  cctvSign: unsplash("photo-1590856029826-c7a73142bbf1"),
+  callCentre: unsplash("photo-1626863905121-3b0c0ed7b94c"),
+
+  // Agriculture, industry, marine
+  tractorField: unsplash("photo-1574943320219-553eb213f72d"),
+  wheatField: unsplash("photo-1500937386664-56d1dfef3854"),
+  cornCrop: unsplash("photo-1625246333195-78d9c38ad449"),
+  vegetables: unsplash("photo-1464226184884-fa280b87c399"),
+  seedlings: unsplash("photo-1530836369250-ef72a3f5cda8"),
+  factoryMachinery: unsplash("photo-1513828583688-c52646db42da"),
+  automationRig: unsplash("photo-1581091226825-a6a2a5aee158"),
+  machineParts: unsplash("photo-1537462715879-360eeb61a0ad"),
+  sailboat: unsplash("photo-1540946485063-a40da27545f8"),
+  superyacht: unsplash("photo-1569263979104-865ab7cd8d13"),
+  yachtMarina: unsplash("photo-1567899378494-47b22a2ae96a"),
+  boatAerial: unsplash("photo-1528154291023-a6525fabe5b4"),
+  diver: unsplash("photo-1544551763-46a013bb70d5"),
 
   // Events & lifestyle
   bouquet: unsplash("photo-1519741497674-611481863552"),
@@ -228,7 +254,7 @@ const RULES: Array<[RegExp, string[]]> = [
   [/financ/, [stock.finance, p.phoneCalculator]],
   [/legal|law|contract draft/, [p.lawLibrary, stock.legal, p.signingPaper]],
   [/data entry|transcri|virtual assist|secretar|admin/, [p.laptopNotes, p.officeDesk, stock.laptopWork]],
-  [/customer support|call cent/, [p.coworkers, p.teamLaptops]],
+  [/customer support|call cent/, [p.callCentre, p.coworkers, p.teamLaptops]],
   [/\bhr\b|human resource|recruit/, [p.businessman, p.suit, p.openOffice]],
   [/consult|coach/, [stock.consultation, p.suit]],
   [/project manag/, [p.teamLaptops, p.openOffice]],
@@ -238,10 +264,12 @@ const RULES: Array<[RegExp, string[]]> = [
 
   // Domestic & care
   [/nann|child|babysit/, [p.child, stock.family]],
-  [/elder|caregiv|care ?giver|nursing/, [p.elderCare]],
+  [/nursing|caregiv|care ?giver/, [p.nurseVisit, p.doctorWithSenior, p.elderCare]],
+  [/elder|senior|aged care/, [p.seniorCouple, p.elderCare, p.holdingHands, p.seniorPortrait]],
   [/cater/, [p.catering, p.fineDining]],
   [/chef|cook/, [stock.chef, stock.homeCooking]],
-  [/\bpet\b|\bdog|groom/, [p.dogsRunning, p.puppy, p.catAndDog]],
+  [/dog train|obedience/, [p.happyDog, p.dogsPlaying, p.puppy]],
+  [/\bpet\b|\bdog|groom/, [p.dogsRunning, p.catAndDog, p.dogRunningGrass, p.puppy]],
   [/errand|personal assist/, [stock.checkout, p.laptopNotes]],
 
   // Health & beauty
@@ -262,7 +290,7 @@ const RULES: Array<[RegExp, string[]]> = [
   [/moving|mover|relocat/, [p.movingVan]],
   [/courier|deliver/, [stock.delivery, p.truckRoad]],
   [/driv|chauffeur/, [stock.rideDriver, stock.driver]],
-  [/secur|guard/, [p.cctvWall, p.smartLock]],
+  [/secur|guard/, [p.cctvSign, p.smartLock]],
 
   // Events & lifestyle
   [/wedding/, [p.bouquet, p.weddingTables]],
@@ -287,6 +315,13 @@ const RULES: Array<[RegExp, string[]]> = [
   [/smart home/, [p.smartLock]],
   [/pool/, [p.poolGarden]],
   [/upholster|furniture/, [p.sofa, p.armchair]],
+
+  // Agriculture, industry, marine
+  [/agricult|farm|crop|livestock|poultry/, [p.tractorField, p.wheatField, p.cornCrop, p.vegetables, p.seedlings]],
+  [/manufactur|production|factory|industrial/, [p.factoryMachinery, p.automationRig, p.machineParts]],
+  [/machinery|heavy equipment|generator/, [p.machineParts, stock.tools, p.factoryMachinery]],
+  [/marine|boat|yacht|sail/, [p.sailboat, p.yachtMarina, p.superyacht, p.boatAerial]],
+  [/diving|scuba/, [p.diver]],
 
   // Auto
   [/motorcycle/, [p.motorcycle]],
