@@ -73,9 +73,9 @@ export function HeroMarketplace({ popularCategories = [] }: HeroMarketplaceProps
           </p>
 
           <p className="mt-3 text-base sm:text-lg text-white/80 max-w-xl">
-            Post a job for free, compare quotes from identity-verified chefs, drivers,
-            nannies, tradespeople, office and creative talent, and pay into escrow.
-            The professional is paid only when you confirm the job is done.
+            Post a job for free, compare quotes from identity-verified professionals
+            across different fields, and pay securely through escrow. Your chosen
+            professional is paid only after you confirm the job is complete.
           </p>
 
           {/* Search */}
