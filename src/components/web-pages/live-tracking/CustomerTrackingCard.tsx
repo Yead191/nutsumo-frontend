@@ -79,7 +79,7 @@ export function CustomerTrackingCard({
   };
 
   return (
-    <div className="rounded-3xl border border-line bg-white p-6 shadow-2xs">
+    <div className="rounded-3xl border border-line bg-white p-5 shadow-2xs sm:p-6">
       <div className="flex items-start justify-between gap-3 border-b border-line/60 pb-3">
         <h3 className="flex items-center gap-2 font-display text-sm font-bold text-title">
           <Navigation className="h-4 w-4 text-primary" />
@@ -101,13 +101,13 @@ export function CustomerTrackingCard({
               <dt className="flex items-center gap-1 text-[11px] text-muted">
                 <Clock className="h-3 w-3" /> Estimated arrival
               </dt>
-              <dd className="font-display text-lg font-semibold text-title">{formatEta(tracking.etaMinutes)}</dd>
+              <dd className="truncate font-display text-lg font-semibold text-title">{formatEta(tracking.etaMinutes)}</dd>
             </div>
             <div className="rounded-[10px] bg-smoke px-3 py-2">
               <dt className="flex items-center gap-1 text-[11px] text-muted">
                 <MapPin className="h-3 w-3" /> Distance
               </dt>
-              <dd className="font-display text-lg font-semibold text-title">{formatDistance(tracking.distanceKm)}</dd>
+              <dd className="truncate font-display text-lg font-semibold text-title">{formatDistance(tracking.distanceKm)}</dd>
             </div>
           </dl>
           <p className="text-xs text-copy">

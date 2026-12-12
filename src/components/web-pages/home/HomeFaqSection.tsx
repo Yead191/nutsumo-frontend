@@ -25,7 +25,7 @@ export function HomeFaqSection({ faqs = [] }: HomeFaqSectionProps) {
       _id: "faq-2",
       question: "What is the {total} fee shown on quotations?",
       answer:
-        "Every quote shows the full {total}: VAT {vat}, NHIL {nhil}, GETFund {getFund}, and a {platform} Nutsumo platform fee. Clients pay the agreed contract price. Workers and professionals receive {net} in their Nutsumo balance and withdraw it to a bank account or mobile money.",
+        "Every quote shows the full {total}: NHIL {nhil}, GETFund {getFund}, and a {platform} Nutsumo platform fee. Clients pay the agreed contract price. Workers and professionals receive {net} in their Nutsumo balance and withdraw it to a bank account or mobile money.",
     },
     {
       _id: "faq-3",

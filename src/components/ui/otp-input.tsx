@@ -89,7 +89,7 @@ export function OtpInput({
   };
 
   return (
-    <div className="flex items-center justify-center gap-3 sm:gap-4 my-2">
+    <div className="my-2 flex w-full items-center justify-center gap-2 min-[380px]:gap-3 sm:gap-4">
       {digits.map((digit, index) => (
         <input
           key={index}
@@ -109,7 +109,7 @@ export function OtpInput({
           onPaste={handlePaste}
           onFocus={(e) => e.target.select()}
           className={cn(
-            "h-14 w-12 sm:h-16 sm:w-14 rounded-2xl border text-center text-2xl font-bold transition-all duration-200 outline-none select-none",
+            "h-12 w-10 min-w-0 shrink rounded-xl border text-center text-xl font-bold transition-all duration-200 outline-none select-none min-[380px]:h-14 min-[380px]:w-12 min-[380px]:rounded-2xl min-[380px]:text-2xl sm:h-16 sm:w-14",
             "focus:border-[#FE375D] focus:ring-4 focus:ring-[#FE375D]/15 focus:bg-white",
             digit
               ? "border-[#FE375D] bg-[#FFF8F9] text-slate-900"

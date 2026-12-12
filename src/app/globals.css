@@ -107,12 +107,26 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Never let one wide element give the whole page a sideways scroll on phones. */
+body {
+  overflow-x: clip;
+}
+
+/* Hide scrollbars on horizontally scrolling chip rows (still scrollable). */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* Hero Title */
 .hero-title {
   font-family: var(--font-sans);
   font-size: clamp(38px, 5.5vw, 64px);
   font-weight: 500;
-  line-height: 67px;
+  line-height: 1.05;
   letter-spacing: -1px;
   color: #ffffff !important;
   text-shadow: 0 2px 14px rgba(0, 0, 0, 0.32);

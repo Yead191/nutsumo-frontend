@@ -147,24 +147,24 @@ export function JobsMarketplaceContainer({
       {/* ACTIVE JOBS FEED */}
       <div className="space-y-6">
         <div className="flex items-end justify-between gap-4">
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2">
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-title">
               Open job requests
             </h2>
-            <span className="rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
+            <span className="shrink-0 tabular-nums rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
               {pagination ? pagination.total : initialJobs.length}
             </span>
           </div>
 
           {isPending && (
-            <span className="text-sm font-semibold text-primary animate-pulse">
+            <span className="shrink-0 whitespace-nowrap text-sm font-semibold text-primary animate-pulse">
               Updating feed...
             </span>
           )}
         </div>
 
         {initialJobs.length === 0 ? (
-          <div className="rounded-3xl bg-slate-50 px-6 py-16 text-center ring-1 ring-slate-200">
+          <div className="rounded-3xl bg-slate-50 px-5 py-12 text-center ring-1 ring-slate-200 sm:px-6 sm:py-16">
             <div className="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-2xl bg-white text-primary shadow-sm ring-1 ring-slate-200">
               <Briefcase className="h-8 w-8" strokeWidth={1.6} />
             </div>
@@ -207,7 +207,7 @@ export function JobsMarketplaceContainer({
 
         {/* PAGINATION */}
         {pagination && (
-          <Pagination
+          <Pagination itemLabel="jobs"
             pagination={pagination}
             onPageChange={handlePageChange}
           />

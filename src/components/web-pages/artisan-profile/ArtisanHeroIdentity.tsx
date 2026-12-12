@@ -46,12 +46,12 @@ export function ArtisanHeroIdentity({
     .join("");
 
   return (
-    <div className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 lg:p-10 shadow-sm relative overflow-hidden">
+    <div className="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-8 lg:p-10 shadow-sm relative overflow-hidden">
       {/* Decorative background element */}
       <div className="absolute top-0 right-0 -mt-10 -mr-10 h-64 w-64 rounded-full bg-primary/5 blur-3xl pointer-events-none" />
 
       {/* Breadcrumb Navigation */}
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/browse-pros"
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-primary transition-colors"
@@ -61,14 +61,18 @@ export function ArtisanHeroIdentity({
         </Link>
 
         {/* Live Availability Pill */}
-        <div className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold border">
+        <div
+          className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold border ${
+            isAvailable ? "bg-emerald-50 border-emerald-200" : "bg-amber-50 border-amber-200"
+          }`}
+        >
           {isAvailable ? (
-            <span className="inline-flex items-center gap-1.5 text-emerald-700 bg-emerald-50 border-emerald-200">
+            <span className="inline-flex items-center gap-1.5 text-emerald-700">
               <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
               Available for Hire
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 text-amber-700 bg-amber-50 border-amber-200">
+            <span className="inline-flex items-center gap-1.5 text-amber-700">
               <span className="h-2 w-2 rounded-full bg-amber-500" />
               Currently Booked
             </span>
@@ -78,13 +82,14 @@ export function ArtisanHeroIdentity({
 
       <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-8">
         {/* Left Column: Avatar & Core Identity */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
+        <div className="flex min-w-0 flex-col sm:flex-row items-start sm:items-center gap-5 sm:gap-6">
           <div className="relative h-24 w-24 sm:h-28 sm:w-28 rounded-2xl overflow-hidden bg-slate-100 border-2 border-slate-200 shrink-0 shadow-sm">
             {avatarUrl ? (
               <Image
                 src={avatarUrl}
                 alt={displayName}
                 fill
+                sizes="112px"
                 className="object-cover"
               />
             ) : (
@@ -102,20 +107,20 @@ export function ArtisanHeroIdentity({
             )}
           </div>
 
-          <div className="space-y-2">
+          <div className="min-w-0 space-y-2">
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-title tracking-tight">
+              <h1 className="min-w-0 font-display text-2xl sm:text-3xl font-extrabold text-title tracking-tight wrap-break-word">
                 {displayName}
               </h1>
               {user.verified && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+                <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
                   <CheckCircle2 className="h-3 w-3" />
                   Verified Pro
                 </span>
               )}
             </div>
 
-            <p className="text-sm font-semibold text-primary flex items-center gap-2">
+            <p className="text-sm font-semibold text-primary flex flex-wrap items-center gap-2">
               <span className="rounded-md bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary">
                 {trade}
               </span>
@@ -126,14 +131,14 @@ export function ArtisanHeroIdentity({
               )}
             </p>
 
-            <div className="flex flex-wrap items-center gap-4 text-xs text-muted pt-1">
-              <span className="inline-flex items-center gap-1 font-medium text-slate-700">
-                <MapPin className="h-3.5 w-3.5 text-slate-400" />
-                <span>{locationText}</span>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted pt-1">
+              <span className="inline-flex min-w-0 items-center gap-1 font-medium text-slate-700">
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                <span className="min-w-0 wrap-break-word">{locationText}</span>
               </span>
               <span>•</span>
               <span className="inline-flex items-center gap-1 font-medium text-slate-700">
-                <Lock className="h-3.5 w-3.5 text-emerald-600" />
+                <Lock className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
                 <span>100% Escrow Protected</span>
               </span>
             </div>
@@ -161,7 +166,7 @@ export function ArtisanHeroIdentity({
 
           <div className="pt-2 text-center">
             <span className="text-[11px] text-muted flex items-center justify-center gap-1">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
               <span>Zero upfront fee • Pay only upon satisfaction</span>
             </span>
           </div>

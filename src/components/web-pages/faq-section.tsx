@@ -81,7 +81,7 @@ export function FaqSection({
         <div className="space-y-4">
           {/* Top Segmented Audience Switcher (Gestalt Law of Proximity: positioned right on top of questions) */}
           <div className="flex items-center pb-3 border-b border-line/70">
-            <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200/70 shadow-2xs">
+            <div className="flex w-full rounded-xl bg-slate-100 p-1 border border-slate-200/70 shadow-2xs sm:inline-flex sm:w-auto">
               <button
                 type="button"
                 onClick={() => {
@@ -89,13 +89,13 @@ export function FaqSection({
                   setOpen(0);
                 }}
                 className={cn(
-                  "inline-flex items-center gap-2 rounded-lg px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold transition-all cursor-pointer",
+                  "inline-flex flex-1 items-center justify-center gap-2 rounded-lg px-2.5 sm:flex-none sm:px-4 py-2 text-xs sm:text-sm font-semibold transition-all cursor-pointer",
                   tab === "homeowner"
                     ? "bg-white text-title shadow-2xs"
                     : "text-muted hover:text-title",
                 )}
               >
-                <Home className="h-4 w-4 text-primary shrink-0" />
+                <Home className="hidden h-4 w-4 text-primary shrink-0 sm:block" />
                 <span>For Homeowners</span>
                 <span
                   className={cn(
@@ -114,13 +114,13 @@ export function FaqSection({
                   setOpen(0);
                 }}
                 className={cn(
-                  "inline-flex items-center gap-2 rounded-lg px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold transition-all cursor-pointer",
+                  "inline-flex flex-1 items-center justify-center gap-2 rounded-lg px-2.5 sm:flex-none sm:px-4 py-2 text-xs sm:text-sm font-semibold transition-all cursor-pointer",
                   tab === "pro"
                     ? "bg-white text-title shadow-2xs"
                     : "text-muted hover:text-title",
                 )}
               >
-                <Wrench className="h-4 w-4 text-primary shrink-0" />
+                <Wrench className="hidden h-4 w-4 text-primary shrink-0 sm:block" />
                 <span>For Contractors &amp; Pros</span>
                 <span
                   className={cn(

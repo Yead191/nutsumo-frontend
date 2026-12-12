@@ -139,9 +139,9 @@ export function PortfolioDetailsView({
   };
 
   return (
-    <div className="space-y-8 pb-16">
+    <div className="space-y-6 pb-16 sm:space-y-8">
       {/* Top Navigation & Breadcrumb */}
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/pro/portfolio"
           className="inline-flex items-center gap-2 text-xs font-bold text-muted hover:text-title transition"
@@ -177,8 +177,8 @@ export function PortfolioDetailsView({
       {/* Main Header Card */}
       <div className="space-y-3 border-b border-line pb-6">
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 text-primary px-3 py-1 text-xs font-bold">
-            <Tag className="h-3.5 w-3.5" />
+          <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-primary/10 text-primary px-3 py-1 text-xs font-bold">
+            <Tag className="h-3.5 w-3.5 shrink-0" />
             {categoryName}
           </span>
 
@@ -195,14 +195,14 @@ export function PortfolioDetailsView({
           )}
 
           {formattedCompletedDate && (
-            <span className="text-xs text-muted flex items-center gap-1 ml-auto font-medium">
-              <Calendar className="h-3.5 w-3.5 text-muted" />
+            <span className="text-xs text-muted flex items-center gap-1 font-medium sm:ml-auto">
+              <Calendar className="h-3.5 w-3.5 shrink-0 text-muted" />
               Completed on {formattedCompletedDate}
             </span>
           )}
         </div>
 
-        <h1 className="font-display text-2xl sm:text-4xl font-black tracking-tight text-title">
+        <h1 className="break-words font-display text-2xl sm:text-4xl font-black tracking-tight text-title">
           {item.title}
         </h1>
       </div>
@@ -211,7 +211,7 @@ export function PortfolioDetailsView({
       <div className="space-y-4">
         {/* Comparison toggle if both Before & After photos exist */}
         {hasBeforeAfter && (
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-bold text-muted flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5 text-primary" />
               Verified Transformation Available
@@ -365,24 +365,24 @@ export function PortfolioDetailsView({
       </div>
 
       {/* Details & Execution Notes */}
-      <div className="grid gap-8 lg:grid-cols-3">
+      <div className="grid gap-6 xl:grid-cols-3 xl:gap-8">
         {/* Left Column: Scope & Description */}
-        <div className="lg:col-span-2 space-y-6">
-          <div className="rounded-3xl border border-line bg-white p-6 sm:p-8 shadow-2xs space-y-4">
+        <div className="min-w-0 xl:col-span-2 space-y-6">
+          <div className="rounded-3xl border border-line bg-white p-5 sm:p-8 shadow-2xs space-y-4">
             <h3 className="font-display text-lg font-bold text-title flex items-center gap-2">
-              <Briefcase className="h-5 w-5 text-primary" />
+              <Briefcase className="h-5 w-5 shrink-0 text-primary" />
               Project Scope & Execution Notes
             </h3>
-            <p className="text-sm text-title whitespace-pre-line leading-relaxed">
+            <p className="text-sm text-title whitespace-pre-line break-words leading-relaxed">
               {item.description || "No project description provided."}
             </p>
           </div>
         </div>
 
         {/* Right Column: Artisan Identity & Metadata */}
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           {artisan && (
-            <div className="rounded-3xl border border-line bg-white p-6 shadow-2xs space-y-4">
+            <div className="rounded-3xl border border-line bg-white p-5 sm:p-6 shadow-2xs space-y-4">
               <h4 className="text-xs font-bold uppercase tracking-wider text-muted">
                 Skilled & Verified Pro
               </h4>
@@ -401,11 +401,11 @@ export function PortfolioDetailsView({
                     </div>
                   )}
                 </div>
-                <div>
-                  <h4 className="text-base font-bold text-title">
+                <div className="min-w-0">
+                  <h4 className="break-words text-base font-bold text-title">
                     {artisan.businessName || artisan.name}
                   </h4>
-                  <p className="text-xs text-muted flex items-center gap-1.5 mt-0.5">
+                  <p className="text-xs text-muted flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-0.5">
                     {artisan.trade && (
                       <span className="font-medium text-primary">
                         {artisan.trade}
@@ -415,7 +415,7 @@ export function PortfolioDetailsView({
                       <>
                         <span>•</span>
                         <span className="flex items-center gap-0.5">
-                          <MapPin className="h-3 w-3" />
+                          <MapPin className="h-3 w-3 shrink-0" />
                           {artisan.location}
                         </span>
                       </>
@@ -427,26 +427,26 @@ export function PortfolioDetailsView({
           )}
 
           {/* Quick Stats Card */}
-          <div className="rounded-3xl border border-line bg-slate-50/70 p-6 space-y-3">
-            <div className="flex items-center justify-between text-xs">
+          <div className="rounded-3xl border border-line bg-slate-50/70 p-5 sm:p-6 space-y-3">
+            <div className="flex items-start justify-between gap-3 text-xs">
               <span className="text-muted">Total Project Photos</span>
               <strong className="text-title font-bold">
                 {images.length} Photos
               </strong>
             </div>
-            <div className="flex items-center justify-between text-xs border-t border-line/60 pt-2.5">
+            <div className="flex items-start justify-between gap-3 text-xs border-t border-line/60 pt-2.5">
               <span className="text-muted">Service Category</span>
-              <strong className="text-title font-bold">{categoryName}</strong>
+              <strong className="min-w-0 text-right text-title font-bold break-words">{categoryName}</strong>
             </div>
             {formattedCompletedDate && (
-              <div className="flex items-center justify-between text-xs border-t border-line/60 pt-2.5">
+              <div className="flex items-start justify-between gap-3 text-xs border-t border-line/60 pt-2.5">
                 <span className="text-muted">Completion Date</span>
                 <strong className="text-title font-bold">
                   {formattedCompletedDate}
                 </strong>
               </div>
             )}
-            <div className="flex items-center justify-between text-xs border-t border-line/60 pt-2.5">
+            <div className="flex items-start justify-between gap-3 text-xs border-t border-line/60 pt-2.5">
               <span className="text-muted">Showcase Status</span>
               <strong
                 className={`font-bold ${
@@ -477,7 +477,7 @@ export function PortfolioDetailsView({
             className="fixed inset-0 bg-black/60 backdrop-blur-sm"
             onClick={() => !isDeleting && setShowDeleteModal(false)}
           />
-          <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-line bg-white p-6 sm:p-8 shadow-2xl z-10 space-y-4">
+          <div className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-3xl border border-line bg-white p-5 sm:p-8 shadow-2xl z-10 space-y-4">
             <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 ring-8 ring-rose-50">
               <Trash2 className="h-6 w-6" />
             </div>

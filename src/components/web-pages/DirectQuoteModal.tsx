@@ -219,7 +219,7 @@ export function DirectQuoteModal({
       />
 
       {/* Modal Dialog */}
-      <div className="relative w-full max-w-2xl rounded-3xl bg-white p-6 sm:p-8 shadow-2xl border border-slate-200 z-10 animate-in fade-in zoom-in-95 duration-200 max-h-[92vh] overflow-y-auto my-auto">
+      <div className="relative w-full max-w-2xl rounded-3xl bg-white p-5 sm:p-8 shadow-2xl border border-slate-200 z-10 animate-in fade-in zoom-in-95 duration-200 max-h-[92vh] overflow-y-auto my-auto">
         {/* Close Button */}
         <button
           type="button"
@@ -231,14 +231,15 @@ export function DirectQuoteModal({
         </button>
 
         {/* PINNED ARTISAN HEADER */}
-        <div className="rounded-2xl bg-primary/5 p-4 border border-primary/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-6">
-          <div className="flex items-center gap-3">
+        <div className="mt-7 rounded-2xl bg-primary/5 p-4 border border-primary/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-6 sm:mt-6">
+          <div className="flex min-w-0 items-center gap-3">
             <div className="relative h-12 w-12 rounded-xl overflow-hidden bg-white border border-slate-200 shrink-0">
               {artisanAvatar ? (
                 <Image
                   src={artisanAvatar}
                   alt={artisanName}
                   fill
+                  sizes="48px"
                   className="object-cover"
                 />
               ) : (
@@ -248,24 +249,24 @@ export function DirectQuoteModal({
               )}
             </div>
 
-            <div>
-              <div className="flex items-center gap-1.5">
-                <h3 className="font-display text-base font-bold text-title">
+            <div className="min-w-0">
+              <div className="flex min-w-0 items-center gap-1.5">
+                <h3 className="truncate font-display text-base font-bold text-title">
                   {artisanName}
                 </h3>
                 {artisanUser.verified !== false && (
-                  <span title="Verified Pro" className="inline-flex items-center">
+                  <span title="Verified Pro" className="inline-flex shrink-0 items-center">
                     <ShieldCheck className="h-4 w-4 text-primary" />
                   </span>
                 )}
               </div>
-              <p className="text-xs text-primary font-semibold">
+              <p className="text-xs text-primary font-semibold wrap-break-word">
                 {artisanTrade} · Direct Quote Request
               </p>
             </div>
           </div>
 
-          <div className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full flex items-center gap-1">
+          <div className="shrink-0 whitespace-nowrap text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full flex items-center gap-1">
             <ShieldCheck className="h-3.5 w-3.5" />
             <span>Escrow Protected</span>
           </div>
@@ -294,7 +295,7 @@ export function DirectQuoteModal({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Master bathroom pipe leak repair"
-              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs sm:text-sm text-title placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-base sm:text-sm text-title placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
             />
           </div>
 
@@ -307,7 +308,7 @@ export function DirectQuoteModal({
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-title focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-base sm:text-sm text-title focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
               >
                 {categories.map((c) => (
                   <option key={c._id} value={c._id}>
@@ -320,9 +321,9 @@ export function DirectQuoteModal({
 
           {/* Service Name Highlight if preselected */}
           {preselectedServiceName && (
-            <div className="rounded-xl bg-slate-50 p-2.5 border border-slate-200 flex items-center justify-between text-xs">
-              <span className="text-muted">Target Service:</span>
-              <strong className="text-primary font-bold">{preselectedServiceName}</strong>
+            <div className="rounded-xl bg-slate-50 p-2.5 border border-slate-200 flex items-center justify-between gap-3 text-xs">
+              <span className="shrink-0 text-muted">Target Service:</span>
+              <strong className="min-w-0 text-right text-primary font-bold wrap-break-word">{preselectedServiceName}</strong>
             </div>
           )}
 
@@ -337,7 +338,7 @@ export function DirectQuoteModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Describe the problem, requirements, timeline, or any specific materials needed..."
-              className="w-full rounded-xl border border-slate-200 bg-white p-3 text-xs sm:text-sm text-title placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary leading-relaxed"
+              className="w-full rounded-xl border border-slate-200 bg-white p-3 text-base sm:text-sm text-title placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary leading-relaxed"
             />
           </div>
 
@@ -348,14 +349,14 @@ export function DirectQuoteModal({
                 Location / Address <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
-                <MapPin className="h-4 w-4 text-slate-400 absolute left-3 top-3" />
+                <MapPin className="pointer-events-none h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   required
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
                   placeholder="e.g. Accra, East Legon"
-                  className="w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 py-2.5 text-xs text-title focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
+                  className="w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 py-2.5 text-base sm:text-sm text-title focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
                 />
               </div>
             </div>
@@ -369,7 +370,7 @@ export function DirectQuoteModal({
                 value={postCode}
                 onChange={(e) => setPostCode(e.target.value)}
                 placeholder="e.g. 00233"
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-title focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-base sm:text-sm text-title focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
               />
             </div>
           </div>
@@ -384,7 +385,7 @@ export function DirectQuoteModal({
                 type="datetime-local"
                 value={preferredDate}
                 onChange={(e) => setPreferredDate(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-title focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-base sm:text-sm text-title focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
               />
             </div>
 
@@ -393,7 +394,7 @@ export function DirectQuoteModal({
                 Estimated Budget Expectation (GH₵)
               </label>
               <div className="relative">
-                <span className="absolute left-3 top-2 text-xs font-bold text-slate-400">GH₵</span>
+                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">GH₵</span>
                 <input
                   type="number"
                   min="1"
@@ -401,7 +402,7 @@ export function DirectQuoteModal({
                   value={budget}
                   onChange={(e) => setBudget(e.target.value)}
                   placeholder="e.g. 150 (Optional)"
-                  className="w-full rounded-xl border border-slate-200 bg-white pl-12 pr-3 py-2 text-xs text-title focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
+                  className="w-full rounded-xl border border-slate-200 bg-white pl-12 pr-3 py-2.5 text-base sm:text-sm text-title focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
                 />
               </div>
             </div>
@@ -437,11 +438,12 @@ export function DirectQuoteModal({
               <div className="flex flex-wrap gap-2 pt-2">
                 {filePreviews.map((src, i) => (
                   <div key={i} className="relative h-14 w-14 rounded-lg overflow-hidden border border-slate-200 group">
-                    <Image src={src} alt="Upload preview" fill className="object-cover" />
+                    <Image src={src} alt="Upload preview" fill sizes="56px" className="object-cover" />
                     <button
                       type="button"
                       onClick={() => removeFile(i)}
-                      className="absolute inset-0 bg-black/50 text-white opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity"
+                      aria-label="Remove photo"
+                      className="absolute inset-0 bg-black/50 text-white opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 flex items-center justify-center transition-opacity"
                     >
                       <Trash2 className="h-3.5 w-3.5 text-rose-400" />
                     </button>
@@ -460,12 +462,12 @@ export function DirectQuoteModal({
           </div>
 
           {/* Form Actions */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+          <div className="flex flex-col-reverse gap-2 pt-4 border-t border-slate-100 sm:flex-row sm:items-center sm:justify-end sm:gap-3">
             <button
               type="button"
               disabled={isSubmitting}
               onClick={onClose}
-              className="rounded-full border border-slate-200 bg-white px-5 py-2.5 text-xs font-semibold text-title hover:bg-slate-50 transition-colors cursor-pointer"
+              className="w-full sm:w-auto rounded-full border border-slate-200 bg-white px-5 py-2.5 text-xs font-semibold text-title hover:bg-slate-50 transition-colors cursor-pointer"
             >
               Cancel
             </button>
@@ -473,7 +475,7 @@ export function DirectQuoteModal({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary-hover text-white px-7 py-2.5 text-xs font-bold shadow-md transition-all active:scale-[0.99] cursor-pointer disabled:opacity-50"
+              className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary-hover text-white px-7 py-2.5 text-xs font-bold shadow-md transition-all active:scale-[0.99] cursor-pointer disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>

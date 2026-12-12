@@ -72,20 +72,20 @@ export function ArtisanStatsStrip({
         return (
           <div
             key={i}
-            className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-2xs hover:shadow-xs transition-shadow"
+            className="min-w-0 rounded-3xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-2xs hover:shadow-xs transition-shadow"
           >
-            <div className="flex items-center gap-3 mb-2">
+            <div className="flex items-center gap-2.5 sm:gap-3 mb-2">
               <div
-                className={`grid h-10 w-10 place-items-center rounded-2xl border ${stat.bg}`}
+                className={`grid h-9 w-9 sm:h-10 sm:w-10 shrink-0 place-items-center rounded-2xl border ${stat.bg}`}
               >
                 <Icon className={`h-5 w-5 ${stat.iconColor}`} />
               </div>
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted font-display">
+              <span className="min-w-0 text-[11px] sm:text-xs font-semibold uppercase leading-tight tracking-wider text-muted font-display">
                 {stat.label}
               </span>
             </div>
 
-            <div className="text-2xl sm:text-3xl font-extrabold text-title font-display">
+            <div className="truncate text-xl sm:text-3xl font-extrabold tabular-nums text-title font-display">
               {stat.value}
             </div>
 

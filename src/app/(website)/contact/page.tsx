@@ -92,14 +92,14 @@ export default function ContactPage() {
           {CHANNELS.map(({ icon: Icon, title, value, href, note, tone }) => (
             <div
               key={title}
-              className="rounded-2xl border border-slate-200 bg-white p-6 transition hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-24px_rgba(15,23,42,0.45)]"
+              className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 transition hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-24px_rgba(15,23,42,0.45)]"
             >
               <span className={`grid h-11 w-11 place-items-center rounded-xl ${tone}`}>
                 <Icon className="h-5 w-5" />
               </span>
               <p className="mt-5 text-sm font-semibold text-copy">{title}</p>
               {href ? (
-                <a href={href} className="mt-1 block break-words font-display text-lg font-semibold text-title hover:text-primary">
+                <a href={href} className="mt-1 block wrap-anywhere font-display text-lg font-semibold text-title hover:text-primary">
                   {value}
                 </a>
               ) : (
@@ -280,7 +280,7 @@ export default function ContactPage() {
             <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white text-primary shadow-sm">
               <Sparkles className="h-5 w-5" />
             </span>
-            <div>
+            <div className="min-w-0">
               <p className="font-display text-lg font-semibold text-title">Looking for a quick answer?</p>
               <p className="text-sm text-copy">Most questions about escrow, fees and verification are answered in our FAQ.</p>
             </div>

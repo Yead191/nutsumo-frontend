@@ -51,9 +51,9 @@ export function ProfileDetailsForm({
   };
 
   return (
-    <Card className="rounded-3xl border border-line/80 bg-white p-6 sm:p-8 shadow-2xs space-y-6">
-      <div className="border-b border-line pb-4 flex items-center justify-between">
-        <div>
+    <Card className="rounded-3xl border border-line/80 bg-white p-5 sm:p-8 shadow-2xs space-y-6">
+      <div className="border-b border-line pb-4 flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
           <h2 className="font-display text-lg font-bold text-title">
             Professional & Business Information
           </h2>
@@ -61,7 +61,7 @@ export function ProfileDetailsForm({
             Configure your professional identity, business contact details, and customer bio.
           </p>
         </div>
-        <span className="text-xs text-muted">
+        <span className="shrink-0 text-xs text-muted">
           Status:{" "}
           <strong className="text-title">{form.availabilityStatus}</strong>
         </span>
@@ -183,7 +183,7 @@ export function ProfileDetailsForm({
         </div>
       </div>
 
-      <div className="pt-4 border-t border-line flex items-center justify-between">
+      <div className="pt-4 border-t border-line flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs text-muted">
           Profile details update live across your professional storefront and client quotes.
         </p>
@@ -191,7 +191,7 @@ export function ProfileDetailsForm({
           type="button"
           onClick={onSave}
           disabled={isSaving}
-          className="px-6 font-bold text-xs flex items-center gap-2"
+          className="shrink-0 px-6 font-bold text-xs flex items-center justify-center gap-2"
         >
           {isSaving ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />

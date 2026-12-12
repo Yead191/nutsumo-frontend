@@ -225,7 +225,7 @@ export function ReferralHistory({
                         <Avatar name={p.name} image={p.image} />
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <p className="truncate text-sm font-semibold text-title">{p.name}</p>
+                            <p className="min-w-0 max-w-full truncate text-sm font-semibold text-title">{p.name}</p>
                             {p.verified && (
                               <BadgeCheck className="h-4 w-4 text-emerald-600" aria-label="Verified" />
                             )}
@@ -301,7 +301,7 @@ export function ReferralHistory({
                         </div>
                         <p
                           className={cn(
-                            "font-display text-sm font-semibold tabular-nums",
+                            "shrink-0 whitespace-nowrap font-display text-sm font-semibold tabular-nums",
                             e.status === "REJECTED" || e.status === "REVERSED"
                               ? "text-muted line-through"
                               : "text-title",
@@ -368,7 +368,7 @@ export function ReferralHistory({
                             </p>
                           )}
                         </div>
-                        <p className="font-display text-sm font-semibold tabular-nums text-title">{ghs(w.amount)}</p>
+                        <p className="shrink-0 whitespace-nowrap font-display text-sm font-semibold tabular-nums text-title">{ghs(w.amount)}</p>
                       </li>
                     );
                   })}
@@ -410,7 +410,7 @@ export function ReferralHistory({
                         </div>
                         <p
                           className={cn(
-                            "shrink-0 font-display text-sm font-semibold tabular-nums",
+                            "shrink-0 whitespace-nowrap font-display text-sm font-semibold tabular-nums",
                             dir === "in" && "text-emerald-700",
                             dir === "out" && "text-rose-700",
                             dir === "neutral" && "text-muted",

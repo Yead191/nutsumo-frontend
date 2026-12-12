@@ -102,15 +102,15 @@ export function JobCard({ job }: JobCardProps) {
       <div>
         {/* TOP ROW: Category & Status Badge */}
         <div className="flex flex-wrap items-center justify-between gap-2.5 mb-3">
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 max-w-full items-center gap-2">
             {categoryName ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-smoke px-3 py-1 text-xs font-bold text-title border border-line">
-                <Layers className="h-3.5 w-3.5 text-[#FE375D]" />
-                <span>{categoryName}</span>
+              <span className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-full bg-smoke px-3 py-1 text-xs font-bold text-title border border-line">
+                <Layers className="h-3.5 w-3.5 shrink-0 text-[#FE375D]" />
+                <span className="truncate">{categoryName}</span>
                 {serviceName && (
                   <>
-                    <span className="text-muted/60">/</span>
-                    <span className="text-muted font-medium">{serviceName}</span>
+                    <span className="shrink-0 text-muted/60">/</span>
+                    <span className="truncate text-muted font-medium">{serviceName}</span>
                   </>
                 )}
               </span>
@@ -125,12 +125,12 @@ export function JobCard({ job }: JobCardProps) {
           {/* Status Badge */}
           <span
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold border shadow-2xs",
+              "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold border shadow-2xs",
               statusInfo.badgeClasses,
             )}
           >
             <span
-              className={cn("h-2 w-2 rounded-full", statusInfo.dotColor)}
+              className={cn("h-2 w-2 shrink-0 rounded-full", statusInfo.dotColor)}
             />
             <span>{statusInfo.label}</span>
           </span>
@@ -141,11 +141,11 @@ export function JobCard({ job }: JobCardProps) {
           <div className="min-w-0 flex-1">
             <Link
               href={`/account/jobs/${job._id}`}
-              className="font-display text-base sm:text-lg font-bold text-title hover:text-[#FE375D] transition-colors line-clamp-1"
+              className="block break-words font-display text-base sm:text-lg font-bold text-title hover:text-[#FE375D] transition-colors line-clamp-2 sm:line-clamp-1"
             >
               {job.title}
             </Link>
-            <p className="mt-1.5 text-xs sm:text-sm text-copy line-clamp-2 leading-relaxed">
+            <p className="mt-1.5 break-words text-xs sm:text-sm text-copy line-clamp-2 leading-relaxed">
               {job.description}
             </p>
           </div>
@@ -172,10 +172,10 @@ export function JobCard({ job }: JobCardProps) {
         {/* SPECS ROW: Location, Preferred Date, Budget */}
         <div className="mt-4 pt-4 border-t border-line/60 flex flex-wrap items-center gap-y-2 gap-x-5 text-xs text-muted">
           {job.location && (
-            <span className="flex items-center gap-1.5 font-medium text-title">
+            <span className="flex min-w-0 max-w-full items-center gap-1.5 font-medium text-title">
               <MapPin className="h-3.5 w-3.5 text-[#FE375D] shrink-0" />
-              <span>{job.location}</span>
-              {job.postCode && <span className="text-muted">({job.postCode})</span>}
+              <span className="truncate">{job.location}</span>
+              {job.postCode && <span className="shrink-0 text-muted">({job.postCode})</span>}
             </span>
           )}
 
@@ -186,7 +186,7 @@ export function JobCard({ job }: JobCardProps) {
 
           <span className="flex items-center gap-1 font-bold text-title">
             <span className="text-muted font-normal">Est. Budget:</span>
-            <span className="text-[#FE375D]">GH₵ {job.budget}</span>
+            <span className="whitespace-nowrap tabular-nums text-[#FE375D]">GH₵ {job.budget}</span>
           </span>
         </div>
       </div>
@@ -196,12 +196,12 @@ export function JobCard({ job }: JobCardProps) {
         <div className="flex items-center gap-2">
           {job.status === "OPEN" ? (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 text-[#FE375D] px-3 py-1 text-xs font-bold border border-rose-100">
-              <FileText className="h-3.5 w-3.5" />
+              <FileText className="h-3.5 w-3.5 shrink-0" />
               <span>Review Proposals & Hire</span>
             </span>
           ) : job.status === "BOOKED" ? (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 text-blue-700 px-3 py-1 text-xs font-bold border border-blue-100">
-              <ShieldCheck className="h-3.5 w-3.5" />
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
               <span>Confirmed Booking</span>
             </span>
           ) : (

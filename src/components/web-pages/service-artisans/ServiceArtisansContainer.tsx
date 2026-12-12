@@ -109,8 +109,8 @@ export function ServiceArtisansContainer({
             />
           ) : null}
           <div className="absolute inset-0 -z-10 bg-linear-to-r from-[#2A0A12] via-[#2A0A12]/80 to-[#2A0A12]/20" />
-          <div className="max-w-2xl px-6 py-12 sm:px-12 sm:py-16">
-            <h1 className="font-display text-4xl font-semibold leading-[1.08] tracking-[-0.02em] text-white! sm:text-5xl">
+          <div className="max-w-2xl px-5 py-10 sm:px-12 sm:py-16">
+            <h1 className="font-display text-[34px] font-semibold leading-[1.08] tracking-[-0.02em] text-white! wrap-break-word sm:text-5xl">
               {service.name} in Ghana
             </h1>
             <p className="mt-4 text-base leading-relaxed text-white/80 sm:text-lg">
@@ -149,7 +149,7 @@ export function ServiceArtisansContainer({
 
         {/* Artisans Grid or Empty State */}
         {artisans.length === 0 ? (
-          <div className="rounded-3xl bg-slate-50 px-6 py-16 text-center space-y-4 ring-1 ring-slate-200">
+          <div className="rounded-3xl bg-slate-50 px-5 py-12 sm:px-6 sm:py-16 text-center space-y-4 ring-1 ring-slate-200">
             <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-white text-primary shadow-sm ring-1 ring-slate-200">
               <Search className="h-8 w-8" strokeWidth={1.6} />
             </div>

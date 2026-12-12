@@ -54,14 +54,14 @@ export default async function CategoryServicesPage({
     <div className="min-h-screen bg-white pt-18">
       {/* 1. Photo hero */}
       <section className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-copy">
-          <Link href="/" className="inline-flex items-center gap-1 hover:text-title">
+        <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-sm text-copy">
+          <Link href="/" className="inline-flex shrink-0 items-center gap-1 hover:text-title">
             <Home className="h-3.5 w-3.5" /> Home
           </Link>
-          <span className="text-slate-300">/</span>
-          <Link href="/services" className="hover:text-title">Services</Link>
-          <span className="text-slate-300">/</span>
-          <span className="truncate text-title">{category.name}</span>
+          <span className="shrink-0 text-slate-300">/</span>
+          <Link href="/services" className="shrink-0 hover:text-title">Services</Link>
+          <span className="shrink-0 text-slate-300">/</span>
+          <span className="min-w-0 truncate text-title">{category.name}</span>
         </nav>
 
         <div className="relative isolate mt-5 overflow-hidden rounded-3xl bg-[#2A0A12]">
@@ -74,8 +74,8 @@ export default async function CategoryServicesPage({
             className="-z-10 object-cover"
           />
           <div className="absolute inset-0 -z-10 bg-linear-to-r from-[#2A0A12] via-[#2A0A12]/80 to-[#2A0A12]/20" />
-          <div className="max-w-2xl px-6 py-14 sm:px-12 sm:py-20">
-            <h1 className="font-display text-4xl font-semibold leading-[1.08] tracking-[-0.02em] text-white! sm:text-5xl">
+          <div className="max-w-2xl px-5 py-12 sm:px-12 sm:py-20">
+            <h1 className="font-display text-[34px] font-semibold leading-[1.08] tracking-[-0.02em] text-white! wrap-break-word sm:text-5xl">
               {category.name}
             </h1>
             <p className="mt-4 text-base leading-relaxed text-white/80 sm:text-lg">
@@ -101,8 +101,8 @@ export default async function CategoryServicesPage({
       {/* 2. Services */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2 className="font-display text-3xl font-semibold text-title sm:text-4xl">
+          <div className="min-w-0">
+            <h2 className="font-display text-3xl font-semibold text-title wrap-break-word sm:text-4xl">
               Explore {category.name}
             </h2>
             <p className="mt-2 text-base text-copy">
@@ -110,7 +110,7 @@ export default async function CategoryServicesPage({
             </p>
           </div>
           {services.length > 0 ? (
-            <span className="rounded-full bg-slate-100 px-3.5 py-1.5 text-sm font-semibold text-title">
+            <span className="shrink-0 whitespace-nowrap rounded-full bg-slate-100 px-3.5 py-1.5 text-sm font-semibold text-title">
               {services.length} {services.length === 1 ? "service" : "services"}
             </span>
           ) : null}
@@ -135,7 +135,7 @@ export default async function CategoryServicesPage({
             </Link>
           </div>
         ) : (
-          <div className="mt-10 grid grid-cols-2 gap-x-5 gap-y-8 sm:gap-x-6 lg:grid-cols-4">
+          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-4">
             {services.map((service, index) => {
               const serviceImg =
                 (service.image ? getImageUrl(service.image) : null) ||
@@ -158,7 +158,7 @@ export default async function CategoryServicesPage({
                       </div>
                     )}
                   </div>
-                  <h3 className="mt-3 text-base font-semibold text-title transition-colors group-hover:text-primary sm:text-[17px]">
+                  <h3 className="mt-3 text-base font-semibold leading-snug text-title wrap-break-word transition-colors group-hover:text-primary sm:text-[17px]">
                     {service.name}
                   </h3>
                   <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-copy">
@@ -174,7 +174,7 @@ export default async function CategoryServicesPage({
 
       {/* 3. Why hire here */}
       <section className="bg-slate-50 py-16 sm:py-20">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:grid-cols-3 sm:px-6 lg:px-8">
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 md:grid-cols-3 lg:px-8">
           {PROMISES.map(({ icon: Icon, title, text }) => (
             <div key={title} className="flex gap-4">
               <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border-2 border-title text-title">
@@ -191,8 +191,8 @@ export default async function CategoryServicesPage({
 
       {/* 4. CTA */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-[#4A0D1E] px-6 py-10 sm:flex-row sm:items-center sm:px-12">
-          <div>
+        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-[#4A0D1E] px-5 py-10 sm:flex-row sm:items-center sm:px-12">
+          <div className="min-w-0">
             <h2 className="font-display text-2xl font-semibold text-white! sm:text-3xl">
               Not sure which service you need?
             </h2>

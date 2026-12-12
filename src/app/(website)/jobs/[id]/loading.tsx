@@ -1,6 +1,6 @@
 export default function JobDetailLoading() {
   return (
-    <div className="container-site py-8 sm:py-12 space-y-6 animate-pulse">
+    <div className="container-site pt-24 pb-12 space-y-6 animate-pulse">
       <div className="h-6 w-36 rounded-md bg-slate-200" />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

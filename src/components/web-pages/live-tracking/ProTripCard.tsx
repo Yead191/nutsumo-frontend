@@ -191,11 +191,11 @@ export function ProTripCard({
   const proPoint = myPoint ?? tracking.lastLocation;
 
   return (
-    <section className="rounded-3xl border border-line bg-white p-6 shadow-2xs">
+    <section className="rounded-3xl border border-line bg-white p-5 shadow-2xs sm:p-6">
       <div className="flex items-start justify-between gap-3">
-        <div>
+        <div className="min-w-0">
           <p className="flex items-center gap-2 font-display text-base font-semibold text-title">
-            <Navigation className="h-4 w-4 text-primary" />
+            <Navigation className="h-4 w-4 shrink-0 text-primary" />
             Trip to the client
           </p>
           <p className="mt-1 text-xs text-muted">
@@ -249,9 +249,9 @@ export function ProTripCard({
             type="button"
             onClick={start}
             disabled={busy !== null}
-            className="inline-flex h-[50px] w-full items-center justify-center gap-2 rounded-[10px] bg-primary text-sm font-semibold text-white transition-colors hover:bg-primary-hover disabled:opacity-50 cursor-pointer"
+            className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-[10px] bg-primary px-4 py-2 text-center text-sm font-semibold text-white transition-colors hover:bg-primary-hover disabled:opacity-50 cursor-pointer"
           >
-            {busy === "start" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Navigation className="h-4 w-4" />}
+            {busy === "start" ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> : <Navigation className="h-4 w-4 shrink-0" />}
             {tracking.status === "ARRIVED" ? "Start a new trip" : "I'm on my way: share live location"}
           </button>
         ) : (
@@ -260,9 +260,9 @@ export function ProTripCard({
               <button
                 type="button"
                 onClick={resume}
-                className="inline-flex h-[50px] w-full items-center justify-center gap-2 rounded-[10px] bg-primary text-sm font-semibold text-white transition-colors hover:bg-primary-hover cursor-pointer"
+                className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-[10px] bg-primary px-4 py-2 text-center text-sm font-semibold text-white transition-colors hover:bg-primary-hover cursor-pointer"
               >
-                <Navigation className="h-4 w-4" /> Resume sharing from this device
+                <Navigation className="h-4 w-4 shrink-0" /> Resume sharing from this device
               </button>
             )}
             <div className="grid grid-cols-2 gap-2">
@@ -270,7 +270,7 @@ export function ProTripCard({
                 type="button"
                 onClick={arrive}
                 disabled={busy !== null}
-                className="inline-flex h-11 items-center justify-center gap-1.5 rounded-[10px] bg-emerald-600 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
+                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[10px] bg-emerald-600 px-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
               >
                 {busy === "arrive" ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
                 I&apos;ve arrived
@@ -279,7 +279,7 @@ export function ProTripCard({
                 type="button"
                 onClick={stop}
                 disabled={busy !== null}
-                className="inline-flex h-11 items-center justify-center gap-1.5 rounded-[10px] border border-line bg-white text-sm font-semibold text-title transition-colors hover:border-primary disabled:opacity-50 cursor-pointer"
+                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[10px] border border-line px-2 bg-white text-sm font-semibold text-title transition-colors hover:border-primary disabled:opacity-50 cursor-pointer"
               >
                 {busy === "stop" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Square className="h-3.5 w-3.5" />}
                 Stop sharing

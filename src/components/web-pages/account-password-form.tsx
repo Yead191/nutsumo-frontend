@@ -102,12 +102,12 @@ export function AccountPasswordForm() {
       )}
 
       {/* Main Password Card */}
-      <Card className="p-6 sm:p-8 space-y-6">
+      <Card className="p-5 sm:p-8 space-y-6">
         <div className="flex items-center gap-3 border-b border-line/70 pb-4">
           <div className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary shrink-0">
             <Lock className="h-5 w-5" />
           </div>
-          <div>
+          <div className="min-w-0">
             <h2 className="font-display text-[17px] font-bold text-title">
               Password Credentials
             </h2>
@@ -204,7 +204,7 @@ export function AccountPasswordForm() {
             </div>
           )}
 
-          <div className="pt-3 border-t border-line/60 flex items-center justify-between gap-3">
+          <div className="pt-3 border-t border-line/60 flex flex-wrap items-center justify-between gap-3">
             <Button type="submit" size="sm">
               Save New Password
             </Button>

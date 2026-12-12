@@ -43,7 +43,7 @@ const sections: LegalSection[] = [
 export default function PrivacyPage() {
   return (
     <div className="bg-white min-h-screen pb-24">
-      <section className="bg-gradient-to-b from-slate-50 via-white to-slate-50/50 py-16 sm:py-20 border-b border-slate-200">
+      <section className="bg-gradient-to-b from-slate-50 via-white to-slate-50/50 pt-28 pb-12 sm:pt-32 sm:pb-16 border-b border-slate-200">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-3">
           <span className="text-xs font-bold uppercase tracking-wider text-primary font-display">
             Privacy & Trust
@@ -57,9 +57,7 @@ export default function PrivacyPage() {
         </div>
       </section>
 
-      <section className="py-12 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <LegalSections sections={sections} />
-      </section>
+      <LegalSections documentType="privacy" sections={sections} />
     </div>
   );
 }

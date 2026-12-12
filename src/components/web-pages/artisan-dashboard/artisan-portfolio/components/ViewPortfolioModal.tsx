@@ -107,12 +107,12 @@ export function ViewPortfolioModal({
       />
 
       {/* Modal Dialog */}
-      <div className="relative w-full max-w-4xl overflow-hidden rounded-3xl border border-line bg-white shadow-2xl z-10 my-8">
+      <div className="relative w-full max-w-4xl overflow-hidden rounded-3xl border border-line bg-white shadow-2xl z-10 my-4 sm:my-8">
         {/* Header Bar */}
-        <div className="flex items-center justify-between border-b border-line px-6 py-4 bg-slate-50/70">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 text-primary px-3 py-1 text-xs font-bold">
-              <Tag className="h-3.5 w-3.5" />
+        <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-6 sm:py-4 bg-slate-50/70">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-primary/10 text-primary px-3 py-1 text-xs font-bold">
+              <Tag className="h-3.5 w-3.5 shrink-0" />
               {categoryName}
             </span>
 
@@ -129,7 +129,7 @@ export function ViewPortfolioModal({
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <Button
               type="button"
               variant="ghost"
@@ -140,7 +140,8 @@ export function ViewPortfolioModal({
               className="text-xs font-bold h-8 px-3 flex items-center gap-1.5"
             >
               <Edit3 className="h-3.5 w-3.5" />
-              Edit Project
+              <span className="hidden sm:inline">Edit Project</span>
+              <span className="sm:hidden">Edit</span>
             </Button>
             <button
               type="button"
@@ -153,7 +154,7 @@ export function ViewPortfolioModal({
         </div>
 
         {/* Modal Body */}
-        <div className="max-h-[calc(85vh-80px)] overflow-y-auto p-6 sm:p-8 space-y-8">
+        <div className="max-h-[calc(85dvh-64px)] overflow-y-auto p-5 sm:p-8 space-y-6 sm:space-y-8">
           {/* Main Visual Display */}
           <div className="space-y-4">
             {/* Compare Toggle if Before & After exists */}
@@ -307,7 +308,7 @@ export function ViewPortfolioModal({
           {/* Title & Metadata */}
           <div className="space-y-4">
             <div>
-              <h2 className="font-display text-2xl sm:text-3xl font-black tracking-tight text-title">
+              <h2 className="break-words font-display text-2xl sm:text-3xl font-black tracking-tight text-title">
                 {activeItem.title}
               </h2>
 
@@ -332,8 +333,8 @@ export function ViewPortfolioModal({
 
           {/* Artisan Profile Card (if populated) */}
           {artisan && (
-            <div className="rounded-2xl border border-line bg-white p-5 flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
+            <div className="rounded-2xl border border-line bg-white p-4 sm:p-5 flex items-center justify-between gap-4">
+              <div className="flex min-w-0 items-center gap-3">
                 <div className="h-12 w-12 rounded-xl overflow-hidden bg-slate-100 border border-line shrink-0">
                   {artisan.image ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -348,11 +349,11 @@ export function ViewPortfolioModal({
                     </div>
                   )}
                 </div>
-                <div>
-                  <h4 className="text-sm font-bold text-title">
+                <div className="min-w-0">
+                  <h4 className="truncate text-sm font-bold text-title">
                     {artisan.businessName || artisan.name}
                   </h4>
-                  <p className="text-xs text-muted flex items-center gap-2">
+                  <p className="text-xs text-muted flex flex-wrap items-center gap-x-2 gap-y-0.5">
                     {artisan.trade && (
                       <span className="flex items-center gap-1">
                         <Briefcase className="h-3 w-3 text-primary" />
@@ -370,7 +371,7 @@ export function ViewPortfolioModal({
               </div>
 
               {artisan.email && (
-                <span className="text-xs text-muted hidden sm:inline-block">
+                <span className="hidden min-w-0 truncate text-xs text-muted sm:inline-block">
                   {artisan.email}
                 </span>
               )}

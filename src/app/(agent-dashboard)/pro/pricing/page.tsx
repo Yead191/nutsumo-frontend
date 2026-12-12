@@ -146,7 +146,7 @@ export default function PricingPage() {
       <Card className="rounded-xl border border-line/80 bg-white p-5 sm:p-6 shadow-xs">
         {/* Card Header Status & Controls */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line/60 pb-4">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="font-display text-xs font-semibold uppercase tracking-wider text-muted">
               Current Plan
             </span>
@@ -378,7 +378,7 @@ export default function PricingPage() {
       {/* ============================================================ */}
       {showCardModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-[22px] border border-line bg-white p-6 shadow-xl animate-in zoom-in-95">
+          <div className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-[22px] border border-line bg-white p-5 shadow-xl animate-in zoom-in-95 sm:p-6">
             <div className="flex items-center justify-between border-b border-line pb-3">
               <h3 className="font-display text-lg font-bold text-title flex items-center gap-2">
                 <CreditCard className="h-5 w-5 text-primary" />

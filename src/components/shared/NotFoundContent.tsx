@@ -62,7 +62,7 @@ export function NotFoundContent() {
   ];
 
   return (
-    <div className="relative min-h-[75vh] flex items-center justify-center py-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-slate-50/80 via-white to-slate-50/50 overflow-hidden">
+    <div className="relative min-h-[75vh] flex items-center justify-center pt-28 pb-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-slate-50/80 via-white to-slate-50/50 overflow-hidden">
       {/* AMBIENT BACKGROUND GLOWS */}
       <div
         aria-hidden="true"
@@ -87,7 +87,7 @@ export function NotFoundContent() {
 
         {/* HERO 404 TYPOGRAPHY */}
         <div className="relative">
-          <h1 className="font-display text-8xl sm:text-9xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-[#FE375D] via-[#ff5376] to-[#e0284e] select-none drop-shadow-xs">
+          <h1 className="font-display text-7xl sm:text-9xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-[#FE375D] via-[#ff5376] to-[#e0284e] select-none drop-shadow-xs">
             404
           </h1>
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none opacity-10">
@@ -111,7 +111,7 @@ export function NotFoundContent() {
             onSubmit={handleSearch}
             className="relative flex items-center rounded-full border border-line bg-white shadow-sm hover:border-[#FE375D]/40 focus-within:border-[#FE375D] focus-within:ring-2 focus-within:ring-[#FE375D]/15 transition-all p-1.5"
           >
-            <div className="grid h-9 w-9 place-items-center text-muted pl-2">
+            <div className="grid h-9 w-9 shrink-0 place-items-center text-muted pl-2">
               <Search className="h-4 w-4" />
             </div>
             <input
@@ -119,7 +119,7 @@ export function NotFoundContent() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search jobs or services (e.g. chef, driver, electrician)..."
-              className="w-full bg-transparent px-3 text-xs sm:text-sm text-title placeholder:text-muted focus:outline-none"
+              className="min-w-0 w-full bg-transparent px-3 text-base sm:text-sm text-title placeholder:text-muted focus:outline-none"
             />
             <button
               type="submit"

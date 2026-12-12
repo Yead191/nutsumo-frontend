@@ -259,7 +259,7 @@ export function CategorySelector({
     <div className="space-y-4">
       {/* 1. PRIMARY SERVICE SELECTOR (WITH SCROLL PAGINATION) */}
       <div className="relative" ref={serviceContainerRef}>
-        <div className="flex items-center justify-between mb-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mb-1.5">
           <label className="block text-xs font-semibold text-title">
             Search & Select Service <span className="text-muted font-normal">(Recommended)</span>
           </label>
@@ -274,13 +274,13 @@ export function CategorySelector({
 
         {selectedServiceName ? (
           /* SELECTED SERVICE CHIP */
-          <div className="flex items-center justify-between rounded-2xl border border-emerald-300 bg-emerald-50/70 p-3.5 shadow-2xs">
-            <div className="flex items-center gap-3">
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-emerald-300 bg-emerald-50/70 p-3.5 shadow-2xs">
+            <div className="flex min-w-0 items-center gap-3">
               <div className="grid h-8 w-8 place-items-center rounded-xl bg-emerald-600 text-white shrink-0">
                 <Check className="h-4 w-4 stroke-[2.5]" />
               </div>
-              <div>
-                <p className="text-xs sm:text-sm font-bold text-title">{selectedServiceName}</p>
+              <div className="min-w-0">
+                <p className="break-words text-xs sm:text-sm font-bold text-title">{selectedServiceName}</p>
                 {selectedCategoryObj?.name && (
                   <p className="text-[11px] text-muted">Category: {selectedCategoryObj.name}</p>
                 )}
@@ -290,7 +290,7 @@ export function CategorySelector({
             <button
               type="button"
               onClick={handleClearService}
-              className="grid h-7 w-7 place-items-center rounded-full text-muted hover:bg-emerald-100 hover:text-title transition cursor-pointer"
+              className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-muted hover:bg-emerald-100 hover:text-title transition cursor-pointer"
               title="Change Service"
             >
               <X className="h-4 w-4" />
@@ -312,7 +312,7 @@ export function CategorySelector({
                 setIsServiceDropdownOpen(true);
               }}
               placeholder="e.g. Private Chef, Driver, Nanny, Electrician, Graphic Design..."
-              className="w-full rounded-xl border border-line bg-white pl-10 pr-9 py-2.5 text-xs sm:text-sm text-title placeholder:text-muted focus:border-[#FE375D] focus:outline-none focus:ring-1 focus:ring-[#FE375D] shadow-2xs"
+              className="w-full rounded-xl border border-line bg-white pl-10 pr-9 py-2.5 text-base sm:text-sm text-title placeholder:text-muted focus:border-[#FE375D] focus:outline-none focus:ring-1 focus:ring-[#FE375D] shadow-2xs"
             />
             {isLoadingServices ? (
               <Loader2 className="absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-[#FE375D]" />
@@ -343,17 +343,17 @@ export function CategorySelector({
                       <div
                         key={srv._id}
                         onClick={() => handleSelectService(srv)}
-                        className={`flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition-colors ${
+                        className={`flex items-center justify-between gap-3 p-2.5 rounded-xl cursor-pointer transition-colors ${
                           isSelected
                             ? "bg-rose-50 text-[#FE375D] font-bold"
                             : "hover:bg-smoke text-title"
                         }`}
                       >
-                        <div>
-                          <p className="text-xs font-semibold">{srv.name}</p>
+                        <div className="min-w-0">
+                          <p className="break-words text-xs font-semibold">{srv.name}</p>
                           {catName && <p className="text-[10px] text-muted">{catName}</p>}
                         </div>
-                        <span className="text-[11px] font-bold text-[#FE375D]">
+                        <span className="shrink-0 text-[11px] font-bold text-[#FE375D]">
                           {isSelected ? "Selected" : "Select"}
                         </span>
                       </div>
@@ -376,7 +376,7 @@ export function CategorySelector({
       {/* 2. CATEGORY SELECTOR (OPTIONAL FALLBACK WITH SCROLL PAGINATION) */}
       {showCategorySelector && (
         <div className="p-4 rounded-2xl border border-line bg-smoke/40 space-y-3 animate-in fade-in duration-150">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
             <label className="block text-xs font-semibold text-title">
               Service Category <span className="text-muted font-normal">(Optional)</span>
             </label>
@@ -411,7 +411,7 @@ export function CategorySelector({
                     ? `Selected: ${selectedCategoryObj.name} (type to search)`
                     : "Search or browse categories..."
                 }
-                className="w-full rounded-xl border border-line bg-white pl-9 pr-8 py-2 text-xs sm:text-sm text-title placeholder:text-muted focus:border-[#FE375D] focus:outline-none focus:ring-1 focus:ring-[#FE375D]"
+                className="w-full rounded-xl border border-line bg-white pl-9 pr-8 py-2 text-base sm:text-sm text-title placeholder:text-muted focus:border-[#FE375D] focus:outline-none focus:ring-1 focus:ring-[#FE375D]"
               />
               <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
             </div>
@@ -470,7 +470,7 @@ export function CategorySelector({
             value={customServiceName}
             onChange={(e) => onCustomServiceChange(e.target.value)}
             placeholder="e.g. Teak Wood Wardrobe Varnishing & Polishing"
-            className="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-xs sm:text-sm text-title placeholder:text-muted focus:border-[#FE375D] focus:outline-none focus:ring-1 focus:ring-[#FE375D] shadow-2xs"
+            className="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base sm:text-sm text-title placeholder:text-muted focus:border-[#FE375D] focus:outline-none focus:ring-1 focus:ring-[#FE375D] shadow-2xs"
           />
         </div>
       )}

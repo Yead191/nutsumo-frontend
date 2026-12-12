@@ -180,7 +180,7 @@ export function PostJobWizard({
     <div className="space-y-6 max-w-3xl mx-auto">
       {/* HEADER */}
       <div className="flex items-center justify-between border-b border-line/70 pb-4">
-        <div>
+        <div className="min-w-0">
           <Link
             href="/account"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-[#FE375D] transition-colors mb-1"
@@ -245,7 +245,7 @@ export function PostJobWizard({
       </div>
 
       {/* STEP CONTAINER */}
-      <div className="rounded-3xl border border-line bg-white p-6 sm:p-8 shadow-xs">
+      <div className="rounded-3xl border border-line bg-white p-5 sm:p-8 shadow-xs">
         {/* STEP 1: JOB SCOPE & CATEGORY */}
         {currentStep === 1 && (
           <div className="space-y-5 animate-in fade-in duration-200">
@@ -270,7 +270,7 @@ export function PostJobWizard({
                   setFormData({ ...formData, title: e.target.value })
                 }
                 placeholder="e.g. Fix Leaking Kitchen Sink and Replace Pipe"
-                className="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-xs sm:text-sm text-title placeholder:text-muted focus:border-[#FE375D] focus:outline-none focus:ring-1 focus:ring-[#FE375D] shadow-2xs"
+                className="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base sm:text-sm text-title placeholder:text-muted focus:border-[#FE375D] focus:outline-none focus:ring-1 focus:ring-[#FE375D] shadow-2xs"
               />
             </div>
 
@@ -316,7 +316,7 @@ export function PostJobWizard({
                 }
                 rows={5}
                 placeholder="Describe the issue, dimensions, current condition, or any specific requirements for the professional..."
-                className="w-full rounded-xl border border-line bg-white p-3.5 text-xs sm:text-sm text-title placeholder:text-muted focus:border-[#FE375D] focus:outline-none focus:ring-1 focus:ring-[#FE375D] shadow-2xs resize-none"
+                className="w-full rounded-xl border border-line bg-white p-3.5 text-base sm:text-sm text-title placeholder:text-muted focus:border-[#FE375D] focus:outline-none focus:ring-1 focus:ring-[#FE375D] shadow-2xs resize-none"
               />
             </div>
           </div>
@@ -377,8 +377,8 @@ export function PostJobWizard({
                   onChange={(e) =>
                     setFormData({ ...formData, location: e.target.value })
                   }
-                  placeholder="e.g. Banani, Dhaka or 145 Main St, Brooklyn"
-                  className="w-full rounded-xl border border-line bg-white pl-10 pr-3.5 py-2.5 text-xs sm:text-sm text-title placeholder:text-muted focus:border-[#FE375D] focus:outline-none focus:ring-1 focus:ring-[#FE375D] shadow-2xs"
+                  placeholder="e.g. East Legon, Accra or 12 Ring Road, Kumasi"
+                  className="w-full rounded-xl border border-line bg-white pl-10 pr-3.5 py-2.5 text-base sm:text-sm text-title placeholder:text-muted focus:border-[#FE375D] focus:outline-none focus:ring-1 focus:ring-[#FE375D] shadow-2xs"
                 />
               </div>
               <button
@@ -424,7 +424,7 @@ export function PostJobWizard({
                   setFormData({ ...formData, postCode: e.target.value })
                 }
                 placeholder="e.g. 1213"
-                className="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-xs sm:text-sm text-title placeholder:text-muted focus:border-[#FE375D] focus:outline-none focus:ring-1 focus:ring-[#FE375D] shadow-2xs"
+                className="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base sm:text-sm text-title placeholder:text-muted focus:border-[#FE375D] focus:outline-none focus:ring-1 focus:ring-[#FE375D] shadow-2xs"
               />
             </div>
 
@@ -442,7 +442,7 @@ export function PostJobWizard({
                   onChange={(e) =>
                     setFormData({ ...formData, preferredDate: e.target.value })
                   }
-                  className="w-full rounded-xl border border-line bg-white pl-10 pr-3.5 py-2.5 text-xs sm:text-sm text-title focus:border-[#FE375D] focus:outline-none focus:ring-1 focus:ring-[#FE375D] shadow-2xs cursor-pointer"
+                  className="w-full rounded-xl border border-line bg-white pl-10 pr-3.5 py-2.5 text-base sm:text-sm text-title focus:border-[#FE375D] focus:outline-none focus:ring-1 focus:ring-[#FE375D] shadow-2xs cursor-pointer"
                 />
               </div>
               <p className="text-[11px] text-muted mt-1">
@@ -482,7 +482,7 @@ export function PostJobWizard({
                     setFormData({ ...formData, budget: e.target.value })
                   }
                   placeholder="150"
-                  className="w-full rounded-xl border border-line bg-white pl-14 pr-3.5 py-2.5 text-xs sm:text-sm font-display font-bold text-title placeholder:text-muted focus:border-[#FE375D] focus:outline-none focus:ring-1 focus:ring-[#FE375D] shadow-2xs"
+                  className="w-full rounded-xl border border-line bg-white pl-14 pr-3.5 py-2.5 text-base sm:text-sm font-display font-bold text-title placeholder:text-muted focus:border-[#FE375D] focus:outline-none focus:ring-1 focus:ring-[#FE375D] shadow-2xs"
                 />
               </div>
             </div>
@@ -507,48 +507,48 @@ export function PostJobWizard({
               </p>
             </div>
 
-            <div className="rounded-2xl border border-line bg-smoke/60 p-5 space-y-4">
+            <div className="rounded-2xl border border-line bg-smoke/60 p-4 sm:p-5 space-y-4">
               <div>
                 <span className="text-[11px] font-bold text-muted uppercase tracking-wider">
                   Job Title
                 </span>
-                <h3 className="font-display text-base font-bold text-title mt-0.5">
+                <h3 className="break-words font-display text-base font-bold text-title mt-0.5">
                   {formData.title}
                 </h3>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-3 border-t border-line/60 text-xs">
-                <div>
+                <div className="min-w-0 break-words">
                   <span className="text-muted block">Category:</span>
                   <span className="font-bold text-title">
                     {selectedCategoryObj?.name || "General"}
                   </span>
                 </div>
-                <div>
+                <div className="min-w-0 break-words">
                   <span className="text-muted block">Service:</span>
                   <span className="font-bold text-title">
                     {formData.serviceName || selectedServiceObj?.name || formData.customServiceName || "Standard / Custom"}
                   </span>
                 </div>
-                <div>
+                <div className="min-w-0 break-words">
                   <span className="text-muted block">Est. Budget:</span>
-                  <span className="font-display font-bold text-base text-[#FE375D]">
-                    GH₵{formData.budget}
+                  <span className="whitespace-nowrap tabular-nums font-display font-bold text-base text-[#FE375D]">
+                    GH₵ {formData.budget}
                   </span>
                 </div>
-                <div>
+                <div className="min-w-0 break-words">
                   <span className="text-muted block">Location:</span>
                   <span className="font-semibold text-title">
                     {formData.location} {formData.postCode ? `(${formData.postCode})` : ""}
                   </span>
                 </div>
-                <div>
+                <div className="min-w-0 break-words">
                   <span className="text-muted block">Preferred Date:</span>
                   <span className="font-semibold text-title">
                     {formData.preferredDate || "Flexible"}
                   </span>
                 </div>
-                <div>
+                <div className="min-w-0 break-words">
                   <span className="text-muted block">Photos:</span>
                   <span className="font-semibold text-title">
                     {formData.images.length} Attached
@@ -560,7 +560,7 @@ export function PostJobWizard({
                 <span className="text-[11px] font-bold text-muted uppercase tracking-wider">
                   Description
                 </span>
-                <p className="mt-1 text-xs sm:text-sm text-copy whitespace-pre-line leading-relaxed">
+                <p className="mt-1 break-words text-xs sm:text-sm text-copy whitespace-pre-line leading-relaxed">
                   {formData.description}
                 </p>
               </div>
@@ -577,7 +577,7 @@ export function PostJobWizard({
         )}
 
         {/* BOTTOM CONTROLS */}
-        <div className="mt-8 pt-5 border-t border-line flex items-center justify-between">
+        <div className="mt-8 pt-5 border-t border-line flex flex-wrap items-center justify-between gap-3">
           {currentStep > 1 ? (
             <button
               type="button"
@@ -606,7 +606,7 @@ export function PostJobWizard({
               type="button"
               disabled={isSubmitting}
               onClick={handleSubmit}
-              className="inline-flex items-center gap-2 rounded-full bg-[#FE375D] hover:bg-[#e0284e] text-white px-7 py-3 text-sm font-semibold shadow-md transition-all hover:scale-[1.02] cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-full bg-[#FE375D] hover:bg-[#e0284e] text-white px-5 sm:px-7 py-3 text-sm font-semibold shadow-md transition-all hover:scale-[1.02] cursor-pointer disabled:opacity-50 ml-auto"
             >
               {isSubmitting ? (
                 <>

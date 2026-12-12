@@ -476,7 +476,7 @@ export function TopbarNotifications({
         <div
           role="dialog"
           aria-label="Notifications Panel"
-          className="absolute right-0 top-full mt-2.5 w-[360px] sm:w-[420px] max-w-[calc(100vw-24px)] rounded-2xl border border-slate-200/80 bg-white shadow-2xl z-50 overflow-hidden animate-in fade-in-50 zoom-in-95 duration-200 text-slate-800"
+          className="absolute -right-12 lg:right-0 top-full mt-2.5 w-[360px] sm:w-[420px] max-w-[calc(100vw-3rem)] lg:max-w-[calc(100vw-24px)] rounded-2xl border border-slate-200/80 bg-white shadow-2xl z-50 overflow-hidden animate-in fade-in-50 zoom-in-95 duration-200 text-slate-800"
         >
           {/* HEADER */}
           <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/70 px-4 py-3">
@@ -664,7 +664,7 @@ export function TopbarNotifications({
                       </div>
 
                       {/* HOVER QUICK ACTIONS */}
-                      <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity self-center shrink-0 pl-1">
+                      <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity self-center shrink-0 pl-1">
                         {!notification.seen && (
                           <button
                             type="button"

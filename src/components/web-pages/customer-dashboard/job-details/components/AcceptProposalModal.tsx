@@ -57,7 +57,7 @@ export function AcceptProposalModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
@@ -65,7 +65,7 @@ export function AcceptProposalModal({
       />
 
       {/* Modal Dialog */}
-      <div className="relative w-full max-w-lg rounded-3xl bg-white p-6 sm:p-8 shadow-2xl border border-line z-10 animate-in fade-in zoom-in-95 duration-200">
+      <div className="relative w-full max-w-lg max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain rounded-3xl bg-white p-5 sm:p-8 shadow-2xl border border-line z-10 animate-in fade-in zoom-in-95 duration-200">
         <button
           type="button"
           disabled={isSubmitting}
@@ -75,11 +75,11 @@ export function AcceptProposalModal({
           <X className="h-4 w-4" />
         </button>
 
-        <div className="flex items-center gap-3 mb-4">
-          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-100">
+        <div className="flex items-center gap-3 mb-4 pr-8">
+          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-100">
             <CheckCircle2 className="h-6 w-6 stroke-[2]" />
           </div>
-          <div>
+          <div className="min-w-0">
             <h3 className="font-display text-lg font-bold text-title">
               Accept Proposal & Fund Escrow
             </h3>
@@ -106,9 +106,9 @@ export function AcceptProposalModal({
                 </div>
               )}
             </div>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <h4 className="font-display text-sm font-bold text-title">
+            <div className="min-w-0">
+              <div className="flex min-w-0 items-center gap-1.5">
+                <h4 className="truncate font-display text-sm font-bold text-title">
                   {artisan?.name}
                 </h4>
                 {artisan?.verified && (
@@ -124,32 +124,32 @@ export function AcceptProposalModal({
           </div>
 
           <div className="pt-2 border-t border-line/60 space-y-1.5 text-xs">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
               <span className="text-muted">Service Cost:</span>
-              <span className="font-semibold text-title">
+              <span className="whitespace-nowrap tabular-nums font-semibold text-title">
                 GH₵ {proposal.proposedAmount}{" "}
                 <span className="text-[11px] font-normal text-muted">({proposal.rateType})</span>
               </span>
             </div>
 
-            <div className="flex items-center justify-between pt-1 border-t border-dashed border-line/70">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-1 border-t border-dashed border-line/70">
               <span className="font-bold text-title">Total Amount Payable:</span>
-              <span className="font-display font-bold text-base text-primary">
-                GH₵ {proposal.proposedAmount}{" "}
-                <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-full ml-1">
+              <span className="inline-flex flex-wrap items-center justify-end gap-1 font-display font-bold text-base text-primary">
+                <span className="whitespace-nowrap tabular-nums">GH₵ {proposal.proposedAmount}</span>
+                <span className="whitespace-nowrap text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-full">
                   Escrow Protected 🔒
                 </span>
               </span>
             </div>
 
             <p className="text-[10px] text-muted pt-1">
-              * Statutory taxes (VAT, NHIL, GETFund) and the Nutsumo platform fee come out of the professional&apos;s payout, not on top of your price.
+              * Statutory taxes (NHIL, GETFund) and the Nutsumo platform fee come out of the professional&apos;s payout, not on top of your price.
               {" "}You pay the quoted amount.
             </p>
           </div>
 
           {proposal.estimatedDuration && (
-            <div className="flex items-center justify-between text-xs pt-1 border-t border-line/50">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 text-xs pt-1 border-t border-line/50">
               <span className="text-muted">Estimated Duration:</span>
               <span className="font-semibold text-title">
                 {proposal.estimatedDuration}
@@ -172,7 +172,7 @@ export function AcceptProposalModal({
         </div>
 
         {/* ACTIONS */}
-        <div className="flex items-center justify-end gap-3">
+        <div className="flex flex-col-reverse gap-2.5 *:justify-center sm:flex-row sm:items-center sm:justify-end sm:gap-3">
           <button
             type="button"
             disabled={isSubmitting}

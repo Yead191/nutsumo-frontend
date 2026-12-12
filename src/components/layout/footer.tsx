@@ -91,15 +91,15 @@ const socials = [
 export function Footer() {
   return (
     <footer className="border-t border-slate-200 bg-white text-title">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 sm:py-16 md:grid-cols-2 lg:grid-cols-[1.25fr_repeat(4,1fr)] lg:px-8">
-        <div>
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-10 px-4 py-14 sm:px-6 sm:py-16 md:grid-cols-4 lg:grid-cols-[1.25fr_repeat(4,1fr)] lg:gap-10 lg:px-8">
+        <div className="col-span-2 md:col-span-4 lg:col-span-1">
           <Logo size="lg" />
           <p className="mt-4 max-w-xs text-sm leading-6 text-copy">
             The trusted marketplace for skilled workers and professionals in Ghana. Compare quotes, chat privately and pay safely through escrow.
           </p>
         </div>
         {groups.map((group) => (
-          <div key={group.title}>
+          <div key={group.title} className="min-w-0">
             <p className="font-display text-base font-semibold text-title">{group.title}</p>
             <ul className="mt-5 space-y-3 text-[15px] text-copy">
               {group.links.map((link) => (

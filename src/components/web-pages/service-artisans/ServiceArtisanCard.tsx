@@ -65,7 +65,7 @@ export function ServiceArtisanCard({
   const title = artisan.bio || (serviceName ? `${serviceName} by a verified ${trade.toLowerCase()} pro` : trade);
 
   return (
-    <article className="group flex h-full flex-col">
+    <article className="group flex h-full min-w-0 flex-col">
       {/* Cover */}
       <Link href={profileHref} className="relative block aspect-[16/10] overflow-hidden rounded-xl bg-slate-100">
         {cover ? (
@@ -82,7 +82,7 @@ export function ServiceArtisanCard({
           </div>
         )}
         <span
-          className={`absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold shadow-sm ${
+          className={`absolute left-3 top-3 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold shadow-sm ${
             isAvailable ? "text-emerald-700" : "text-amber-700"
           }`}
         >
@@ -132,11 +132,11 @@ export function ServiceArtisanCard({
 
       {/* Price + CTA */}
       <div className="mt-3 flex items-center justify-between gap-3 border-t border-slate-200 pt-3">
-        <p className="text-[13px] text-copy">
+        <p className="min-w-0 text-[13px] text-copy">
           {rateAmount ? (
             <>
               {customRate ? "Rate" : "From"}{" "}
-              <span className="font-display text-base font-semibold text-title">GH₵ {rateAmount.toLocaleString()}</span>
+              <span className="whitespace-nowrap font-display text-base font-semibold tabular-nums text-title">GH₵ {rateAmount.toLocaleString()}</span>
               {rateType}
             </>
           ) : (
@@ -146,7 +146,7 @@ export function ServiceArtisanCard({
         <button
           type="button"
           onClick={onRequestQuote}
-          className="rounded-lg bg-title px-3.5 py-2 text-sm font-semibold text-white! transition-colors hover:bg-primary cursor-pointer"
+          className="shrink-0 whitespace-nowrap rounded-lg bg-title px-3.5 py-2 text-sm font-semibold text-white! transition-colors hover:bg-primary cursor-pointer"
         >
           Request quote
         </button>

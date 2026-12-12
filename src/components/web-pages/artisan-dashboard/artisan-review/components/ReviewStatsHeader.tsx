@@ -44,7 +44,7 @@ export function ReviewStatsHeader({
 
   return (
     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-line/70 pb-4 pt-1">
-      <div>
+      <div className="min-w-0">
         <h1 className="font-display text-[22px] sm:text-[24px] font-semibold tracking-tight text-title">
           Client Reviews &amp; Feedback
         </h1>
@@ -54,7 +54,7 @@ export function ReviewStatsHeader({
         </p>
       </div>
 
-      <div className="flex items-center gap-2.5">
+      <div className="flex shrink-0 flex-wrap items-center gap-2.5">
         <Button
           type="button"
           variant="ghost"

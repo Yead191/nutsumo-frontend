@@ -20,16 +20,19 @@ import { InspirationGallery } from "@/components/web-pages/home/InspirationGalle
 import { BusinessSection } from "@/components/web-pages/home/BusinessSection";
 import { EarnAsProSection } from "@/components/web-pages/home/EarnAsProSection";
 import { GuidesSection } from "@/components/web-pages/home/GuidesSection";
+import { RewardsPromoSection } from "@/components/web-pages/home/RewardsPromoSection";
+import { getRewardSettingsAction } from "@/helpers/next-fetch/apiActions/settingsActions";
 
 export const revalidate = 300; // 5-minute Incremental Static Regeneration (ISR)
 
 export default async function HomePage() {
-  const [categoriesRes, artisansRes, testimonialsRes, faqsRes] =
+  const [categoriesRes, artisansRes, testimonialsRes, faqsRes, rewardRules] =
     await Promise.all([
       getMarketplaceCategories(),
       getFeaturedArtisans(8),
       getMarketplaceTestimonials(6),
       getMarketplaceFaqs(),
+      getRewardSettingsAction(),
     ]);
 
   const categories = categoriesRes?.data || [];
@@ -74,6 +77,9 @@ export default async function HomePage() {
 
       {/* 10. Escrow trust differentiator */}
       <div className="reveal"><EscrowSecurityShowcase /></div>
+
+      {/* 10b. Nutsumo Rewards (customer loyalty) */}
+      <div className="reveal"><RewardsPromoSection rules={rewardRules} /></div>
 
       {/* 11. Recruit pros */}
       <div className="reveal"><EarnAsProSection /></div>

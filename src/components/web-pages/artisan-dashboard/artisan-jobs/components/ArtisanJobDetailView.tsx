@@ -291,7 +291,7 @@ export function ArtisanJobDetailView({
         {/* LEFT: JOB DETAILS */}
         <div className="min-w-0 space-y-6">
           {/* HEADER CARD */}
-          <section className="rounded-3xl border border-line bg-white p-6 shadow-2xs sm:p-8">
+          <section className="@container rounded-3xl border border-line bg-white p-5 shadow-2xs sm:p-7">
             <div className="flex flex-wrap items-center gap-2">
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset ${
@@ -318,12 +318,12 @@ export function ArtisanJobDetailView({
               ) : null}
             </div>
 
-            <h1 className="mt-4 font-display text-2xl font-bold leading-tight text-title sm:text-[32px]">
+            <h1 className="mt-4 break-words font-display text-2xl font-bold leading-tight text-title sm:text-[30px]">
               {job.title}
             </h1>
 
-            <dl className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <InfoTile icon={<MapPin className="h-4 w-4" />} label="Location">
+            <dl className="mt-6 grid grid-cols-1 gap-3 @sm:grid-cols-2 @2xl:grid-cols-3">
+              <InfoTile icon={<MapPin className="h-4 w-4" />} label="Location" className="@sm:col-span-2 @2xl:col-span-1">
                 {job.location}
                 {job.postCode ? <span className="text-muted"> · {job.postCode}</span> : null}
               </InfoTile>
@@ -336,17 +336,13 @@ export function ArtisanJobDetailView({
                   : "—"}
               </InfoTile>
             </dl>
-
-            {booking ? (
-              <div className="mt-6">
-                <BookingStageTimeline booking={booking} audience="pro" />
-              </div>
-            ) : null}
           </section>
+
+          {booking ? <BookingStageTimeline booking={booking} audience="pro" /> : null}
 
           {/* PHOTOS */}
           {job.images && job.images.length > 0 ? (
-            <section className="rounded-3xl border border-line bg-white p-6 shadow-2xs sm:p-8">
+            <section className="rounded-3xl border border-line bg-white p-5 shadow-2xs sm:p-7">
               <h2 className="font-display text-lg font-semibold text-title">
                 Photos <span className="font-normal text-muted">({job.images.length})</span>
               </h2>
@@ -392,16 +388,16 @@ export function ArtisanJobDetailView({
           ) : null}
 
           {/* DESCRIPTION */}
-          <section className="rounded-3xl border border-line bg-white p-6 shadow-2xs sm:p-8">
+          <section className="rounded-3xl border border-line bg-white p-5 shadow-2xs sm:p-7">
             <h2 className="font-display text-lg font-semibold text-title">What the client needs</h2>
-            <p className="mt-3 whitespace-pre-line text-[15px] leading-relaxed text-copy">
+            <p className="mt-3 whitespace-pre-line break-words text-[15px] leading-relaxed text-copy">
               {job.description}
             </p>
           </section>
         </div>
 
         {/* RIGHT: BOOKING / PROPOSAL */}
-        <aside className="space-y-5 self-start">
+        <aside className="min-w-0 space-y-5 self-start">
           {booking ? (
             <>
               {/* HIRED + PAYOUT CARD */}
@@ -605,7 +601,7 @@ export function ArtisanJobDetailView({
               ) : null}
 
               {/* CLIENT */}
-              <section className="rounded-3xl border border-line bg-white p-6 shadow-2xs">
+              <section className="rounded-3xl border border-line bg-white p-5 shadow-2xs sm:p-6">
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted">Client</p>
                 <div className="mt-3 flex items-center gap-3">
                   <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary/10 font-display text-base font-semibold text-primary">
@@ -652,7 +648,7 @@ export function ArtisanJobDetailView({
 
           {/* YOUR PROPOSAL */}
           {existingQuotation ? (
-            <section className="rounded-3xl border border-line bg-white p-6 shadow-2xs">
+            <section className="rounded-3xl border border-line bg-white p-5 shadow-2xs sm:p-6">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-display text-base font-semibold text-title">Your proposal</h2>
                 <span
@@ -755,11 +751,11 @@ export function ArtisanJobDetailView({
                   </p>
                   {existingQuotation.estimatedDuration ? (
                     <p className="mt-2 flex items-center gap-2 text-sm text-copy">
-                      <Clock className="h-4 w-4 text-muted" />
+                      <Clock className="h-4 w-4 shrink-0 text-muted" />
                       Turnaround: <strong className="font-semibold text-title">{existingQuotation.estimatedDuration}</strong>
                     </p>
                   ) : null}
-                  <p className="mt-4 whitespace-pre-line rounded-2xl bg-slate-50 p-4 text-sm leading-relaxed text-copy">
+                  <p className="mt-4 whitespace-pre-line break-words rounded-2xl bg-slate-50 p-4 text-sm leading-relaxed text-copy">
                     {existingQuotation.message}
                   </p>
 
@@ -798,7 +794,7 @@ export function ArtisanJobDetailView({
 
           {/* SEND A PROPOSAL */}
           {!existingQuotation && !booking && job.status === "OPEN" ? (
-            <section className="rounded-3xl border border-line bg-white p-6 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.35)]">
+            <section className="rounded-3xl border border-line bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.35)] sm:p-6">
               <p className="text-xs font-semibold uppercase tracking-wider text-muted">Client&apos;s budget</p>
               <p className="mt-1 font-display text-3xl font-bold tracking-tight text-title tabular-nums">
                 {job.budget ? `GH₵${job.budget.toLocaleString()}` : "Open to quotes"}
@@ -841,7 +837,6 @@ export function ArtisanJobDetailView({
                         </div>
                         <dl className="mt-3 space-y-1.5 border-t border-line pt-3 text-xs">
                           <p className="text-[11px] font-semibold text-muted">Statutory taxes</p>
-                          <FeeRow label={`VAT (${pctLabel(fees.vatRate)})`} value={`−GH₵${fees.vatAmount.toFixed(2)}`} />
                           <FeeRow label={`NHIL (${pctLabel(fees.nhilRate)})`} value={`−GH₵${fees.nhilAmount.toFixed(2)}`} />
                           <FeeRow label={`GETFund levy (${pctLabel(fees.getFundLevyRate)})`} value={`−GH₵${fees.getFundLevyAmount.toFixed(2)}`} />
                           <p className="pt-1 text-[11px] font-semibold text-muted">Nutsumo</p>
@@ -948,13 +943,25 @@ export function ArtisanJobDetailView({
 
 /* ----------------------------------------------------------- small pieces */
 
-function InfoTile({ icon, label, children }: { icon: React.ReactNode; label: string; children: React.ReactNode }) {
+function InfoTile({
+  icon,
+  label,
+  children,
+  className,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
-    <div className="flex items-start gap-3 rounded-2xl bg-slate-50 px-4 py-3">
-      <span className="mt-0.5 text-primary">{icon}</span>
-      <div className="min-w-0">
+    <div className={`flex min-w-0 items-start gap-3 rounded-2xl bg-slate-50 px-4 py-3 ${className ?? ""}`}>
+      <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-white text-primary ring-1 ring-line">
+        {icon}
+      </span>
+      <div className="min-w-0 flex-1">
         <dt className="text-xs text-muted">{label}</dt>
-        <dd className="mt-0.5 break-words text-sm font-semibold leading-snug text-title">{children}</dd>
+        <dd className="mt-0.5 text-sm font-semibold leading-snug text-title [overflow-wrap:anywhere]">{children}</dd>
       </div>
     </div>
   );
@@ -962,9 +969,9 @@ function InfoTile({ icon, label, children }: { icon: React.ReactNode; label: str
 
 function FeeRow({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
-    <div className="flex items-center justify-between gap-4">
-      <dt className={strong ? "font-medium text-title" : "text-muted"}>{label}</dt>
-      <dd className={`tabular-nums ${strong ? "font-semibold text-title" : "text-copy"}`}>{value}</dd>
+    <div className="flex items-start justify-between gap-4">
+      <dt className={`min-w-0 ${strong ? "font-medium text-title" : "text-muted"}`}>{label}</dt>
+      <dd className={`shrink-0 whitespace-nowrap tabular-nums ${strong ? "font-semibold text-title" : "text-copy"}`}>{value}</dd>
     </div>
   );
 }

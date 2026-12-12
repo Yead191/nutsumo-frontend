@@ -14,18 +14,21 @@ interface PaginationProps {
   pagination?: IPaginationData | null;
   onPageChange: (newPage: number) => void;
   className?: string;
+  /** Plural noun for the "Showing x to y of z …" line. */
+  itemLabel?: string;
 }
 
 export function Pagination({
   pagination,
   onPageChange,
   className,
+  itemLabel = "results",
 }: PaginationProps) {
   if (!pagination || pagination.totalPage <= 1) {
     if (pagination && pagination.total > 0) {
       return (
         <div className={cn("text-xs text-muted text-center pt-4", className)}>
-          Showing all {pagination.total} results
+          Showing all {pagination.total} {itemLabel}
         </div>
       );
     }
@@ -79,10 +82,10 @@ export function Pagination({
       <div>
         Showing <strong className="text-title font-semibold">{startItem}</strong>{" "}
         to <strong className="text-title font-semibold">{endItem}</strong> of{" "}
-        <strong className="text-title font-semibold">{total}</strong> jobs
+        <strong className="text-title font-semibold">{total}</strong> {itemLabel}
       </div>
 
-      <div className="flex items-center gap-1.5">
+      <div className="flex flex-wrap items-center justify-center gap-1.5">
         {/* PREVIOUS BUTTON */}
         <button
           type="button"
@@ -95,7 +98,7 @@ export function Pagination({
         </button>
 
         {/* PAGE NUMBER BUTTONS */}
-        <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center justify-center gap-1">
           {getPageNumbers().map((p, idx) => {
             if (p === "...") {
               return (
@@ -116,10 +119,11 @@ export function Pagination({
                 key={pageNum}
                 type="button"
                 onClick={() => onPageChange(pageNum)}
+                aria-current={isCurrent ? "page" : undefined}
                 className={cn(
-                  "h-8 min-w-8 px-2.5 rounded-xl font-semibold transition-all cursor-pointer text-xs",
+                  "h-8 min-w-8 px-2 rounded-xl font-semibold tabular-nums transition-all cursor-pointer text-xs",
                   isCurrent
-                    ? "bg-[#FE375D] text-white shadow-xs"
+                    ? "bg-primary text-white shadow-xs"
                     : "border border-line bg-white text-title hover:border-title",
                 )}
               >

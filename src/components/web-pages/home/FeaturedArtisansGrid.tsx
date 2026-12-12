@@ -94,12 +94,12 @@ function ArtisanPhotoCard({ artisan }: { artisan: IArtisanProfileItem }) {
 
       {/* Top badges */}
       <div className="absolute inset-x-5 top-5 flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-black/45 px-3.5 py-1.5 text-sm font-semibold text-white backdrop-blur-md">
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/45 px-3.5 py-1.5 text-sm font-semibold text-white backdrop-blur-md">
           <span className={`h-1.5 w-1.5 rounded-full ${isAvailable ? "bg-emerald-400" : "bg-amber-400"}`} />
           {isAvailable ? "Available" : "Booked"}
         </span>
         {rate ? (
-          <span className="rounded-full bg-white/95 px-3.5 py-1.5 text-sm font-bold text-title shadow-sm">
+          <span className="shrink-0 whitespace-nowrap tabular-nums rounded-full bg-white/95 px-3.5 py-1.5 text-sm font-bold text-title shadow-sm">
             GH₵{rate}
             <span className="font-medium text-muted">{rateSuffix}</span>
           </span>
@@ -107,7 +107,7 @@ function ArtisanPhotoCard({ artisan }: { artisan: IArtisanProfileItem }) {
       </div>
 
       {/* Bottom info */}
-      <div className="absolute inset-x-0 bottom-0 p-6 sm:p-7">
+      <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7">
         {!ownPhoto ? (
           <span className="mb-4 grid h-14 w-14 place-items-center rounded-full bg-white/15 font-display text-xl font-semibold text-white ring-2 ring-white/40 backdrop-blur-md">
             {displayName.charAt(0).toUpperCase()}

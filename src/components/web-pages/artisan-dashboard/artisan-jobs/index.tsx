@@ -50,7 +50,7 @@ export function ArtisanJobsManager({
     <div className="space-y-6">
       {/* HEADER */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line/70 pb-5">
-        <div>
+        <div className="min-w-0">
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-title tracking-tight">
             Jobs & Proposals
           </h1>
@@ -62,7 +62,7 @@ export function ArtisanJobsManager({
 
         <Link
           href="/jobs"
-          className="inline-flex items-center gap-2 rounded-full bg-primary hover:bg-primary-hover text-white px-5 py-2.5 text-xs sm:text-sm font-semibold shadow-xs transition-all hover:scale-[1.02] self-start sm:self-auto"
+          className="inline-flex shrink-0 items-center gap-2 rounded-full bg-primary hover:bg-primary-hover text-white px-5 py-2.5 text-xs sm:text-sm font-semibold shadow-xs transition-all hover:scale-[1.02] self-start sm:self-auto"
         >
           <Sparkles className="h-4 w-4" />
           <span>Browse All Jobs</span>
@@ -82,7 +82,7 @@ export function ArtisanJobsManager({
           <button
             type="button"
             onClick={() => handleTabChange("bookings")}
-            className={`inline-flex items-center gap-2 border-b-2 px-4 py-3 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+            className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-3 py-3 text-xs sm:px-4 sm:text-sm font-bold transition-all cursor-pointer ${
               activeTab === "bookings"
                 ? "border-primary text-primary"
                 : "border-transparent text-muted hover:text-title hover:border-slate-300"
@@ -112,7 +112,7 @@ export function ArtisanJobsManager({
           <button
             type="button"
             onClick={() => handleTabChange("proposals")}
-            className={`inline-flex items-center gap-2 border-b-2 px-4 py-3 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+            className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-3 py-3 text-xs sm:px-4 sm:text-sm font-bold transition-all cursor-pointer ${
               activeTab === "proposals"
                 ? "border-primary text-primary"
                 : "border-transparent text-muted hover:text-title hover:border-slate-300"
@@ -139,7 +139,7 @@ export function ArtisanJobsManager({
           <button
             type="button"
             onClick={() => handleTabChange("leads")}
-            className={`inline-flex items-center gap-2 border-b-2 px-4 py-3 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+            className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-3 py-3 text-xs sm:px-4 sm:text-sm font-bold transition-all cursor-pointer ${
               activeTab === "leads"
                 ? "border-primary text-primary"
                 : "border-transparent text-muted hover:text-title hover:border-slate-300"
@@ -159,7 +159,7 @@ export function ArtisanJobsManager({
         </div>
 
         {/* WORKFLOW PIPELINE HELPER STRIP */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl bg-smoke/60 border border-line/70 px-4 py-3 text-xs text-muted">
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 rounded-2xl bg-smoke/60 border border-line/70 px-4 py-3 text-xs text-muted">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="font-bold text-title text-[11px] uppercase tracking-wider">
               Marketplace Pipeline:

@@ -189,24 +189,24 @@ export function BrowseProsClient({
       <div className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6 sm:pt-8 lg:px-8">
         {/* Breadcrumb */}
         <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-sm text-muted">
-          <Link href="/" aria-label="Home" className="hover:text-title">
+          <Link href="/" aria-label="Home" className="shrink-0 hover:text-title">
             <Home className="h-4 w-4" />
           </Link>
           <span aria-hidden="true">/</span>
-          <Link href="/browse-pros" className="hover:text-title">
+          <Link href="/browse-pros" className="shrink-0 whitespace-nowrap hover:text-title">
             Find Seekers
           </Link>
           {categoryName ? (
             <>
               <span aria-hidden="true">/</span>
-              <span className="truncate font-medium text-title">{categoryName}</span>
+              <span className="min-w-0 truncate font-medium text-title">{categoryName}</span>
             </>
           ) : null}
         </nav>
 
         {/* Title */}
         <div className="mt-4 max-w-3xl">
-          <h1 className="font-display text-3xl font-semibold text-title sm:text-[40px]">{heading}</h1>
+          <h1 className="font-display text-3xl font-semibold text-title wrap-break-word sm:text-[40px]">{heading}</h1>
           <p className="mt-2 text-base text-copy">
             Hire verified workers and professionals across Ghana  compare rates, request a
             quote, and pay safely through escrow.
@@ -312,10 +312,10 @@ export function BrowseProsClient({
                 key={`${chip.key}-${chip.label}`}
                 type="button"
                 onClick={() => clearChip(chip.key)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-title hover:border-title"
+                className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-title hover:border-title"
               >
-                {chip.label}
-                <X className="h-3.5 w-3.5" />
+                <span className="truncate">{chip.label}</span>
+                <X className="h-3.5 w-3.5 shrink-0" />
               </button>
             ))}
             <button
@@ -341,7 +341,7 @@ export function BrowseProsClient({
         </div>
 
         {artisans.length === 0 ? (
-          <div className="mt-6 rounded-2xl border border-slate-200 bg-white px-6 py-16 text-center">
+          <div className="mt-6 rounded-2xl border border-slate-200 bg-white px-5 py-12 text-center sm:px-6 sm:py-16">
             <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-slate-100 text-title">
               <Search className="h-6 w-6" />
             </div>
@@ -581,7 +581,7 @@ function FilterDropdown({
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
-        className={`inline-flex h-10 items-center gap-2 rounded-lg border px-4 text-sm font-semibold transition cursor-pointer ${buttonClass}`}
+        className={`inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg border px-3.5 text-sm font-semibold transition cursor-pointer sm:px-4 ${buttonClass}`}
       >
         {inline ? (
           <span>
@@ -598,7 +598,7 @@ function FilterDropdown({
         <div
           role="listbox"
           aria-label={label}
-          className={`absolute top-full z-30 mt-2 min-w-[220px] rounded-xl border border-slate-200 bg-white p-2 shadow-[0_16px_40px_-12px_rgba(15,23,42,0.25)] ${
+          className={`absolute top-full z-30 mt-2 min-w-[220px] max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white p-2 shadow-[0_16px_40px_-12px_rgba(15,23,42,0.25)] ${
             align === "right" ? "right-0" : "left-0"
           }`}
         >
@@ -652,10 +652,10 @@ function Pagination({
   }
 
   const circle =
-    "grid h-10 w-10 place-items-center rounded-full text-sm font-semibold transition disabled:opacity-40 cursor-pointer disabled:cursor-default";
+    "grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-semibold tabular-nums transition disabled:opacity-40 cursor-pointer disabled:cursor-default sm:h-10 sm:w-10";
 
   return (
-    <nav aria-label="Pagination" className="mt-12 flex items-center justify-center gap-1.5">
+    <nav aria-label="Pagination" className="mt-12 flex flex-wrap items-center justify-center gap-1 sm:gap-1.5">
       <button
         type="button"
         aria-label="Previous page"
@@ -843,7 +843,7 @@ function CategoryMegaNav({
           className="absolute inset-x-0 top-full"
         >
           <div className="mx-auto max-w-7xl sm:px-6 lg:px-8">
-            <div className="max-h-[70vh] overflow-y-auto border-x border-b border-slate-200 bg-white px-6 py-7 shadow-[0_24px_48px_-24px_rgba(15,23,42,0.35)] [scrollbar-width:thin] sm:rounded-b-xl sm:px-8">
+            <div className="max-h-[70vh] overflow-y-auto border-x border-b border-slate-200 bg-white px-5 py-6 shadow-[0_24px_48px_-24px_rgba(15,23,42,0.35)] [scrollbar-width:thin] sm:rounded-b-xl sm:px-8">
               <div className="columns-1 gap-10 sm:columns-2 lg:columns-4">
                 {openGroup.categories.map((category) => {
                   const list = services.servicesFor(category._id);
@@ -987,7 +987,7 @@ function ArtisanCard({
   const cover = categoryPhoto(service, trade, categoryLabel) || avatarUrl;
 
   return (
-    <article className="group flex h-full flex-col">
+    <article className="group flex h-full min-w-0 flex-col">
       {/* Cover */}
       <Link
         href={profileHref}
@@ -1006,7 +1006,7 @@ function ArtisanCard({
             <span className="font-display text-4xl font-semibold text-white">{initials || "P"}</span>
           </span>
         )}
-        <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-title shadow-sm">
+        <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-title shadow-sm">
           <span className={`h-1.5 w-1.5 rounded-full ${isAvailable ? "bg-emerald-500" : "bg-amber-500"}`} />
           {isAvailable ? "Available" : "Booked"}
         </span>
@@ -1054,7 +1054,7 @@ function ArtisanCard({
         ) : null}
       </div>
       {locationText ? (
-        <p className="mt-1 inline-flex items-center gap-1 text-xs text-muted">
+        <p className="mt-1 flex min-w-0 max-w-full items-center gap-1 text-xs text-muted">
           <MapPin className="h-3 w-3 shrink-0" />
           <span className="truncate">{locationText}</span>
         </p>
@@ -1062,7 +1062,7 @@ function ArtisanCard({
 
       {/* Price + quote */}
       <div className="mt-auto flex items-center justify-between gap-3 pt-3">
-        <p className="text-base font-semibold text-title">
+        <p className="min-w-0 whitespace-nowrap text-base font-semibold tabular-nums text-title">
           {rateAmount ? (
             <>
               <span className="text-sm font-normal text-copy">From </span>GH₵ {rateAmount}

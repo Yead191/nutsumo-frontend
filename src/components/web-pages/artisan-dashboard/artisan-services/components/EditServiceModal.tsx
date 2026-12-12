@@ -66,9 +66,9 @@ function EditServiceForm({
   };
 
   return (
-        <div className="flex flex-col max-h-[85vh] bg-white">
+        <div className="flex flex-col max-h-[85dvh] bg-white">
           {/* Fixed Header */}
-          <div className="flex items-center justify-between border-b border-line px-6 py-4 sm:px-7 shrink-0">
+          <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4 sm:px-7 shrink-0">
             <div>
               <h3 className="font-display text-lg font-bold text-title">
                 Edit Service & Rates
@@ -80,14 +80,14 @@ function EditServiceForm({
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-lg text-muted hover:text-title hover:bg-slate-100 transition-colors"
+              className="shrink-0 p-1.5 rounded-lg text-muted hover:text-title hover:bg-slate-100 transition-colors"
             >
               <X className="h-5 w-5" />
             </button>
           </div>
 
           {/* Scrollable Body */}
-          <div className="overflow-y-auto px-6 py-4 sm:px-7 space-y-4 flex-1">
+          <div className="overflow-y-auto px-5 py-4 sm:px-7 space-y-4 flex-1">
             {/* Service Info Banner */}
             <div className="rounded-2xl bg-slate-50 border border-line/80 p-3.5 space-y-2">
               <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
@@ -173,7 +173,7 @@ function EditServiceForm({
             </div>
 
             {/* Active / Paused Toggle */}
-            <div className="rounded-xl border border-line p-3 flex items-center justify-between">
+            <div className="rounded-xl border border-line p-3 flex items-center justify-between gap-3">
               <div>
                 <span className="text-xs font-bold text-title block">
                   Service Status
@@ -187,7 +187,7 @@ function EditServiceForm({
               <button
                 type="button"
                 onClick={() => setEditIsActive(!editIsActive)}
-                className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
                   editIsActive
                     ? "bg-emerald-500 text-white shadow-2xs"
                     : "bg-slate-200 text-slate-700"
@@ -199,7 +199,7 @@ function EditServiceForm({
           </div>
 
           {/* Fixed Footer */}
-          <div className="flex items-center justify-end gap-3 px-6 py-4 sm:px-7 border-t border-line bg-white shrink-0">
+          <div className="flex items-center justify-end gap-3 px-5 py-4 sm:px-7 border-t border-line bg-white shrink-0">
             <Button
               type="button"
               variant="ghost"

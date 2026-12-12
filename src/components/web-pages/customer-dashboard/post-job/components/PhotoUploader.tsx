@@ -40,7 +40,7 @@ export function PhotoUploader({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
         <span className="font-semibold text-title">Job Photos (Optional)</span>
         <span className="text-muted">
           {files.length} of {maxFiles} max

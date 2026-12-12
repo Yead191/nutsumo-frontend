@@ -26,7 +26,7 @@ export function JobSpecsCard({ job }: JobSpecsCardProps) {
   const images = Array.isArray(job.images) ? job.images : [];
 
   return (
-    <div className="rounded-3xl border border-line/80 bg-white p-6 shadow-2xs space-y-6">
+    <div className="@container rounded-3xl border border-line/80 bg-white p-5 sm:p-6 shadow-2xs space-y-6">
       {/* 1. Category & Service Taxonomy */}
       <div>
         <h3 className="font-display text-sm font-bold text-title mb-2">
@@ -34,14 +34,14 @@ export function JobSpecsCard({ job }: JobSpecsCardProps) {
         </h3>
         <div className="flex flex-wrap items-center gap-2">
           {categoryName && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-smoke px-3.5 py-1.5 text-xs font-bold text-title border border-line">
-              <Layers className="h-3.5 w-3.5 text-primary" />
-              <span>{categoryName}</span>
+            <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-smoke px-3.5 py-1.5 text-xs font-bold text-title border border-line">
+              <Layers className="h-3.5 w-3.5 shrink-0 text-primary" />
+              <span className="truncate">{categoryName}</span>
             </span>
           )}
           {serviceName && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3.5 py-1.5 text-xs font-semibold text-slate-700 border border-slate-200">
-              <span>{serviceName}</span>
+            <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-slate-100 px-3.5 py-1.5 text-xs font-semibold text-slate-700 border border-slate-200">
+              <span className="truncate">{serviceName}</span>
             </span>
           )}
         </div>
@@ -53,7 +53,7 @@ export function JobSpecsCard({ job }: JobSpecsCardProps) {
           Project Description
         </h3>
         <div className="rounded-2xl bg-smoke/60 p-4 border border-line/60">
-          <p className="text-xs sm:text-sm text-title/90 leading-relaxed whitespace-pre-line">
+          <p className="text-xs sm:text-sm text-title/90 leading-relaxed whitespace-pre-line break-words">
             {job.description}
           </p>
         </div>
@@ -62,17 +62,17 @@ export function JobSpecsCard({ job }: JobSpecsCardProps) {
       {/* 3. Photo Gallery */}
       {images.length > 0 && (
         <div>
-          <h3 className="font-display text-sm font-bold text-title mb-3 flex items-center justify-between">
+          <h3 className="font-display text-sm font-bold text-title mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
             <span className="flex items-center gap-2">
-              <ImageIcon className="h-4 w-4 text-primary" />
+              <ImageIcon className="h-4 w-4 shrink-0 text-primary" />
               <span>Attached Photos ({images.length})</span>
             </span>
-            <span className="text-[11px] text-muted font-normal">
+            <span className="hidden sm:inline text-[11px] text-muted font-normal">
               Click to view full screen
             </span>
           </h3>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 @md:grid-cols-3 @2xl:grid-cols-4 gap-3">
             {images.map((img, idx) => {
               const fullUrl = getImageUrl(img);
               if (!fullUrl) return null;

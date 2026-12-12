@@ -238,10 +238,10 @@ export function AddEditPortfolioModal({
       />
 
       {/* Modal Dialog */}
-      <div className="relative w-full max-w-3xl overflow-hidden rounded-3xl border border-line bg-white shadow-2xl z-10 my-8">
+      <div className="relative w-full max-w-3xl overflow-hidden rounded-3xl border border-line bg-white shadow-2xl z-10 my-4 sm:my-8">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-line px-6 py-5 bg-slate-50/70">
-          <div>
+        <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4 sm:px-6 sm:py-5 bg-slate-50/70">
+          <div className="min-w-0">
             <h3 className="font-display text-lg font-bold text-title">
               {editingItem ? "Edit Portfolio Project" : "Add Portfolio Project"}
             </h3>
@@ -252,14 +252,15 @@ export function AddEditPortfolioModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-1.5 text-muted hover:bg-slate-200 hover:text-title transition"
+            className="shrink-0 rounded-full p-1.5 text-muted hover:bg-slate-200 hover:text-title transition"
+            aria-label="Close"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-6 max-h-[calc(85vh-140px)] overflow-y-auto">
+        <form onSubmit={handleSubmit} className="p-5 sm:p-8 space-y-6 max-h-[calc(85dvh-100px)] overflow-y-auto">
           {/* Hidden File Input */}
           <input
             ref={fileInputRef}
@@ -338,8 +339,8 @@ export function AddEditPortfolioModal({
 
           {/* Image Upload Area */}
           <div className="space-y-3 pt-2 border-t border-line">
-            <div className="flex items-center justify-between">
-              <div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
                 <label className="text-xs font-bold uppercase tracking-wider text-title block">
                   Project Gallery & Before / After Photos
                 </label>
@@ -364,7 +365,7 @@ export function AddEditPortfolioModal({
             {imageItems.length === 0 ? (
               <div
                 onClick={() => fileInputRef.current?.click()}
-                className="cursor-pointer rounded-2xl border-2 border-dashed border-line hover:border-primary/50 bg-slate-50/60 hover:bg-primary/5 p-8 text-center transition flex flex-col items-center justify-center gap-2"
+                className="cursor-pointer rounded-2xl border-2 border-dashed border-line hover:border-primary/50 bg-slate-50/60 hover:bg-primary/5 p-6 sm:p-8 text-center transition flex flex-col items-center justify-center gap-2"
               >
                 <div className="p-3 rounded-full bg-primary/10 text-primary">
                   <UploadCloud className="h-6 w-6" />

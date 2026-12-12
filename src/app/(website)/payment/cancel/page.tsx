@@ -31,8 +31,8 @@ export default async function PaymentCancelPage({
   const amount = booking?.totalAmount;
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center py-16 px-4 sm:px-6 bg-slate-50/50 pt-20">
-      <div className="w-full max-w-xl rounded-3xl border border-line bg-white p-6 sm:p-10 shadow-xl space-y-6 text-center animate-in fade-in zoom-in-95 duration-300">
+    <div className="min-h-[80vh] flex items-center justify-center px-4 pt-28 pb-16 sm:px-6 bg-slate-50/50">
+      <div className="w-full max-w-xl rounded-3xl border border-line bg-white p-5 sm:p-10 shadow-xl space-y-6 text-center animate-in fade-in zoom-in-95 duration-300">
         {/* CANCEL ICON */}
         <div className="mx-auto grid h-20 w-20 place-items-center rounded-3xl bg-amber-50 text-amber-600 border border-amber-100 shadow-inner">
           <AlertCircle className="h-10 w-10 stroke-[2.2]" />
@@ -53,19 +53,19 @@ export default async function PaymentCancelPage({
         {/* BOOKING INFO */}
         {booking && (
           <div className="rounded-2xl border border-line bg-smoke/60 p-4 text-left space-y-2 text-xs">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
               <span className="text-muted font-medium">Booking Reference:</span>
               <span className="font-mono font-bold text-title">#{bookingNumber}</span>
             </div>
             {amount !== undefined && (
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                 <span className="text-muted font-medium">Pending Deposit:</span>
-                <span className="font-display font-bold text-[#FE375D]">
+                <span className="whitespace-nowrap font-display font-bold tabular-nums text-[#FE375D]">
                   GH₵ {amount.toLocaleString()}
                 </span>
               </div>
             )}
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
               <span className="text-muted font-medium">Current Status:</span>
               <span className="font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
                 AWAITING PAYMENT

@@ -32,7 +32,7 @@ export async function EscrowSecurityShowcase() {
       feature: "Pricing Transparency",
       traditional: "Hidden surprise markups and arbitrary middleman fees",
       nutsumo:
-        fillFees("{total} itemized: VAT {vat}, NHIL {nhil}, GETFund {getFund}, platform fee {platform}", rates),
+        fillFees("{total} itemized: NHIL {nhil}, GETFund {getFund}, platform fee {platform}", rates),
     },
     {
       feature: "Identity & Trust",
@@ -63,7 +63,7 @@ export async function EscrowSecurityShowcase() {
           {/* Traditional Hiring Card (Red/Gray Alert) */}
           <div className="rounded-3xl border border-rose-200/80 bg-rose-50/30 p-6 sm:p-8 space-y-6">
             <div className="flex items-center gap-3 pb-4 border-b border-rose-200/60">
-              <div className="grid h-12 w-12 place-items-center rounded-2xl bg-rose-100 text-rose-600">
+              <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-rose-100 text-rose-600">
                 <AlertTriangle className="h-6 w-6 stroke-[2]" />
               </div>
               <div>
@@ -102,8 +102,8 @@ export async function EscrowSecurityShowcase() {
               Recommended
             </div>
 
-            <div className="flex items-center gap-3 pb-4 border-b border-primary/20">
-              <div className="grid h-12 w-12 place-items-center rounded-2xl bg-primary text-white shadow-xs">
+            <div className="flex items-center gap-3 pb-4 pr-24 border-b border-primary/20">
+              <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-primary text-white shadow-xs">
                 <ShieldCheck className="h-6 w-6 stroke-[2]" />
               </div>
               <div>

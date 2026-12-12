@@ -189,12 +189,12 @@ export function ArtisanServicesManager({
   return (
     <div className="space-y-5 pb-16">
       <section className="overflow-hidden rounded-[28px] border border-line/80 bg-white shadow-xs">
-        <div className="flex flex-col gap-5 bg-[linear-gradient(135deg,#1c1917_0%,#3f1d28_55%,#FE375D_140%)] px-6 py-6 text-white sm:flex-row sm:items-end sm:justify-between sm:px-7">
+        <div className="flex flex-col gap-5 bg-[linear-gradient(135deg,#1c1917_0%,#3f1d28_55%,#FE375D_140%)] px-5 py-6 text-white sm:flex-row sm:items-end sm:justify-between sm:px-7">
           <div className="max-w-xl space-y-2">
             <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/70">
               Your public offering
             </p>
-            <h1 className="font-display text-[28px] font-semibold tracking-tight sm:text-[32px] text-white">
+            <h1 className="font-display text-[26px] font-semibold tracking-tight sm:text-[32px] text-white">
               Services & rates
             </h1>
             <p className="text-sm leading-relaxed text-white/75">
@@ -206,7 +206,7 @@ export function ArtisanServicesManager({
             variant="white"
             size="sm"
             onClick={openAddModal}
-            className="shrink-0 rounded-2xl px-5 text-sm font-semibold shadow-sm"
+            className="shrink-0 self-start rounded-2xl px-5 text-sm font-semibold shadow-sm sm:self-auto"
           >
             <Plus className="mr-1.5 h-4 w-4" />
             Add a service
@@ -221,14 +221,14 @@ export function ArtisanServicesManager({
               { label: "Your specialties", value: String(stats.custom) },
               {
                 label: "Starting at",
-                value: stats.from ? `GH₵ ${stats.from}` : "",
+                value: stats.from ? `GH₵ ${stats.from}` : "—",
               },
             ].map((item) => (
-              <div key={item.label} className="bg-white px-5 py-4">
+              <div key={item.label} className="min-w-0 bg-white px-4 py-4 sm:px-5">
                 <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted">
                   {item.label}
                 </p>
-                <p className="mt-1 font-display text-2xl font-semibold tracking-tight text-title">
+                <p className="mt-1 truncate font-display text-xl font-semibold tracking-tight tabular-nums text-title sm:text-2xl">
                   {item.value}
                 </p>
               </div>
@@ -239,7 +239,7 @@ export function ArtisanServicesManager({
 
       {services.length > 0 && (
         <div className="flex flex-col gap-3 rounded-2xl border border-line/80 bg-white p-3 shadow-2xs sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex gap-1 overflow-x-auto">
+          <div className="flex gap-1 overflow-x-auto scrollbar-none">
             {filters.map((filter) => {
               const active = statusFilter === filter.id;
               return (
@@ -286,9 +286,9 @@ export function ArtisanServicesManager({
       {services.length === 0 ? (
         <EmptyServicesState onAddClick={openAddModal} />
       ) : filteredServices.length === 0 ? (
-        <Card className="rounded-[24px] border border-dashed border-line bg-white px-6 py-14 text-center">
+        <Card className="rounded-[24px] border border-dashed border-line bg-white px-5 py-12 text-center sm:px-6 sm:py-14">
           <p className="font-display text-lg font-semibold text-title">Nothing in this view</p>
-          <p className="mx-auto mt-1 max-w-sm text-sm text-muted">
+          <p className="mx-auto mt-1 max-w-sm break-words text-sm text-muted">
             {localSearch
               ? `No service matches “${localSearch}”.`
               : "No services match this filter."}

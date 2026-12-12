@@ -177,7 +177,7 @@ export function LoginForm() {
 
       {/* Subtitle */}
       <p className="text-sm text-slate-500 mb-6">
-        Log in to manage bookings, messages and saved Job Seekerss.
+        Log in to manage bookings, messages and saved professionals.
       </p>
 
       {error && (
@@ -204,7 +204,7 @@ export function LoginForm() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Enter your email"
-            className="h-12 w-full rounded-xl bg-[#FFF9FA]/60 border border-slate-200 px-4 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-[#FE375D] focus:ring-2 focus:ring-[#FE375D]/15 transition-all outline-none"
+            className="h-12 w-full rounded-xl bg-[#FFF9FA]/60 border border-slate-200 px-4 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-[#FE375D] focus:ring-2 focus:ring-[#FE375D]/15 transition-all outline-none"
           />
         </div>
 
@@ -227,7 +227,7 @@ export function LoginForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter your password"
-              className="h-12 w-full rounded-xl bg-[#FFF9FA]/60 border border-slate-200 pr-11 pl-4 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-[#FE375D] focus:ring-2 focus:ring-[#FE375D]/15 transition-all outline-none"
+              className="h-12 w-full rounded-xl bg-[#FFF9FA]/60 border border-slate-200 pr-11 pl-4 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-[#FE375D] focus:ring-2 focus:ring-[#FE375D]/15 transition-all outline-none"
             />
             <button
               type="button"
@@ -279,7 +279,7 @@ export function LoginForm() {
       {/* Divider */}
       <div className="relative my-5 flex items-center">
         <div className="w-full border-t border-slate-200" />
-        <span className="bg-white px-3 text-xs text-slate-400 select-none">
+        <span className="shrink-0 bg-white px-3 text-xs text-slate-400 select-none">
           or
         </span>
         <div className="w-full border-t border-slate-200" />

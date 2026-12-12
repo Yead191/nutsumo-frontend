@@ -97,11 +97,11 @@ export function Artisan360PublicProfile({
         />
 
         {/* 3. NAVIGATION TABS */}
-        <div className="border-b border-slate-200/80 bg-white rounded-2xl p-1.5 shadow-2xs flex flex-wrap items-center gap-1">
+        <div className="border-b border-slate-200/80 bg-white rounded-2xl p-1.5 shadow-2xs flex items-center gap-1 overflow-x-auto scrollbar-none">
           <button
             type="button"
             onClick={() => setActiveTab("overview")}
-            className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 ${
+            className={`shrink-0 whitespace-nowrap px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 ${
               activeTab === "overview"
                 ? "bg-primary text-white shadow-xs"
                 : "text-muted hover:text-title hover:bg-slate-50"
@@ -114,7 +114,7 @@ export function Artisan360PublicProfile({
           <button
             type="button"
             onClick={() => setActiveTab("services")}
-            className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 ${
+            className={`shrink-0 whitespace-nowrap px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 ${
               activeTab === "services"
                 ? "bg-primary text-white shadow-xs"
                 : "text-muted hover:text-title hover:bg-slate-50"
@@ -127,7 +127,7 @@ export function Artisan360PublicProfile({
           <button
             type="button"
             onClick={() => setActiveTab("portfolio")}
-            className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 ${
+            className={`shrink-0 whitespace-nowrap px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 ${
               activeTab === "portfolio"
                 ? "bg-primary text-white shadow-xs"
                 : "text-muted hover:text-title hover:bg-slate-50"
@@ -140,7 +140,7 @@ export function Artisan360PublicProfile({
           <button
             type="button"
             onClick={() => setActiveTab("reviews")}
-            className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 ${
+            className={`shrink-0 whitespace-nowrap px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 ${
               activeTab === "reviews"
                 ? "bg-primary text-white shadow-xs"
                 : "text-muted hover:text-title hover:bg-slate-50"
@@ -193,13 +193,13 @@ export function Artisan360PublicProfile({
 
           {/* Sticky Quick-Hire Sidebar Column */}
           <div className="lg:col-span-4 lg:sticky lg:top-28 space-y-6">
-            <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm space-y-5">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                <div>
+            <div className="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-sm space-y-5">
+              <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                <div className="min-w-0">
                   <span className="text-[11px] font-bold text-muted uppercase tracking-wider block">
                     Starting Estimate
                   </span>
-                  <div className="font-display text-2xl font-black text-title mt-0.5">
+                  <div className="font-display text-2xl font-black tabular-nums text-title mt-0.5">
                     GH₵ {startingRate}
                     <span className="text-xs font-normal text-muted ml-1">
                       / job or hr
@@ -207,8 +207,8 @@ export function Artisan360PublicProfile({
                   </div>
                 </div>
 
-                <div className="text-right">
-                  <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-100">
+                <div className="shrink-0 text-right">
+                  <span className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-100">
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     Verified
                   </span>
@@ -227,10 +227,10 @@ export function Artisan360PublicProfile({
 
                 <Link
                   href={`/account/messages?to=${user._id || profile._id}`}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 hover:border-slate-300 bg-slate-50 hover:bg-slate-100 text-title py-3 text-xs sm:text-sm font-bold transition-colors"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 hover:border-slate-300 bg-slate-50 hover:bg-slate-100 text-title px-4 py-3 text-xs sm:text-sm font-bold transition-colors"
                 >
-                  <MessageSquare className="h-4 w-4 text-slate-500" />
-                  <span>Chat with {displayName}</span>
+                  <MessageSquare className="h-4 w-4 shrink-0 text-slate-500" />
+                  <span className="min-w-0 truncate">Chat with {displayName}</span>
                 </Link>
               </div>
 

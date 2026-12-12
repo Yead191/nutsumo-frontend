@@ -87,21 +87,21 @@ export function BookingCard({ booking }: BookingCardProps) {
     : "";
 
   return (
-    <div className="group rounded-3xl border border-line/80 bg-white p-5 sm:p-6 shadow-2xs hover:border-[#FE375D]/40 hover:shadow-md transition-all duration-300">
+    <div className="@container group rounded-3xl border border-line/80 bg-white p-5 sm:p-6 shadow-2xs hover:border-[#FE375D]/40 hover:shadow-md transition-all duration-300">
       {/* HEADER: Booking # & Status Badges */}
       <div className="flex flex-wrap items-center justify-between gap-2.5 pb-4 border-b border-line/60 mb-4">
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           <span className="font-mono text-xs font-bold text-muted bg-smoke px-3 py-1 rounded-full border border-line">
             #{booking.bookingNumber}
           </span>
-          <span className="text-[11px] text-muted">Booked on {bookingDateFormatted}</span>
+          <span className="whitespace-nowrap text-[11px] text-muted">Booked on {bookingDateFormatted}</span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {/* Payment Status Pill */}
           <span
             className={cn(
-              "rounded-full px-2.5 py-0.5 text-[10px] font-bold border uppercase tracking-wider",
+              "whitespace-nowrap rounded-full px-2.5 py-0.5 text-[10px] font-bold border uppercase tracking-wider",
               booking.paymentStatus === "ESCROW_HELD"
                 ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                 : booking.paymentStatus === "PAID"
@@ -115,30 +115,30 @@ export function BookingCard({ booking }: BookingCardProps) {
           {/* Booking Status Pill */}
           <span
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold border",
+              "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold border",
               statusBadge.classes,
             )}
           >
-            <span className={cn("h-2 w-2 rounded-full", statusBadge.dotColor)} />
+            <span className={cn("h-2 w-2 shrink-0 rounded-full", statusBadge.dotColor)} />
             <span>{statusBadge.label}</span>
           </span>
         </div>
       </div>
 
       {/* BODY: Job info + Artisan info */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-center">
+      <div className="grid grid-cols-1 @xl:grid-cols-2 gap-5 items-center">
         {/* LEFT: JOB DETAILS */}
-        <div>
+        <div className="min-w-0">
           <span className="text-[10px] font-bold text-muted uppercase tracking-wider">
             Job Details
           </span>
-          <h3 className="font-display text-base sm:text-lg font-bold text-title mt-0.5 line-clamp-1">
+          <h3 className="font-display text-base sm:text-lg font-bold text-title mt-0.5 break-words line-clamp-2 sm:line-clamp-1">
             {booking.job?.title || "Professional Service"}
           </h3>
 
           <div className="mt-3 space-y-1.5 text-xs text-muted">
             {booking.job?.location && (
-              <span className="flex items-center gap-1.5 text-title font-medium">
+              <span className="flex min-w-0 items-center gap-1.5 text-title font-medium">
                 <MapPin className="h-3.5 w-3.5 text-[#FE375D] shrink-0" />
                 <span className="truncate">{booking.job.location}</span>
               </span>
@@ -183,9 +183,9 @@ export function BookingCard({ booking }: BookingCardProps) {
             </div>
           </div>
 
-          <div className="mt-3 pt-2.5 border-t border-line/60 flex items-center justify-between text-xs">
+          <div className="mt-3 pt-2.5 border-t border-line/60 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
             <span className="text-muted font-medium">Contract Rate:</span>
-            <span className="font-display font-bold text-base text-[#FE375D]">
+            <span className="whitespace-nowrap tabular-nums font-display font-bold text-base text-[#FE375D]">
               GH₵ {booking.totalAmount}{" "}
               <span className="text-xs font-normal text-muted">({booking.rateType})</span>
             </span>
@@ -210,7 +210,7 @@ export function BookingCard({ booking }: BookingCardProps) {
           className="inline-flex items-center gap-1.5 rounded-full bg-title hover:bg-[#FE375D] text-white px-5 py-2 text-xs sm:text-sm font-semibold transition-all shadow-xs group-hover:scale-[1.02]"
         >
           <span>View Booking Details</span>
-          <ArrowRight className="h-3.5 w-3.5" />
+          <ArrowRight className="h-3.5 w-3.5 shrink-0" />
         </Link>
       </div>
     </div>

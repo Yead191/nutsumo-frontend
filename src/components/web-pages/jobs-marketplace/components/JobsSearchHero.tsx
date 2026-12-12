@@ -20,9 +20,9 @@ export function JobsSearchHero() {
       <div className="absolute inset-0 -z-10 bg-linear-to-r from-[#2A0A12] via-[#2A0A12]/85 to-[#2A0A12]/30" />
       <div className="pointer-events-none absolute -left-24 -bottom-24 -z-10 h-80 w-80 rounded-full bg-primary/30 blur-3xl" />
 
-      <div className="max-w-2xl px-6 py-12 sm:px-12 sm:py-16 lg:py-20">
+      <div className="max-w-2xl px-5 py-10 sm:px-12 sm:py-16 lg:py-20">
         <p className="text-sm font-semibold uppercase tracking-[0.14em] text-primary">Jobs board</p>
-        <h1 className="mt-3 font-display text-4xl font-semibold leading-[1.08] tracking-[-0.02em] text-white! sm:text-5xl">
+        <h1 className="mt-3 font-display text-[34px] font-semibold leading-[1.08] tracking-[-0.02em] text-white! sm:text-5xl">
           Find jobs &amp; <span className="text-primary">submit proposals</span>
         </h1>
         <p className="mt-4 text-base leading-relaxed text-white/75 sm:text-lg">

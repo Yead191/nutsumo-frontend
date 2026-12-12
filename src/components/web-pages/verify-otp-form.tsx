@@ -122,7 +122,7 @@ export function VerifyOtpForm() {
       {/* Subtitle */}
       <p className="text-sm text-slate-500 mb-6">
         We&apos;ve sent a verification code to{" "}
-        <span className="font-semibold text-slate-800">{email || "your email"}</span>.
+        <span className="font-semibold text-slate-800 break-all">{email || "your email"}</span>.
         Enter the code below to continue.
       </p>
 

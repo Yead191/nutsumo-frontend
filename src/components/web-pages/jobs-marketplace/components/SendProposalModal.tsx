@@ -108,7 +108,7 @@ export function SendProposalModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
       <div
-        className="relative w-full max-w-xl rounded-3xl bg-white p-6 sm:p-8 shadow-2xl border border-line text-left max-h-[90vh] overflow-y-auto"
+        className="relative w-full max-w-xl rounded-3xl bg-white p-5 sm:p-8 shadow-2xl border border-line text-left max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* CLOSE BUTTON */}
@@ -165,9 +165,9 @@ export function SendProposalModal({
           <form onSubmit={handleSubmit} className="mt-5 space-y-4">
             {/* TARGET CLIENT BUDGET INFO */}
             {job.budget ? (
-              <div className="flex items-center justify-between rounded-2xl bg-smoke/80 px-4 py-3 border border-line text-xs">
+              <div className="flex items-center justify-between gap-3 rounded-2xl bg-smoke/80 px-4 py-3 border border-line text-xs">
                 <span className="text-muted">Client Target Budget:</span>
-                <span className="font-display font-bold text-sm text-[#FE375D]">
+                <span className="shrink-0 whitespace-nowrap font-display font-bold text-sm tabular-nums text-[#FE375D]">
                   GH₵{job.budget.toLocaleString()}
                 </span>
               </div>
@@ -191,7 +191,7 @@ export function SendProposalModal({
                     value={proposedAmount}
                     onChange={(e) => setProposedAmount(e.target.value)}
                     placeholder="e.g. 150"
-                    className="w-full rounded-xl border border-line bg-white pl-12 pr-3.5 py-2.5 text-xs sm:text-sm font-bold text-title placeholder:text-muted focus:border-[#FE375D] focus:outline-none focus:ring-1 focus:ring-[#FE375D] shadow-2xs"
+                    className="w-full rounded-xl border border-line bg-white pl-12 pr-3.5 py-2.5 text-base sm:text-sm font-bold text-title placeholder:text-muted focus:border-[#FE375D] focus:outline-none focus:ring-1 focus:ring-[#FE375D] shadow-2xs"
                   />
                 </div>
               </div>
@@ -203,7 +203,7 @@ export function SendProposalModal({
                 <select
                   value={rateType}
                   onChange={(e) => setRateType(e.target.value as RateType)}
-                  className="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-xs sm:text-sm font-medium text-title focus:border-[#FE375D] focus:outline-none focus:ring-1 focus:ring-[#FE375D] shadow-2xs cursor-pointer"
+                  className="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base sm:text-sm font-medium text-title focus:border-[#FE375D] focus:outline-none focus:ring-1 focus:ring-[#FE375D] shadow-2xs cursor-pointer"
                 >
                   <option value="FIXED">Fixed Total Price</option>
                   <option value="HOURLY">Hourly Rate</option>
@@ -224,7 +224,7 @@ export function SendProposalModal({
                   value={estimatedDuration}
                   onChange={(e) => setEstimatedDuration(e.target.value)}
                   placeholder="e.g. 2-3 hours, 1 day, or 3 days"
-                  className="w-full rounded-xl border border-line bg-white pl-10 pr-3.5 py-2.5 text-xs sm:text-sm text-title placeholder:text-muted focus:border-[#FE375D] focus:outline-none focus:ring-1 focus:ring-[#FE375D] shadow-2xs"
+                  className="w-full rounded-xl border border-line bg-white pl-10 pr-3.5 py-2.5 text-base sm:text-sm text-title placeholder:text-muted focus:border-[#FE375D] focus:outline-none focus:ring-1 focus:ring-[#FE375D] shadow-2xs"
                 />
               </div>
             </div>
@@ -240,7 +240,7 @@ export function SendProposalModal({
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Explain how you will solve this job, your relevant experience, tools or materials included, and when you can begin..."
-                className="w-full rounded-xl border border-line bg-white p-3 text-xs sm:text-sm text-title placeholder:text-muted focus:border-[#FE375D] focus:outline-none focus:ring-1 focus:ring-[#FE375D] shadow-2xs resize-none"
+                className="w-full rounded-xl border border-line bg-white p-3 text-base sm:text-sm text-title placeholder:text-muted focus:border-[#FE375D] focus:outline-none focus:ring-1 focus:ring-[#FE375D] shadow-2xs resize-none"
               />
               <span className="text-[11px] text-muted block mt-1">
                 Clear and professional proposals have a 3x higher acceptance rate.

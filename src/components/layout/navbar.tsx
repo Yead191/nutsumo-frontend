@@ -168,7 +168,7 @@ export function Navbar({ user }: NavbarProps) {
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
           {/* Brand Logo */}
-          <Link href={"/"} className="">
+          <Link href={"/"} className="shrink-0">
             <Image
               src="/logo.png"
               alt="Nutsumo"
@@ -176,12 +176,12 @@ export function Navbar({ user }: NavbarProps) {
               height={60}
               priority
               draggable={false}
-              className={"w-40 h-fit object-contain"}
+              className={"w-32 sm:w-40 h-fit object-contain"}
             />
           </Link>
 
           {/* Center Floating Nav Pill with Frosted Glass & Blur Effect */}
-          <nav className="hidden md:flex items-center">
+          <nav className="hidden lg:flex items-center">
             <div
               className={cn(
                 "flex items-center gap-1.5 rounded-full p-1.5 transition-all duration-300",
@@ -207,7 +207,7 @@ export function Navbar({ user }: NavbarProps) {
                     key={link.href}
                     href={link.href}
                     className={cn(
-                      "inline-flex items-center gap-1 px-5 py-2 text-sm font-semibold rounded-full transition-all duration-200",
+                      "inline-flex items-center gap-1 whitespace-nowrap px-4 xl:px-5 py-2 text-sm font-semibold rounded-full transition-all duration-200",
                       isActive
                         ? "bg-[#FE375D] text-white shadow-sm"
                         : "text-slate-800 hover:text-[#FE375D] hover:bg-white/40",
@@ -221,7 +221,7 @@ export function Navbar({ user }: NavbarProps) {
           </nav>
 
           {/* Right CTA / Auth Controls (Role-based) */}
-          <div className="hidden md:flex items-center gap-3 lg:gap-4">
+          <div className="hidden lg:flex items-center gap-3 xl:gap-4">
             {user && user?._id ? (
               <>
                 {isArtisan ? (
@@ -229,7 +229,7 @@ export function Navbar({ user }: NavbarProps) {
                     {/* Job Seeker: Find Jobs */}
                     <Link
                       href="/jobs"
-                      className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/95 px-4 py-2 text-sm font-semibold text-slate-800 shadow-2xs hover:border-[#FE375D] hover:text-[#FE375D] transition-all"
+                      className="hidden xl:inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200 bg-white/95 px-4 py-2 text-sm font-semibold text-slate-800 shadow-2xs hover:border-[#FE375D] hover:text-[#FE375D] transition-all"
                     >
                       <Briefcase className="h-3.5 w-3.5 text-slate-500" />
                       <span>Find Jobs</span>
@@ -238,7 +238,7 @@ export function Navbar({ user }: NavbarProps) {
                     {/* Job Seeker: My Jobs & Schedule */}
                     <Link
                       href="/pro/jobs"
-                      className="inline-flex items-center gap-2 rounded-full bg-[#FE375D] hover:bg-[#e0284e] text-white px-5 py-2 text-sm font-semibold shadow-md transition-all group"
+                      className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#FE375D] hover:bg-[#e0284e] text-white px-5 py-2 text-sm font-semibold shadow-md transition-all group"
                     >
                       <span>My Schedule</span>
                       <span className="grid h-5 w-5 place-items-center rounded-full bg-white text-[#FE375D] transition-transform group-hover:translate-x-0.5">
@@ -251,7 +251,7 @@ export function Navbar({ user }: NavbarProps) {
                     {/* Customer: My Requests */}
                     <Link
                       href="/account"
-                      className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/95 px-4 py-2 text-sm font-semibold text-slate-800 shadow-2xs hover:border-[#FE375D] hover:text-[#FE375D] transition-all"
+                      className="hidden xl:inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200 bg-white/95 px-4 py-2 text-sm font-semibold text-slate-800 shadow-2xs hover:border-[#FE375D] hover:text-[#FE375D] transition-all"
                     >
                       <Briefcase className="h-3.5 w-3.5 text-slate-500" />
                       <span>My Requests</span>
@@ -260,7 +260,7 @@ export function Navbar({ user }: NavbarProps) {
                     {/* Customer: I Need Work Done (Post Request) */}
                     <Link
                       href="/account/post-job"
-                      className="inline-flex items-center gap-2 rounded-full bg-[#FE375D] hover:bg-[#e0284e] text-white px-5 py-2 text-sm font-semibold shadow-md transition-all group"
+                      className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#FE375D] hover:bg-[#e0284e] text-white px-5 py-2 text-sm font-semibold shadow-md transition-all group"
                     >
                       <span>I Need Work Done</span>
                       <span className="grid h-5 w-5 place-items-center rounded-full bg-white text-[#FE375D] transition-transform group-hover:translate-x-0.5">
@@ -284,7 +284,7 @@ export function Navbar({ user }: NavbarProps) {
                 {/* Guest: Find Jobs & I Need Work Done */}
                 <Link
                   href="/jobs"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/95 px-4 py-2 text-sm font-semibold text-slate-800 shadow-2xs hover:border-[#FE375D] hover:text-[#FE375D] transition-all"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200 bg-white/95 px-4 py-2 text-sm font-semibold text-slate-800 shadow-2xs hover:border-[#FE375D] hover:text-[#FE375D] transition-all"
                 >
                   <Briefcase className="h-3.5 w-3.5 text-slate-500" />
                   <span>Find Jobs</span>
@@ -293,7 +293,7 @@ export function Navbar({ user }: NavbarProps) {
                 <Link
                   href="/login"
                   className={cn(
-                    "text-sm font-bold hover:opacity-85 transition-opacity px-2",
+                    "whitespace-nowrap text-sm font-bold hover:opacity-85 transition-opacity px-2",
                     isOverHero ? "text-white!" : "text-[#FE375D]",
                   )}
                 >
@@ -302,7 +302,7 @@ export function Navbar({ user }: NavbarProps) {
 
                 <Link
                   href="/signup"
-                  className="inline-flex items-center gap-2 rounded-full bg-[#FE375D] hover:bg-[#e0284e] text-white px-5 py-2.5 text-sm font-semibold shadow-md transition-all group"
+                  className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#FE375D] hover:bg-[#e0284e] text-white px-5 py-2.5 text-sm font-semibold shadow-md transition-all group"
                 >
                   <span>Sign Up</span>
                   <span className="grid h-5 w-5 place-items-center rounded-full bg-white text-[#FE375D] transition-transform group-hover:translate-x-0.5">
@@ -314,7 +314,7 @@ export function Navbar({ user }: NavbarProps) {
           </div>
 
           {/* Mobile Hamburger & Notification */}
-          <div className="flex md:hidden items-center gap-2">
+          <div className="flex lg:hidden items-center gap-2">
             {user && (user?._id || user?.id) && (
               <TopbarNotifications
                 userId={user._id || user.id}
@@ -334,7 +334,7 @@ export function Navbar({ user }: NavbarProps) {
 
         {/* Mobile Drawer */}
         {open && (
-          <div className="md:hidden mt-3 mx-4 rounded-2xl bg-white border border-slate-200 p-5 shadow-xl animate-in fade-in slide-in-from-top-2 duration-200">
+          <div className="lg:hidden mt-3 mx-4 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-2xl bg-white border border-slate-200 p-5 shadow-xl animate-in fade-in slide-in-from-top-2 duration-200">
             <div className="flex flex-col gap-2">
               {navLinks.map((link) => {
                 const isActive =
@@ -364,11 +364,11 @@ export function Navbar({ user }: NavbarProps) {
               {user && user?._id ? (
                 <div className="flex flex-col gap-2.5 pt-1">
                   {/* User info display on mobile */}
-                  <div className="px-2 py-1 flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-800">
+                  <div className="px-2 py-1 flex items-center justify-between gap-3">
+                    <span className="min-w-0 truncate text-xs font-bold text-slate-800">
                       {user?.name || "My Account"}
                     </span>
-                    <span className="text-[10px] uppercase font-bold text-[#FE375D] bg-[#FE375D]/10 px-2 py-0.5 rounded-full">
+                    <span className="shrink-0 text-[10px] uppercase font-bold text-[#FE375D] bg-[#FE375D]/10 px-2 py-0.5 rounded-full">
                       {isArtisan ? "Job Seeker" : "Customer"}
                     </span>
                   </div>

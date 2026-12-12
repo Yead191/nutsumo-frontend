@@ -67,7 +67,7 @@ export function SecuritySettings({ role }: { role: "homeowner" | "pro" }) {
       {/* ============================================================ */}
       {/* CARD 1: SIGN-IN & AUTHENTICATION                             */}
       {/* ============================================================ */}
-      <Card className="p-6 sm:p-7 space-y-6">
+      <Card className="p-5 sm:p-7 space-y-6">
         <div className="flex items-center gap-3 border-b border-line/70 pb-4">
           <div className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary shrink-0">
             <KeyRound className="h-5 w-5" />
@@ -147,8 +147,8 @@ export function SecuritySettings({ role }: { role: "homeowner" | "pro" }) {
             Verified Contact Credentials
           </p>
           <div className="grid gap-3 sm:grid-cols-2 text-xs">
-            <div className="flex items-center justify-between rounded-[12px] border border-line/70 bg-smoke/40 p-3">
-              <div className="flex items-center gap-2.5 truncate">
+            <div className="flex items-center justify-between gap-2 rounded-[12px] border border-line/70 bg-smoke/40 p-3">
+              <div className="flex min-w-0 items-center gap-2.5">
                 <Mail className="h-4 w-4 text-primary shrink-0" />
                 <span className="truncate font-medium text-title">{user?.email ?? "you@example.com"}</span>
               </div>
@@ -157,8 +157,8 @@ export function SecuritySettings({ role }: { role: "homeowner" | "pro" }) {
               </span>
             </div>
 
-            <div className="flex items-center justify-between rounded-[12px] border border-line/70 bg-smoke/40 p-3">
-              <div className="flex items-center gap-2.5 truncate">
+            <div className="flex items-center justify-between gap-2 rounded-[12px] border border-line/70 bg-smoke/40 p-3">
+              <div className="flex min-w-0 items-center gap-2.5">
                 <Phone className="h-4 w-4 text-primary shrink-0" />
                 <span className="truncate font-medium text-title">{user?.phone || "(512) 555-0142"}</span>
               </div>
@@ -173,9 +173,9 @@ export function SecuritySettings({ role }: { role: "homeowner" | "pro" }) {
       {/* ============================================================ */}
       {/* CARD 2: ACTIVE SESSIONS & DEVICES                            */}
       {/* ============================================================ */}
-      <Card className="p-6 sm:p-7 space-y-5">
-        <div className="flex items-center justify-between border-b border-line/70 pb-4">
-          <div className="flex items-center gap-3">
+      <Card className="p-5 sm:p-7 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line/70 pb-4">
+          <div className="flex min-w-0 items-center gap-3">
             <div className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary shrink-0">
               <Laptop className="h-5 w-5" />
             </div>
@@ -206,30 +206,30 @@ export function SecuritySettings({ role }: { role: "homeowner" | "pro" }) {
 
         <div className="space-y-3">
           {/* Current Device */}
-          <div className="flex items-center justify-between rounded-[14px] border border-line/80 bg-white p-3.5 shadow-xs">
-            <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-[14px] border border-line/80 bg-white p-3.5 shadow-xs">
+            <div className="flex min-w-0 items-center gap-3">
               <div className="grid h-9 w-9 place-items-center rounded-lg bg-smoke text-title shrink-0">
                 <Laptop className="h-4 w-4" />
               </div>
-              <div>
-                <div className="flex items-center gap-2">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <p className="font-display text-[13.5px] font-bold text-title">
                     Chrome on Windows 11
                   </p>
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-600">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
                     This device
                   </span>
                 </div>
                 <p className="text-xs text-muted">United States · IP: 10.10.26.170</p>
               </div>
             </div>
-            <span className="text-xs text-muted font-medium">Active now</span>
+            <span className="pl-12 text-xs text-muted font-medium sm:pl-0">Active now</span>
           </div>
 
           {/* Secondary Mobile Device */}
-          <div className="flex items-center justify-between rounded-[14px] border border-line/70 bg-smoke/30 p-3.5">
-            <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-[14px] border border-line/70 bg-smoke/30 p-3.5">
+            <div className="flex min-w-0 items-center gap-3">
               <div className="grid h-9 w-9 place-items-center rounded-lg bg-smoke text-muted shrink-0">
                 <Smartphone className="h-4 w-4" />
               </div>
@@ -240,7 +240,7 @@ export function SecuritySettings({ role }: { role: "homeowner" | "pro" }) {
                 <p className="text-xs text-muted">United States · Last active 3 days ago</p>
               </div>
             </div>
-            <span className="text-xs text-muted">3 days ago</span>
+            <span className="pl-12 text-xs text-muted sm:pl-0">3 days ago</span>
           </div>
         </div>
       </Card>
@@ -248,7 +248,7 @@ export function SecuritySettings({ role }: { role: "homeowner" | "pro" }) {
       {/* ============================================================ */}
       {/* CARD 3: DANGER ZONE (DELETE ACCOUNT)                         */}
       {/* ============================================================ */}
-      <div className="rounded-[20px] border border-red-200 bg-red-50/40 p-6 sm:p-7 space-y-4">
+      <div className="rounded-[20px] border border-red-200 bg-red-50/40 p-5 sm:p-7 space-y-4">
         <div className="flex items-center gap-3">
           <div className="grid h-10 w-10 place-items-center rounded-xl bg-red-100 text-error shrink-0">
             <AlertTriangle className="h-5 w-5" />
@@ -278,7 +278,7 @@ export function SecuritySettings({ role }: { role: "homeowner" | "pro" }) {
               Delete Account
             </Button>
           ) : (
-            <div className="flex items-center gap-2 self-start sm:self-auto">
+            <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
               <Button
                 type="button"
                 size="sm"

@@ -4,8 +4,8 @@ export default function PortfolioLoading() {
       {/* Simple Header Skeleton */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line pb-6">
         <div className="space-y-1.5">
-          <div className="h-7 w-56 rounded-lg bg-slate-200" />
-          <div className="h-4 w-80 sm:w-96 rounded bg-slate-100" />
+          <div className="h-7 w-56 max-w-full rounded-lg bg-slate-200" />
+          <div className="h-4 w-80 max-w-full sm:w-96 rounded bg-slate-100" />
         </div>
         <div className="h-10 w-32 rounded-xl bg-slate-200 shrink-0" />
       </div>

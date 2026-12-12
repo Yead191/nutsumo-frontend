@@ -210,14 +210,14 @@ export function ServiceCategoryFilterModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
       <div
-        className="relative w-full max-w-xl rounded-3xl bg-white p-6 sm:p-7 shadow-2xl border border-line text-left flex flex-col max-h-[85vh]"
+        className="relative w-full max-w-xl rounded-3xl bg-white p-5 sm:p-7 shadow-2xl border border-line text-left flex flex-col max-h-[85dvh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* CLOSE BUTTON */}
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-5 top-5 grid h-9 w-9 place-items-center rounded-full bg-smoke text-muted hover:text-title transition-colors cursor-pointer"
+          className="absolute right-4 top-4 sm:right-5 sm:top-5 grid h-9 w-9 place-items-center rounded-full bg-smoke text-muted hover:text-title transition-colors cursor-pointer"
         >
           <X className="h-5 w-5" />
         </button>
@@ -237,11 +237,11 @@ export function ServiceCategoryFilterModal({
         </div>
 
         {/* TABS */}
-        <div className="flex items-center gap-2 border-b border-line/70 pt-3 shrink-0">
+        <div className="flex items-center gap-1 overflow-x-auto scrollbar-none border-b border-line/70 pt-3 shrink-0">
           <button
             type="button"
             onClick={() => setActiveTab("services")}
-            className={`inline-flex items-center gap-1.5 border-b-2 px-4 py-2.5 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+            className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 border-b-2 px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
               activeTab === "services"
                 ? "border-[#FE375D] text-[#FE375D]"
                 : "border-transparent text-muted hover:text-title"
@@ -257,7 +257,7 @@ export function ServiceCategoryFilterModal({
           <button
             type="button"
             onClick={() => setActiveTab("categories")}
-            className={`inline-flex items-center gap-1.5 border-b-2 px-4 py-2.5 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+            className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 border-b-2 px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
               activeTab === "categories"
                 ? "border-[#FE375D] text-[#FE375D]"
                 : "border-transparent text-muted hover:text-title"
@@ -282,7 +282,7 @@ export function ServiceCategoryFilterModal({
                 value={serviceSearch}
                 onChange={(e) => setServiceSearch(e.target.value)}
                 placeholder="Search catalog services (e.g. cooking, driving, babysitting, wiring)..."
-                className="w-full rounded-xl border border-line bg-smoke/50 pl-9 pr-3.5 py-2 text-xs text-title placeholder:text-muted focus:border-[#FE375D] focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-line bg-smoke/50 pl-9 pr-3.5 py-2 text-base sm:text-xs text-title placeholder:text-muted focus:border-[#FE375D] focus:bg-white focus:outline-none"
               />
             </div>
 
@@ -317,14 +317,14 @@ export function ServiceCategoryFilterModal({
                           setSelectedCategory(null);
                         }
                       }}
-                      className={`w-full text-left rounded-xl p-2.5 text-xs transition-all flex items-center justify-between cursor-pointer ${
+                      className={`w-full text-left rounded-xl p-2.5 text-xs transition-all flex items-center justify-between gap-2 cursor-pointer ${
                         isSelected
                           ? "bg-[#FE375D] text-white shadow-xs font-bold"
                           : "bg-white hover:bg-slate-50 text-title border border-line/50"
                       }`}
                     >
-                      <div>
-                        <div className="font-semibold">{srv.name}</div>
+                      <div className="min-w-0">
+                        <div className="font-semibold break-words">{srv.name}</div>
                         {catName ? (
                           <div
                             className={`text-[10px] mt-0.5 ${
@@ -365,7 +365,7 @@ export function ServiceCategoryFilterModal({
                 value={categorySearch}
                 onChange={(e) => setCategorySearch(e.target.value)}
                 placeholder="Search categories (e.g. Catering, Security, Driving)..."
-                className="w-full rounded-xl border border-line bg-smoke/50 pl-9 pr-3.5 py-2 text-xs text-title placeholder:text-muted focus:border-[#FE375D] focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-line bg-smoke/50 pl-9 pr-3.5 py-2 text-base sm:text-xs text-title placeholder:text-muted focus:border-[#FE375D] focus:bg-white focus:outline-none"
               />
             </div>
 
@@ -397,14 +397,14 @@ export function ServiceCategoryFilterModal({
                           setSelectedService(null);
                         }
                       }}
-                      className={`w-full text-left rounded-xl p-2.5 text-xs transition-all flex items-center justify-between cursor-pointer ${
+                      className={`w-full text-left rounded-xl p-2.5 text-xs transition-all flex items-center justify-between gap-2 cursor-pointer ${
                         isSelected
                           ? "bg-[#FE375D] text-white shadow-xs font-bold"
                           : "bg-white hover:bg-slate-50 text-title border border-line/50"
                       }`}
                     >
-                      <div>
-                        <div className="font-semibold">{cat.name}</div>
+                      <div className="min-w-0">
+                        <div className="font-semibold break-words">{cat.name}</div>
                         {count ? (
                           <div
                             className={`text-[10px] mt-0.5 ${

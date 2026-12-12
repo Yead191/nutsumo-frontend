@@ -46,7 +46,7 @@ export function ProfileHeroCard({
     previewUrl || (form.image ? getImageUrl(form.image) || form.image : "");
 
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-line/80 bg-linear-to-br from-white via-white to-slate-50 p-6 sm:p-8 shadow-xs">
+    <div className="relative overflow-hidden rounded-3xl border border-line/80 bg-linear-to-br from-white via-white to-slate-50 p-5 sm:p-8 shadow-xs">
       <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-primary/10 blur-3xl" />
 
       {/* Hidden File Input */}
@@ -58,8 +58,8 @@ export function ProfileHeroCard({
         className="hidden"
       />
 
-      <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
+      <div className="relative flex flex-col gap-6 xl:flex-row xl:items-center xl:justify-between">
+        <div className="flex min-w-0 flex-col sm:flex-row items-start sm:items-center gap-5">
           {/* Avatar and Change Photo */}
           <div className="relative group shrink-0">
             <div className="h-24 w-24 sm:h-28 sm:w-28 rounded-2xl overflow-hidden ring-4 ring-white shadow-md bg-smoke flex items-center justify-center relative">
@@ -98,9 +98,9 @@ export function ProfileHeroCard({
             </button>
           </div>
 
-          <div className="space-y-1.5">
+          <div className="min-w-0 space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="font-display text-xl sm:text-2xl font-black tracking-tight text-title">
+              <h1 className="break-words font-display text-xl sm:text-2xl font-black tracking-tight text-title">
                 {form.name || form.businessName || "Professional Profile"}
               </h1>
 
@@ -138,15 +138,17 @@ export function ProfileHeroCard({
               )}
             </div>
 
-            <p className="text-sm font-semibold text-primary flex items-center gap-1.5">
-              <Briefcase className="h-4 w-4 shrink-0" />
+            <p className="text-sm font-semibold text-primary flex items-start gap-1.5">
+              <Briefcase className="mt-0.5 h-4 w-4 shrink-0" />
+              <span className="min-w-0">
               {form.trade || "No profession specified"} • {form.experienceYears || 0}{" "}
               Years Experience
+              </span>
             </p>
 
-            <p className="text-xs text-muted flex items-center gap-2">
-              <span className="flex items-center gap-1">
-                <MapPin className="h-3.5 w-3.5 text-muted" />
+            <p className="text-xs text-muted flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="flex min-w-0 items-center gap-1">
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-muted" />
                 {form.location
                   ? `${form.location}${form.postCode ? ` (${form.postCode})` : ""}`
                   : form.postCode || "Location not set"}
@@ -162,12 +164,12 @@ export function ProfileHeroCard({
         </div>
 
         {/* Live Availability Selector & Save Button */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 pt-2 md:pt-0">
-          <div>
+        <div className="flex flex-col sm:flex-row items-start sm:items-end gap-3 pt-2 xl:pt-0 shrink-0">
+          <div className="max-w-full">
             <label className="text-[11px] font-bold uppercase tracking-wider text-muted block mb-1">
               Live Availability
             </label>
-            <div className="inline-flex rounded-xl p-1 bg-slate-100 border border-line">
+            <div className="inline-flex max-w-full overflow-x-auto scrollbar-none rounded-xl p-1 bg-slate-100 border border-line">
               {(["Available", "Booked", "Unavailable"] as const).map(
                 (status) => {
                   const isActive = form.availabilityStatus === status;
@@ -176,7 +178,7 @@ export function ProfileHeroCard({
                       key={status}
                       type="button"
                       onClick={() => onAvailabilityChange(status)}
-                      className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${isActive
+                      className={`flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 sm:px-3 py-1.5 text-xs font-bold transition-all ${isActive
                           ? status === "Available"
                             ? "bg-emerald-600 text-white shadow-2xs"
                             : status === "Booked"
@@ -207,13 +209,15 @@ export function ProfileHeroCard({
             type="button"
             onClick={onSave}
             disabled={isSaving}
-            className=" text-sm font-bold shadow-sm mt-5 sm:mt-5 flex items-center gap-2"
+            className="text-sm font-bold shadow-sm flex items-center gap-2"
+            aria-label="Save profile"
           >
             {isSaving ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
-              <Save className="h-8 w-5" />
+              <Save className="h-4 w-4" />
             )}
+            {isSaving ? "Saving..." : "Save"}
           </Button>
         </div>
       </div>

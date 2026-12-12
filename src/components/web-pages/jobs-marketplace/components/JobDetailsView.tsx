@@ -116,7 +116,7 @@ export function JobDetailsView({
                 <div className="absolute inset-0 bg-linear-to-t from-black/30 to-transparent" />
               </div>
             ) : null}
-            <div className="space-y-4 p-6 sm:p-8">
+            <div className="space-y-4 p-5 sm:p-8">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
                 <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
@@ -137,14 +137,14 @@ export function JobDetailsView({
               ) : null}
             </div>
 
-            <h1 className="font-display text-3xl sm:text-4xl font-semibold leading-tight tracking-[-0.02em] text-title">
+            <h1 className="font-display text-[28px] sm:text-4xl font-semibold leading-tight tracking-[-0.02em] text-title wrap-break-word">
               {job.title}
             </h1>
 
             <div className="flex flex-wrap items-center gap-y-2 gap-x-5 text-sm text-copy border-t border-slate-100 pt-4">
-              <div className="flex items-center gap-1.5 text-slate-700 font-medium">
+              <div className="flex min-w-0 items-center gap-1.5 text-slate-700 font-medium">
                 <MapPin className="h-4 w-4 text-primary shrink-0" />
-                <span>
+                <span className="min-w-0 wrap-break-word">
                   {job.location} {job.postCode ? `(${job.postCode})` : ""}
                 </span>
               </div>
@@ -166,7 +166,7 @@ export function JobDetailsView({
 
           {/* PHOTOS GALLERY (IF AVAILABLE) */}
           {job.images && job.images.length > 0 ? (
-            <div className="rounded-3xl bg-white p-6 sm:p-8 ring-1 ring-slate-200 space-y-4">
+            <div className="rounded-3xl bg-white p-5 sm:p-8 ring-1 ring-slate-200 space-y-4">
               <h2 className="font-display text-lg font-semibold text-title">
                 Job Photos & Attachments ({job.images.length})
               </h2>
@@ -178,6 +178,7 @@ export function JobDetailsView({
                   }
                   alt="Job photo"
                   fill
+                  sizes="(min-width: 1024px) 760px, 100vw"
                   className="object-cover"
                 />
               </div>
@@ -199,6 +200,7 @@ export function JobDetailsView({
                         src={getImageUrl(img) || ""}
                         alt={`Thumbnail ${idx + 1}`}
                         fill
+                        sizes="80px"
                         className="object-cover"
                       />
                     </button>
@@ -209,19 +211,19 @@ export function JobDetailsView({
           ) : null}
 
           {/* DESCRIPTION & SPECIFICATIONS */}
-          <div className="rounded-3xl bg-white p-6 sm:p-8 ring-1 ring-slate-200 space-y-4">
+          <div className="rounded-3xl bg-white p-5 sm:p-8 ring-1 ring-slate-200 space-y-4">
             <h2 className="font-display text-xl font-semibold text-title">
               Detailed Description & Requirements
             </h2>
-            <div className="max-w-none whitespace-pre-line text-[15px] leading-relaxed text-copy">
+            <div className="max-w-none whitespace-pre-line text-[15px] leading-relaxed text-copy wrap-break-word">
               {job.description}
             </div>
           </div>
 
           {/* SERVICE EXPECTATIONS & GUARANTEE */}
-          <div className="rounded-3xl bg-emerald-50/60 p-6 sm:p-8 ring-1 ring-emerald-100 space-y-3">
+          <div className="rounded-3xl bg-emerald-50/60 p-5 sm:p-8 ring-1 ring-emerald-100 space-y-3">
             <div className="flex items-center gap-2 text-title font-bold text-sm">
-              <ShieldCheck className="h-5 w-5 text-emerald-600" />
+              <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-600" />
               <span>Nutsumo Client Protection & Quality Standards</span>
             </div>
             <p className="text-sm text-copy leading-relaxed">
@@ -237,12 +239,12 @@ export function JobDetailsView({
         {/* The whole column sticks together, so the client card can't scroll under the budget card. */}
         <div className="space-y-6 self-start lg:sticky lg:top-24">
           {/* BUDGET & PROPOSAL CARD (STICKY) */}
-          <div className="rounded-3xl bg-white p-6 sm:p-7 ring-1 ring-slate-200 shadow-[0_18px_40px_-22px_rgba(15,23,42,0.35)] space-y-5">
+          <div className="rounded-3xl bg-white p-5 sm:p-7 ring-1 ring-slate-200 shadow-[0_18px_40px_-22px_rgba(15,23,42,0.35)] space-y-5">
             <div>
               <span className="block text-[11px] font-bold uppercase tracking-wider text-muted">
                 Client Target Budget
               </span>
-              <div className="font-display text-3xl sm:text-4xl font-semibold text-title mt-1">
+              <div className="font-display text-3xl sm:text-4xl font-semibold tabular-nums text-title mt-1 wrap-break-word">
                 {job.budget ? `GH₵ ${job.budget.toLocaleString()}` : "Open / Quote"}
               </div>
               <p className="text-[11px] text-muted mt-1">
@@ -334,8 +336,8 @@ export function JobDetailsView({
                   customerName.charAt(0).toUpperCase()
                 )}
               </div>
-              <div>
-                <h4 className="font-display text-base font-semibold text-title">
+              <div className="min-w-0">
+                <h4 className="truncate font-display text-base font-semibold text-title">
                   {customerName}
                 </h4>
                 <span className="text-[11px] text-emerald-600 font-medium flex items-center gap-1">

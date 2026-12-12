@@ -385,7 +385,7 @@ export function ArtisanIdentityFlow() {
   if (step === "verified") {
     return (
       <div className="w-full max-w-sm mx-auto text-center py-8 px-4 flex flex-col items-center animate-in zoom-in-95 duration-300">
-        <div className="w-full bg-white rounded-3xl p-8 border border-slate-100 shadow-[0_12px_40px_rgba(0,0,0,0.06)] flex flex-col items-center">
+        <div className="w-full bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-[0_12px_40px_rgba(0,0,0,0.06)] flex flex-col items-center">
           <div className="w-16 h-16 rounded-full bg-[#FE375D] text-white flex items-center justify-center shadow-lg shadow-[#FE375D]/30 mb-5">
             <Check className="w-8 h-8 stroke-[3]" />
           </div>

@@ -47,7 +47,7 @@ function SpecBlockItem({
       <Icon className="h-4 w-4 shrink-0 text-title mt-0.5" />
       <div className="min-w-0">
         <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">{label}</p>
-        <p className="mt-0.5 text-sm font-semibold leading-snug text-title">{value}</p>
+        <p className="mt-0.5 break-words text-sm font-semibold leading-snug text-title">{value}</p>
       </div>
     </div>
   );
@@ -90,8 +90,8 @@ export function QuoteDetail({
   const jobClosed = job.status === "cancelled" || job.status === "disputed";
   const price =
     quote.priceMax != null
-      ? `$${quote.amount}–$${quote.priceMax}`
-      : `$${quote.amount}${quote.priceType === "hourly" ? "/hr" : ""}`;
+      ? `GH₵${quote.amount}–GH₵${quote.priceMax}`
+      : `GH₵${quote.amount}${quote.priceType === "hourly" ? "/hr" : ""}`;
 
   function accept() {
     if (!quote) return;
@@ -183,7 +183,7 @@ export function QuoteDetail({
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">Quoted price</p>
-              <p className="mt-0.5 font-display text-3xl font-bold tracking-tight text-title">{price}</p>
+              <p className="mt-0.5 font-display text-2xl font-bold tracking-tight tabular-nums text-title sm:text-3xl">{price}</p>
             </div>
             {quote.materialsIncluded != null ? (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-2.5 py-1 text-xs font-semibold text-success">
@@ -195,7 +195,7 @@ export function QuoteDetail({
           {quote.scope ? (
             <div className="mt-3">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">Scope of Work</p>
-              <p className="mt-1 text-sm leading-relaxed text-copy">{quote.scope}</p>
+              <p className="mt-1 whitespace-pre-line break-words text-sm leading-relaxed text-copy">{quote.scope}</p>
             </div>
           ) : null}
 
@@ -223,7 +223,7 @@ export function QuoteDetail({
                 <p className="font-semibold uppercase tracking-wider text-[10px] text-muted">
                   Contractor Notes &amp; Site Prep
                 </p>
-                <p className="mt-0.5 leading-relaxed text-title font-medium">{quote.notes}</p>
+                <p className="mt-0.5 break-words leading-relaxed text-title font-medium">{quote.notes}</p>
               </div>
             </div>
           ) : null}

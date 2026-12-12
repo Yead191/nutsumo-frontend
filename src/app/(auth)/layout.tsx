@@ -50,7 +50,7 @@ export default function AuthLayout({
         </div>
 
         {/* Bottom Feature Card */}
-        <div className="absolute bottom-10 left-8 xl:left-12 right-8 z-20 max-w-lg">
+        <div className="absolute bottom-10 left-8 xl:left-12 right-8 z-20 max-w-lg [@media(max-height:640px)]:hidden">
           <div className="rounded-3xl bg-slate-950/70 backdrop-blur-xl p-7 border border-white/20 text-white shadow-2xl">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#FE375D]/25 text-[#FE375D] border border-[#FE375D]/30 mb-3">
               Verified Professional Network
@@ -67,7 +67,7 @@ export default function AuthLayout({
       </aside>
 
       {/* Right Column: Scrollable Content with Full Centering */}
-      <main className="w-full lg:ml-[50%] lg:w-1/2 min-h-screen flex flex-col justify-center items-center px-6 py-10 sm:px-12 md:px-16 lg:px-12 xl:px-20 bg-white">
+      <main className="w-full lg:ml-[50%] lg:w-1/2 min-h-screen flex flex-col justify-center items-center px-5 py-8 sm:px-12 sm:py-10 md:px-16 lg:px-12 xl:px-20 bg-white">
         {/* Mobile Logo View (Hidden on LG where fixed left half displays it) */}
         <div className="w-full max-w-md lg:hidden mb-6 flex items-center justify-between">
           <Link href="/" aria-label="Nutsumo Home">

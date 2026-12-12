@@ -101,7 +101,7 @@ export default function ProRegisterPage() {
               </span>
               <span
                 className={cn(
-                  "whitespace-nowrap text-center font-display text-[12px] font-semibold",
+                  "px-0.5 text-center font-display text-[11px] leading-tight font-semibold sm:text-[12px]",
                   current ? "text-title" : "text-muted",
                 )}
               >
@@ -209,7 +209,7 @@ export default function ProRegisterPage() {
             <label className="mt-4 flex items-start gap-2.5 text-sm text-copy">
               <input
                 type="checkbox"
-                className="mt-0.5 h-4 w-4 rounded border-line"
+                className="mt-0.5 h-4 w-4 shrink-0 rounded border-line"
                 checked={consent}
                 onChange={(e) => setConsent(e.target.checked)}
                 disabled={checkStatus === "running"}

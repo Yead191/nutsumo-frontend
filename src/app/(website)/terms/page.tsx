@@ -22,7 +22,7 @@ const sections: LegalSection[] = [
   },
   {
     title: "3. Direct Custom Quotations & Statutory Deductions",
-    body: "Professionals submit transparent quotations specifying proposed labor, materials, and timeframes. Completed orders deduct {total} in total: {vat} Ghana VAT, {nhil} NHIL, {getFund} GETFund, and a {platform} Nutsumo platform fee. Professionals receive {net} in their Nutsumo balance and withdraw it to a bank account or mobile money.",
+    body: "Professionals submit transparent quotations specifying proposed labor, materials, and timeframes. Completed orders deduct {total} in total: {nhil} NHIL, {getFund} GETFund, and a {platform} Nutsumo platform fee. Professionals receive {net} in their Nutsumo balance and withdraw it to a bank account or mobile money.",
     note: "Statutory Transparency: Both client and professional receive a fully itemized receipt detailing statutory levies upon payment completion.",
   },
   {
@@ -47,7 +47,7 @@ export default async function TermsPage() {
   const liveSections = sections.map((s) => ({ ...s, body: fillFees(s.body, rates) }));
   return (
     <div className="bg-white min-h-screen pb-24">
-      <section className="bg-gradient-to-b from-slate-50 via-white to-slate-50/50 py-16 sm:py-20 border-b border-slate-200">
+      <section className="bg-gradient-to-b from-slate-50 via-white to-slate-50/50 pt-28 pb-12 sm:pt-32 sm:pb-16 border-b border-slate-200">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-3">
           <span className="text-xs font-bold uppercase tracking-wider text-primary font-display">
             Legal & Compliance
@@ -61,9 +61,7 @@ export default async function TermsPage() {
         </div>
       </section>
 
-      <section className="py-12 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <LegalSections sections={liveSections} />
-      </section>
+      <LegalSections documentType="terms" sections={liveSections} />
     </div>
   );
 }

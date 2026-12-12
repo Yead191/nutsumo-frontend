@@ -49,14 +49,14 @@ function StatTile({
   hint?: string;
 }) {
   return (
-    <div className="rounded-[14px] border border-line/80 bg-white p-4">
+    <div className="@container min-w-0 rounded-[14px] border border-line/80 bg-white p-4">
       <div className="flex items-center gap-2 text-xs font-medium text-copy">
         <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-smoke">
           <Icon className="h-3.5 w-3.5 text-primary" />
         </span>
-        {label}
+        <span className="min-w-0">{label}</span>
       </div>
-      <p className="mt-2 font-display text-xl font-semibold tabular-nums text-title sm:text-2xl">{value}</p>
+      <p className="mt-2 whitespace-nowrap font-display text-base font-semibold tabular-nums text-title @[9rem]:text-xl @[12rem]:text-2xl">{value}</p>
       {hint && <p className="mt-0.5 text-[11px] text-muted">{hint}</p>}
     </div>
   );
@@ -79,12 +79,12 @@ function WelcomeBanner({ summary }: { summary: IReferralDashboard }) {
       {referredBy ? (
         <Avatar name={referredBy.name} image={referredBy.image} size={44} />
       ) : (
-        <span className="grid h-11 w-11 place-items-center rounded-full bg-white text-primary">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-primary">
           <Gift className="h-5 w-5" />
         </span>
       )}
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-title">
+        <p className="break-words text-sm font-semibold text-title">
           {referredBy ? `You were invited by ${referredBy.name}` : "You joined with an invite"}
           {referredAt ? <span className="font-normal text-muted"> · {formatDate(referredAt)}</span> : null}
         </p>
@@ -164,7 +164,7 @@ function HowItWorks({ summary }: { summary: IReferralDashboard }) {
         </div>
       </div>
 
-      <ol className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <ol className="mt-5 grid gap-3 @2xl:grid-cols-2 @5xl:grid-cols-4">
         {steps.map((s, i) => {
           const Icon = s.icon;
           return (
@@ -172,17 +172,17 @@ function HowItWorks({ summary }: { summary: IReferralDashboard }) {
               <span className="absolute right-3 top-3 font-display text-xs font-bold text-primary/40">
                 {String(i + 1).padStart(2, "0")}
               </span>
-              <span className="grid h-9 w-9 place-items-center rounded-lg bg-white text-primary ring-1 ring-line">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white text-primary ring-1 ring-line">
                 <Icon className="h-4 w-4" />
               </span>
-              <p className="mt-3 text-sm font-semibold text-title">{s.title}</p>
+              <p className="mt-3 pr-6 text-sm font-semibold text-title">{s.title}</p>
               <p className="mt-1 text-xs leading-relaxed text-copy">{s.text}</p>
             </li>
           );
         })}
       </ol>
 
-      <div className="mt-4 grid gap-3 lg:grid-cols-2">
+      <div className="mt-4 grid gap-3 @4xl:grid-cols-2">
         <p className="rounded-xl bg-smoke px-4 py-3 text-xs leading-relaxed text-copy">
           <strong className="text-title">Example:</strong> on a {ghs(exampleJob)} job, Nutsumo&apos;s fee is{" "}
           {ghs(fee)}. You&apos;d earn {ghs((fee * p.referrerRewardPercent) / 100)} and the person you invited{" "}
@@ -224,16 +224,16 @@ function WalletCard({
   return (
     <section className="rounded-[20px] border border-line/80 bg-white p-4 sm:p-6">
       <div className="flex items-center gap-2">
-        <Wallet className="h-5 w-5 text-primary" />
+        <Wallet className="h-5 w-5 shrink-0 text-primary" />
         <h2 className="font-display text-lg font-semibold text-title">Referral wallet</h2>
       </div>
       <p className="mt-1 text-xs text-copy">Referral earnings are kept separately from job earnings.</p>
 
-      <div className="mt-4 grid gap-3 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,2fr)]">
+      <div className="mt-4 grid gap-3 @4xl:grid-cols-[minmax(0,1.1fr)_minmax(0,2fr)]">
         <div className="flex flex-col justify-between rounded-[14px] bg-primary p-5 text-white">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-white/75">Available to withdraw</p>
-            <p className="mt-2 font-display text-3xl font-bold tabular-nums">{ghs(w.available)}</p>
+            <p className="mt-2 break-words font-display text-[28px] font-bold leading-tight tabular-nums sm:text-3xl">{ghs(w.available)}</p>
             {w.available < 0 && (
               <p className="mt-1 text-[11px] text-white/80">
                 A reversed reward left your balance below zero. New rewards will cover it first.
@@ -288,7 +288,7 @@ function CampaignCard({ c, now }: { c: IReferralCampaign; now: number }) {
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
-            <p className="text-sm font-semibold text-title">{c.title}</p>
+            <p className="break-words text-sm font-semibold text-title">{c.title}</p>
             <Chip tone={isMilestone ? "amber" : "indigo"}>{isMilestone ? "Milestone" : "Promotion"}</Chip>
             {c.achieved && (
               <Chip tone="emerald">
@@ -304,7 +304,7 @@ function CampaignCard({ c, now }: { c: IReferralCampaign; now: number }) {
           </p>
           {(c.endsAt || startsLater) && (
             <p className="mt-0.5 flex items-center gap-1 text-[11px] text-muted">
-              <CalendarClock className="h-3 w-3" />
+              <CalendarClock className="h-3 w-3 shrink-0" />
               {[startsLater ? `Starts ${formatDate(c.startsAt)}` : "", c.endsAt ? `Ends ${formatDate(c.endsAt)}` : ""]
                 .filter(Boolean)
                 .join(" · ")}
@@ -364,10 +364,10 @@ export function ReferralsView({
     : "Invite friends, customers and professionals to Nutsumo with your personal link.";
 
   return (
-    <div className="space-y-6">
+    <div className="@container space-y-6">
       <div className="border-b border-line/70 pb-5">
         <h1 className="flex items-center gap-2.5 font-display text-2xl font-bold tracking-tight text-title sm:text-3xl">
-          <Gift className="h-7 w-7 text-primary" />
+          <Gift className="h-6 w-6 shrink-0 text-primary sm:h-7 sm:w-7" />
           Refer &amp; earn
         </h1>
         <p className="mt-1 text-xs text-copy sm:text-sm">
@@ -392,7 +392,7 @@ export function ReferralsView({
         headline={headline}
       />
 
-      <section className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+      <section className="grid grid-cols-2 gap-3 @2xl:grid-cols-3 @5xl:grid-cols-6">
         <StatTile label="Invitations sent" value={stats.invitesSent} icon={Send} />
         <StatTile label="Registrations" value={stats.registrations} icon={UserPlus} />
         <StatTile label="Customers" value={stats.customersReferred} icon={Users} />
@@ -408,13 +408,13 @@ export function ReferralsView({
       {campaigns.length > 0 && (
         <section className="rounded-[20px] border border-line/80 bg-white p-4 sm:p-6">
           <div className="flex items-center gap-2">
-            <Trophy className="h-5 w-5 text-accent" />
+            <Trophy className="h-5 w-5 shrink-0 text-accent" />
             <h2 className="font-display text-lg font-semibold text-title">Bonuses &amp; milestones</h2>
           </div>
           <p className="mt-1 text-xs text-copy">
             Extra rewards for successful referrals (people who completed their first job).
           </p>
-          <ul className="mt-4 grid gap-3 md:grid-cols-2">
+          <ul className="mt-4 grid gap-3 @3xl:grid-cols-2">
             {campaigns.map((c) => (
               <CampaignCard key={c._id} c={c} now={now} />
             ))}

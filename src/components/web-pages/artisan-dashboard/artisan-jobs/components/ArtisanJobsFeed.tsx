@@ -208,7 +208,7 @@ export function ArtisanJobsFeed({
             type="button"
             onClick={saveAlert}
             disabled={savingAlert}
-            className="inline-flex items-center justify-center rounded-2xl border border-line bg-white px-4 py-2.5 text-xs font-bold text-title hover:border-primary hover:text-primary disabled:opacity-60"
+            className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-2xl border border-line bg-white px-4 py-2.5 text-xs font-bold text-title hover:border-primary hover:text-primary disabled:opacity-60"
           >
             {savingAlert ? "Saving..." : "Alert me"}
           </button>
@@ -218,7 +218,7 @@ export function ArtisanJobsFeed({
             <button
               type="button"
               onClick={() => setIsFilterModalOpen(true)}
-              className={`inline-flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-xs font-bold transition-all cursor-pointer ${
+              className={`inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-2xl sm:flex-none border px-4 py-2.5 text-xs font-bold transition-all cursor-pointer ${
                 activeCategory || activeService
                   ? "border-primary bg-primary/10 text-primary"
                   : "border-line bg-smoke/50 text-title hover:bg-white hover:border-title"
@@ -250,14 +250,15 @@ export function ArtisanJobsFeed({
 
         {/* ACTIVE FILTER CHIP */}
         {(activeCategory || activeService) && (
-          <div className="flex items-center gap-2 pt-1 border-t border-line/60">
+          <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-line/60">
             <span className="text-xs text-muted">Active Filter:</span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary border border-primary/20">
-              <span>{filterLabel || "Selected Category/Service"}</span>
+            <span className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary border border-primary/20">
+              <span className="truncate">{filterLabel || "Selected Category/Service"}</span>
               <button
                 type="button"
                 onClick={handleClearFilter}
-                className="hover:text-rose-950 cursor-pointer"
+                className="shrink-0 hover:text-rose-950 cursor-pointer"
+                aria-label="Clear filter"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -267,7 +268,7 @@ export function ArtisanJobsFeed({
       </div>
 
       {/* HEADER & FEED STATUS */}
-      <div className="flex items-center justify-between pb-1">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 pb-1">
         <p className="text-xs text-muted">
           Showing <strong>{availableJobs.length}</strong> active client request
           {availableJobs.length !== 1 ? "s" : ""} open for bids.
@@ -294,7 +295,7 @@ export function ArtisanJobsFeed({
 
       {/* JOBS LIST OR EMPTY STATE */}
       {availableJobs.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-line bg-smoke/40 p-12 text-center">
+        <div className="rounded-3xl border border-dashed border-line bg-smoke/40 px-5 py-10 text-center sm:p-12">
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-primary/10 text-primary mb-4">
             <Briefcase className="h-7 w-7" />
           </div>
@@ -349,12 +350,12 @@ export function ArtisanJobsFeed({
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-2">
-                    <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-bold text-primary">
+                    <span className="min-w-0 truncate rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-bold text-primary">
                       {serviceName || categoryName || "Service Request"}
                     </span>
 
-                    <span className="font-display text-sm font-black text-title">
-                      GH₵{job.budget?.toLocaleString() || "Open"}
+                    <span className="shrink-0 whitespace-nowrap font-display text-sm font-black tabular-nums text-title">
+                      {job.budget != null ? `GH₵${job.budget.toLocaleString()}` : "Open budget"}
                     </span>
                   </div>
 
@@ -370,7 +371,7 @@ export function ArtisanJobsFeed({
                   </p>
 
                   <div className="mt-3 flex items-center gap-3 text-xs text-muted border-t border-line/60 pt-2.5">
-                    <div className="flex items-center gap-1 truncate">
+                    <div className="flex min-w-0 items-center gap-1">
                       <MapPin className="h-3 w-3 shrink-0" />
                       <span className="truncate">{job.location}</span>
                     </div>
@@ -406,7 +407,7 @@ export function ArtisanJobsFeed({
 
       {/* PAGINATION */}
       {pagination && (
-        <Pagination
+        <Pagination itemLabel="jobs"
           pagination={pagination}
           onPageChange={handlePageChange}
         />

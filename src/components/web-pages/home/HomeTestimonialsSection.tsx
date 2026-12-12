@@ -32,7 +32,7 @@ export function HomeTestimonialsSection({
       name: "Samuel Osei",
       role: "Small Business Owner",
       comment:
-        "What I love most is the fee breakdown. Everything was upfront  VAT, NHIL, GETFund, and the platform fee were itemized on the proposal. The driver I hired for our deliveries was punctual, professional and reliable.",
+        "What I love most is the fee breakdown. Everything was upfront: NHIL, GETFund, and the platform fee were itemized on the proposal. The driver I hired for our deliveries was punctual, professional and reliable.",
       rating: 5,
     },
   ];
@@ -93,6 +93,7 @@ export function HomeTestimonialsSection({
                         src={avatarUrl}
                         alt={item.name}
                         fill
+                        sizes="44px"
                         className="object-cover"
                       />
                     ) : (
@@ -102,14 +103,14 @@ export function HomeTestimonialsSection({
                     )}
                   </div>
 
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex items-center gap-1">
-                      <h4 className="font-display text-sm font-bold text-title">
+                      <h4 className="font-display text-sm font-bold text-title truncate">
                         {item.name}
                       </h4>
                       <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
                     </div>
-                    <p className="text-[11px] text-muted">{item.role || "Verified Client"}</p>
+                    <p className="text-[11px] text-muted truncate">{item.role || "Verified Client"}</p>
                   </div>
                 </div>
               </div>

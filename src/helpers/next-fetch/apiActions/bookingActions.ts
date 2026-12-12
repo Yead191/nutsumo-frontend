@@ -67,6 +67,7 @@ export interface IBookingItem {
   rateType: "HOURLY" | "DAILY" | "FIXED";
   status: BookingStatus;
   paymentStatus: BookingPaymentStatus;
+  /** Legacy only: VAT on old paid-out bookings (0 for new ones). Show only when > 0. */
   vatRate?: number;
   vatAmount?: number;
   nhilRate?: number;
@@ -76,17 +77,24 @@ export interface IBookingItem {
   platformCommissionRate?: number;
   platformServiceFeeRate?: number;
   platformServiceFeeAmount?: number;
-  /** Taxes only (VAT + NHIL + GETFund). */
+  /** Taxes only (NHIL + GETFund, plus legacy VAT on old bookings). */
   statutoryLevyRate?: number | null;
   statutoryLevyAmount?: number | null;
   platformFee?: number;
   artisanPayoutAmount?: number;
   /**
-   * Legacy only: old bookings may carry a referral discount covered by
-   * Nutsumo (the customer paid amountPayable). New bookings never get one.
+   * Discount covered by Nutsumo (the customer paid amountPayable). Now this is
+   * the Nutsumo Rewards discount (= rewardDiscount); old bookings may carry a
+   * legacy referral discount.
    */
   discountAmount?: number;
   amountPayable?: number | null;
+  /** Nutsumo Rewards points spent on this booking at checkout. */
+  rewardPointsRedeemed?: number;
+  /** GH₵ discount from the redeemed points. */
+  rewardDiscount?: number;
+  /** Points the customer earned when the payout was released. */
+  rewardPointsEarned?: number;
   disputeStatus?: "NONE" | "OPEN" | "RESOLVED";
   disputeResolution?: {
     decision: "RELEASE_TO_ARTISAN" | "REFUND_CUSTOMER" | "RESUME_WORK";
@@ -168,15 +176,22 @@ export async function getBookingDetailsAction(
 /**
  * POST /booking/:id/checkout-session  Customer initiates Stripe Escrow Checkout
  */
+export interface ICheckoutSessionResult {
+  checkoutUrl: string;
+  sessionId: string;
+  amountPayable?: number;
+  rewardPointsRedeemed?: number;
+  rewardDiscount?: number;
+}
+
 export async function createBookingCheckoutSessionAction(
   bookingId: string,
-): Promise<FetchResponse<{ checkoutUrl: string; sessionId: string }>> {
-  return nextFetch<{ checkoutUrl: string; sessionId: string }>(
-    `/booking/${bookingId}/checkout-session`,
-    {
-      method: "POST",
-    },
-  );
+  options: { redeemPoints?: boolean } = {},
+): Promise<FetchResponse<ICheckoutSessionResult>> {
+  return nextFetch<ICheckoutSessionResult>(`/booking/${bookingId}/checkout-session`, {
+    method: "POST",
+    body: { redeemPoints: Boolean(options.redeemPoints) },
+  });
 }
 
 /**

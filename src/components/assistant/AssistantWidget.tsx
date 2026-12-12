@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -9,13 +9,19 @@ import {
   CalendarDays,
   CheckCircle2,
   MapPin,
+  Mic,
+  MicOff,
   RotateCcw,
   SendHorizontal,
   Sparkles,
+  Square,
+  Volume2,
   Wallet,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { useSpeechInput } from "@/hooks/useSpeechInput";
+import { useSpeechOutput } from "@/hooks/useSpeechOutput";
 import { encodeJobDraft, type AssistantJobDraft } from "@/lib/job-draft";
 import {
   askAssistantAction,
@@ -138,6 +144,11 @@ function toTurns(messages: UiMessage[]): AssistantTurn[] {
   return tail;
 }
 
+/** Appends dictated text to whatever was already typed. */
+function joinText(base: string, addition: string) {
+  return [base, addition].filter(Boolean).join(" ");
+}
+
 /* ------------------------------------------------------------ component */
 
 export function AssistantWidget() {
@@ -149,6 +160,27 @@ export function AssistantWidget() {
   const [busy, setBusy] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  /** Text already typed when the mic was tapped; the transcript is appended to it. */
+  const voiceBaseRef = useRef("");
+
+  const speech = useSpeechOutput();
+  const voice = useSpeechInput({
+    onStart: () => {
+      speech.stop();
+      speech.prime();
+      voiceBaseRef.current = draft.trim();
+    },
+    onInterim: (text) => setDraft(joinText(voiceBaseRef.current, text)),
+    onFinal: (text) => void send(joinText(voiceBaseRef.current, text), { viaVoice: true }),
+  });
+
+  // Hide stale voice errors after a few seconds.
+  const { error: voiceError, clearError: clearVoiceError } = voice;
+  useEffect(() => {
+    if (!voiceError) return;
+    const timer = setTimeout(clearVoiceError, 6000);
+    return () => clearTimeout(timer);
+  }, [voiceError, clearVoiceError]);
 
   if (HIDDEN_ON.some((pattern) => pattern.test(pathname || ""))) return null;
 
@@ -168,14 +200,21 @@ export function AssistantWidget() {
     setTimeout(() => inputRef.current?.focus(), 50);
   };
 
+  const closePanel = () => {
+    voice.stop();
+    speech.stop();
+    setOpen(false);
+  };
+
   const update = (next: UiMessage[]) => {
     setMessages(next);
     save(next);
   };
 
-  const send = async (text: string) => {
+  const send = async (text: string, { viaVoice = false }: { viaVoice?: boolean } = {}) => {
     const content = text.trim();
     if (!content || busy) return;
+    if (voice.listening) voice.stop();
     const withUser: UiMessage[] = [...messages.filter((m) => !m.error), { role: "user", content }];
     update(withUser);
     setDraft("");
@@ -195,6 +234,8 @@ export function AssistantWidget() {
           };
     update([...withUser, reply]);
     scrollToBottom();
+    // Spoken question -> spoken answer.
+    if (viaVoice && !reply.error) speech.speak(withUser.length, reply.content);
   };
 
   const retry = () => {
@@ -210,17 +251,19 @@ export function AssistantWidget() {
       setBusy(true);
       const res = await askAssistantAction(toTurns(withUser));
       setBusy(false);
-      update([
-        ...withUser,
+      const reply: UiMessage =
         res.success && res.data
           ? { role: "assistant", content: res.data.reply, actions: res.data.actions }
-          : { role: "assistant", content: res.message || "Still not working. Please try again later.", error: true },
-      ]);
+          : { role: "assistant", content: res.message || "Still not working. Please try again later.", error: true };
+      update([...withUser, reply]);
       scrollToBottom();
     })();
   };
 
-  const reset = () => update([]);
+  const reset = () => {
+    speech.stop();
+    update([]);
+  };
 
   return (
     <>
@@ -256,7 +299,7 @@ export function AssistantWidget() {
             ) : null}
             <button
               type="button"
-              onClick={() => setOpen(false)}
+              onClick={closePanel}
               aria-label="Close assistant"
               className="grid h-9 w-9 place-items-center rounded-full text-white/80 hover:bg-white/10 hover:text-white cursor-pointer"
             >
@@ -289,6 +332,16 @@ export function AssistantWidget() {
               </div>
             ) : null}
 
+            {messages.length === 0 && voice.supported ? (
+              <p className="flex items-start gap-2 pl-10 text-[13px] leading-relaxed text-slate-500">
+                <Mic className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
+                <span>
+                  Tap the mic and just say what you need &mdash; e.g. &lsquo;I need a plumber in East Legon
+                  tomorrow&rsquo;
+                </span>
+              </p>
+            ) : null}
+
             {messages.map((message, index) =>
               message.role === "user" ? (
                 <div key={index} className="flex justify-end">
@@ -310,6 +363,34 @@ export function AssistantWidget() {
                       </button>
                     ) : null}
                   </AssistantBubble>
+                  {speech.supported && !message.error ? (
+                    <div className="ml-10">
+                      <button
+                        type="button"
+                        onClick={() => speech.toggle(index, message.content)}
+                        aria-label={speech.speakingId === index ? "Stop reading this reply" : "Read this reply aloud"}
+                        aria-pressed={speech.speakingId === index}
+                        className={cn(
+                          "-mt-1 inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition-colors cursor-pointer",
+                          speech.speakingId === index
+                            ? "bg-primary/10 text-primary"
+                            : "text-slate-500 hover:bg-slate-100 hover:text-title",
+                        )}
+                      >
+                        {speech.speakingId === index ? (
+                          <>
+                            <Square className="h-3 w-3 fill-current" aria-hidden />
+                            Stop
+                          </>
+                        ) : (
+                          <>
+                            <Volume2 className="h-3.5 w-3.5" aria-hidden />
+                            Listen
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  ) : null}
                   {message.actions?.map((action, a) =>
                     action.type === "job_draft" ? (
                       <JobDraftCard key={a} draft={action.draft} />
@@ -362,9 +443,50 @@ export function AssistantWidget() {
                 }}
                 rows={1}
                 maxLength={2000}
-                placeholder="Ask anything, or describe the job you need…"
-                className="max-h-32 min-h-11 flex-1 resize-none rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-[14px] text-title placeholder:text-slate-400 field-sizing-content focus:border-primary/50 focus:bg-white focus:outline-none"
+                placeholder={voice.listening ? "Listening…" : "Ask anything, or describe the job you need…"}
+                aria-label="Message the assistant"
+                className="max-h-32 min-h-11 min-w-0 flex-1 resize-none rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-[14px] text-title placeholder:text-slate-400 field-sizing-content focus:border-primary/50 focus:bg-white focus:outline-none"
               />
+              {/* Wrapper carries the tooltip: disabled buttons don't get hover events in every browser. */}
+              <span
+                className="flex shrink-0"
+                title={
+                  !voice.supported
+                    ? "Voice input isn't supported in this browser"
+                    : voice.listening
+                      ? "Tap to stop"
+                      : "Speak your message"
+                }
+              >
+                <button
+                  type="button"
+                  onClick={voice.toggle}
+                  disabled={!voice.supported || (busy && !voice.listening)}
+                  aria-label={
+                    !voice.supported
+                      ? "Voice input isn't supported in this browser"
+                      : voice.listening
+                        ? "Stop listening"
+                        : "Speak your message"
+                  }
+                  aria-pressed={voice.listening}
+                  className={cn(
+                    "relative grid h-11 w-11 shrink-0 place-items-center rounded-2xl transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40",
+                    voice.listening
+                      ? "bg-red-500 text-white"
+                      : "border border-slate-200 bg-white text-slate-600 hover:border-primary/40 hover:text-primary",
+                  )}
+                >
+                  {voice.listening ? (
+                    <span className="absolute inset-0 animate-ping rounded-2xl bg-red-500/40" aria-hidden />
+                  ) : null}
+                  {voice.supported ? (
+                    <Mic className={cn("relative h-5 w-5", voice.listening && "animate-pulse")} />
+                  ) : (
+                    <MicOff className="h-5 w-5" />
+                  )}
+                </button>
+              </span>
               <button
                 type="submit"
                 aria-label="Send"
@@ -374,9 +496,20 @@ export function AssistantWidget() {
                 <SendHorizontal className="h-5 w-5" />
               </button>
             </div>
-            <p className="mt-2 text-center text-[11px] text-slate-400">
-              AI can make mistakes. Money decisions are always confirmed by you or our team.
-            </p>
+            {voice.listening ? (
+              <p className="mt-2 flex items-center justify-center gap-1.5 text-[12px] font-medium text-red-600" aria-live="polite">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-red-500" aria-hidden />
+                Listening… tap the mic to stop
+              </p>
+            ) : voice.error ? (
+              <p role="alert" className="mt-2 text-center text-[12px] font-medium text-rose-700">
+                {voice.error}
+              </p>
+            ) : (
+              <p className="mt-2 text-center text-[11px] text-slate-400">
+                AI can make mistakes. Money decisions are always confirmed by you or our team.
+              </p>
+            )}
           </form>
         </section>
       ) : null}
@@ -384,7 +517,7 @@ export function AssistantWidget() {
       {/* Launcher */}
       <button
         type="button"
-        onClick={() => (open ? setOpen(false) : openPanel())}
+        onClick={() => (open ? closePanel() : openPanel())}
         aria-label={open ? "Close assistant" : "Open Nutsumo Assistant"}
         aria-expanded={open}
         className={cn(

@@ -85,7 +85,7 @@ const TRACKS: Record<
       {
         title: "Submit official itemized quotations",
         description:
-          "Propose your exact rate (hourly or fixed) and completion timeline. The quote shows {total} in total: {vat} VAT, {nhil} NHIL, {getFund} GETFund, and a {platform} platform fee.",
+          "Propose your exact rate (hourly or fixed) and completion timeline. The quote shows {total} in total: {nhil} NHIL, {getFund} GETFund, and a {platform} platform fee.",
         badge: "Zero dead-lead fees",
         image: stock.signing,
       },
@@ -101,7 +101,6 @@ const TRACKS: Record<
 };
 
 const FEE_STYLES = [
-  { label: "VAT", key: "vatRate", className: "bg-title" },
   { label: "NHIL", key: "nhilRate", className: "bg-[#8A1D35]" },
   { label: "GETFund", key: "getFundRate", className: "bg-[#C2264A]" },
   { label: "Platform fee", key: "platformFeeRate", className: "bg-primary" },
@@ -138,7 +137,7 @@ export function HowItWorksContent() {
               money is there before they start.
             </p>
 
-            <div role="tablist" aria-label="Choose who you are" className="mt-9 inline-flex rounded-full bg-white p-1 shadow-sm ring-1 ring-slate-200">
+            <div role="tablist" aria-label="Choose who you are" className="mx-auto mt-9 flex w-full max-w-md rounded-2xl bg-white p-1 shadow-sm ring-1 ring-slate-200 sm:inline-flex sm:w-auto sm:max-w-none sm:rounded-full">
               {(Object.keys(TRACKS) as Audience[]).map((key) => (
                 <button
                   key={key}
@@ -146,7 +145,7 @@ export function HowItWorksContent() {
                   role="tab"
                   aria-selected={audience === key}
                   onClick={() => setAudience(key)}
-                  className={`rounded-full px-4 py-2.5 text-sm font-semibold transition cursor-pointer sm:px-6 ${
+                  className={`flex-1 rounded-xl px-3 py-2.5 text-[13px] leading-tight font-semibold transition cursor-pointer sm:flex-none sm:rounded-full sm:px-6 sm:text-sm ${
                     audience === key ? "bg-title text-white!" : "text-copy hover:text-title"
                   }`}
                 >
@@ -186,7 +185,7 @@ export function HowItWorksContent() {
                 </div>
                 <div>
                   <div className="flex items-center gap-3">
-                    <span className="grid h-12 w-12 place-items-center rounded-full bg-primary font-display text-lg font-bold text-white">
+                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-primary font-display text-lg font-bold text-white">
                       {index + 1}
                     </span>
                     <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
@@ -234,9 +233,9 @@ export function HowItWorksContent() {
             </div>
 
             <div className="relative rounded-2xl bg-white p-6 sm:p-8">
-              <div className="flex items-baseline justify-between">
+              <div className="flex items-baseline justify-between gap-3">
                 <p className="text-sm font-semibold text-copy">Deductions on a quote</p>
-                <p className="font-display text-3xl font-semibold text-title">{figures.total}</p>
+                <p className="shrink-0 whitespace-nowrap font-display text-3xl font-semibold tabular-nums text-title">{figures.total}</p>
               </div>
               <div className="mt-5 flex h-3 overflow-hidden rounded-full bg-slate-100">
                 {FEES.map((fee) => (
@@ -246,15 +245,15 @@ export function HowItWorksContent() {
               <ul className="mt-6 grid gap-4 sm:grid-cols-2 sm:gap-x-8">
                 {FEES.map((fee) => (
                   <li key={fee.label} className="flex items-center gap-2.5">
-                    <span className={`h-3 w-3 rounded-full ${fee.className}`} />
+                    <span className={`h-3 w-3 shrink-0 rounded-full ${fee.className}`} />
                     <span className="text-sm text-copy">{fee.label}</span>
-                    <span className="ml-auto text-sm font-semibold text-title">{fee.value}%</span>
+                    <span className="ml-auto whitespace-nowrap text-sm font-semibold tabular-nums text-title">{fee.value}%</span>
                   </li>
                 ))}
               </ul>
-              <div className="mt-6 flex items-center justify-between rounded-xl bg-emerald-50 px-4 py-3">
+              <div className="mt-6 flex items-center justify-between gap-3 rounded-xl bg-emerald-50 px-4 py-3">
                 <span className="text-sm font-semibold text-emerald-800">Professional take-home</span>
-                <span className="font-display text-xl font-semibold text-emerald-700">{figures.net}</span>
+                <span className="shrink-0 whitespace-nowrap font-display text-xl font-semibold tabular-nums text-emerald-700">{figures.net}</span>
               </div>
             </div>
           </div>
@@ -272,15 +271,15 @@ export function HowItWorksContent() {
           </div>
 
           <div className="mt-12 overflow-hidden rounded-3xl bg-white ring-1 ring-slate-200">
-            <div className="grid grid-cols-[1.3fr_1fr_1fr] gap-3 border-b border-slate-200 bg-slate-50/60 px-5 py-4 text-xs font-semibold uppercase tracking-[0.08em] text-copy sm:px-8">
-              <span>Feature</span>
+            <div className="grid grid-cols-2 gap-3 border-b border-slate-200 bg-slate-50/60 px-5 py-4 text-xs font-semibold uppercase tracking-[0.08em] text-copy sm:grid-cols-[1.3fr_1fr_1fr] sm:px-8">
+              <span className="hidden sm:block">Feature</span>
               <span>Cash / informal</span>
               <span className="text-primary">Nutsumo escrow</span>
             </div>
             <ul className="divide-y divide-slate-100">
               {COMPARISON.map((row) => (
-                <li key={row.feature} className="grid grid-cols-[1.3fr_1fr_1fr] items-center gap-3 px-5 py-5 text-sm sm:px-8 sm:text-[15px]">
-                  <span className="font-semibold text-title">{row.feature}</span>
+                <li key={row.feature} className="grid grid-cols-2 items-start gap-x-3 gap-y-2 px-5 py-5 text-sm sm:grid-cols-[1.3fr_1fr_1fr] sm:items-center sm:gap-3 sm:px-8 sm:text-[15px]">
+                  <span className="col-span-2 font-semibold text-title sm:col-span-1">{row.feature}</span>
                   <span className="flex items-start gap-2 text-copy">
                     <X className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
                     {row.cash}
@@ -296,7 +295,7 @@ export function HowItWorksContent() {
 
           <div className="mt-10 flex flex-col items-center justify-between gap-4 rounded-2xl bg-white px-6 py-5 ring-1 ring-slate-200 sm:flex-row">
             <div className="flex items-center gap-3">
-              <span className="grid h-10 w-10 place-items-center rounded-full bg-primary/10 text-primary">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
                 <HelpCircle className="h-5 w-5" />
               </span>
               <p className="text-[15px] font-semibold text-title">Still have questions about escrow, fees or verification?</p>

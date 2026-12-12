@@ -24,7 +24,7 @@ interface ArtisanBookingsListProps {
 export function ArtisanBookingsList({ bookings, feeRates = DEFAULT_FEE_RATES }: ArtisanBookingsListProps) {
   if (bookings.length === 0) {
     return (
-      <div className="rounded-3xl border border-dashed border-line bg-smoke/40 p-12 text-center">
+      <div className="rounded-3xl border border-dashed border-line bg-smoke/40 px-5 py-10 text-center sm:p-12">
         <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-emerald-50 text-emerald-600 mb-4">
           <Briefcase className="h-7 w-7" />
         </div>
@@ -74,7 +74,7 @@ export function ArtisanBookingsList({ bookings, feeRates = DEFAULT_FEE_RATES }: 
           >
             {/* TOP ROW */}
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line/60 pb-3">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="font-mono text-xs font-bold text-muted">
                   #{booking.bookingNumber || booking._id.slice(-8).toUpperCase()}
                 </span>
@@ -102,15 +102,15 @@ export function ArtisanBookingsList({ bookings, feeRates = DEFAULT_FEE_RATES }: 
                 </span>
               </div>
 
-              <div className="text-right">
-                <div className="font-display text-lg font-bold text-title">
+              <div className="ml-auto text-right">
+                <div className="whitespace-nowrap font-display text-lg font-bold tabular-nums text-title">
                   GH₵{booking.totalAmount?.toLocaleString()}
                   <span className="text-[10px] text-muted font-normal ml-1">
                     ({booking.rateType || "FIXED"})
                   </span>
                 </div>
                 {booking.totalAmount !== undefined && (
-                  <span className="text-[10px] text-emerald-700 font-semibold block" title="After statutory taxes (VAT, NHIL, GETFund) and the Nutsumo platform fee">
+                  <span className="text-[10px] text-emerald-700 font-semibold block" title="After statutory taxes (NHIL, GETFund) and the Nutsumo platform fee">
                     Your net payout: GH₵
                     {bookingFeeBreakdown(booking, feeRates).netPayoutAmount.toLocaleString()}
                   </span>
@@ -120,15 +120,15 @@ export function ArtisanBookingsList({ bookings, feeRates = DEFAULT_FEE_RATES }: 
 
             {/* TITLE & CLIENT DETAILS */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <h4 className="font-display text-base font-bold text-title">
+              <div className="min-w-0">
+                <h4 className="break-words font-display text-base font-bold text-title">
                   {jobTitle}
                 </h4>
 
                 <div className="mt-2 space-y-1 text-xs text-muted">
                   <div className="flex items-center gap-1.5">
                     <MapPin className="h-3.5 w-3.5 text-muted shrink-0" />
-                    <span>{location}</span>
+                    <span className="min-w-0 break-words">{location}</span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Calendar className="h-3.5 w-3.5 text-muted shrink-0" />
@@ -138,20 +138,20 @@ export function ArtisanBookingsList({ bookings, feeRates = DEFAULT_FEE_RATES }: 
               </div>
 
               {/* CLIENT CONTACT CARD */}
-              <div className="rounded-2xl bg-smoke/70 p-3.5 border border-line/70 text-xs space-y-1.5">
+              <div className="min-w-0 rounded-2xl bg-smoke/70 p-3.5 border border-line/70 text-xs space-y-1.5">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-muted block">
                   Client Contact
                 </span>
                 <div className="flex items-center gap-2 font-bold text-title">
-                  <User className="h-3.5 w-3.5 text-muted" />
-                  <span>{clientName}</span>
+                  <User className="h-3.5 w-3.5 shrink-0 text-muted" />
+                  <span className="truncate">{clientName}</span>
                 </div>
                 {clientId ? (
                   <Link
                     href={`/pro/messages?recipient=${clientId}`}
                     className="inline-flex items-center gap-2 font-semibold text-primary hover:underline"
                   >
-                    <MessageSquare className="h-3.5 w-3.5" />
+                    <MessageSquare className="h-3.5 w-3.5 shrink-0" />
                     <span>Message client on Nutsumo</span>
                   </Link>
                 ) : null}
@@ -159,7 +159,7 @@ export function ArtisanBookingsList({ bookings, feeRates = DEFAULT_FEE_RATES }: 
             </div>
 
             {/* FOOTER ACTIONS */}
-            <div className="pt-3 border-t border-line/60 flex items-center justify-between text-xs">
+            <div className="pt-3 border-t border-line/60 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs">
               <span className="text-muted">
                 Payment Status:{" "}
                 <strong className="text-title font-semibold">

@@ -51,7 +51,7 @@ export function WithdrawProposalModal({
       />
 
       {/* DIALOG BOX */}
-      <div className="relative w-full max-w-md rounded-3xl bg-white p-6 sm:p-7 shadow-2xl border border-line z-10 animate-in fade-in zoom-in-95 duration-200 space-y-4">
+      <div className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-5 sm:p-7 shadow-2xl border border-line z-10 animate-in fade-in zoom-in-95 duration-200 space-y-4">
         <button
           type="button"
           disabled={isWithdrawing}
@@ -61,7 +61,7 @@ export function WithdrawProposalModal({
           <X className="h-4 w-4" />
         </button>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 pr-8">
           <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-rose-50 text-rose-600 border border-rose-100">
             <AlertTriangle className="h-6 w-6 stroke-[2]" />
           </div>
@@ -79,12 +79,12 @@ export function WithdrawProposalModal({
           Are you sure you want to withdraw your offer for this job? Your quotation will be cancelled, and the client will be notified that your proposal was retracted.
         </p>
 
-        <div className="flex items-center justify-end gap-3 pt-2">
+        <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:items-center sm:justify-end sm:gap-3">
           <button
             type="button"
             disabled={isWithdrawing}
             onClick={onClose}
-            className="rounded-full border border-line bg-white px-5 py-2.5 text-xs sm:text-sm font-semibold text-muted hover:text-title hover:border-title transition-colors cursor-pointer"
+            className="inline-flex justify-center rounded-full border border-line bg-white px-5 py-2.5 text-xs sm:text-sm font-semibold text-muted hover:text-title hover:border-title transition-colors cursor-pointer"
           >
             Keep Proposal
           </button>
@@ -92,7 +92,7 @@ export function WithdrawProposalModal({
             type="button"
             disabled={isWithdrawing}
             onClick={handleConfirmWithdraw}
-            className="inline-flex items-center gap-2 rounded-full bg-rose-600 hover:bg-rose-700 text-white px-5 py-2.5 text-xs sm:text-sm font-bold shadow-md transition-all hover:scale-[1.02] cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-rose-600 hover:bg-rose-700 text-white px-5 py-2.5 text-xs sm:text-sm font-bold shadow-md transition-all hover:scale-[1.02] cursor-pointer disabled:opacity-50"
           >
             {isWithdrawing ? (
               <>

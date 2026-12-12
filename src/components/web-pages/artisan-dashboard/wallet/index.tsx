@@ -58,9 +58,9 @@ export function ArtisanWallet({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="@container space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line/70 pb-4">
-        <div>
+        <div className="min-w-0">
           <h1 className="font-display text-[22px] font-bold tracking-tight text-title sm:text-[26px]">
             Wallet
           </h1>
@@ -77,22 +77,22 @@ export function ArtisanWallet({
         </span>
       </div>
 
-      <section className="grid gap-3 sm:grid-cols-3">
+      <section className="grid gap-3 @2xl:grid-cols-3">
         <article className="rounded-2xl border border-[#FE375D]/20 bg-[#fff7f8] p-4">
           <p className="text-xs font-semibold uppercase tracking-wide text-[#d4234c]">Available</p>
-          <p className="mt-2 font-display text-2xl font-bold text-title">{money(wallet.available)}</p>
+          <p className="mt-2 whitespace-nowrap font-display text-2xl font-bold tabular-nums text-title">{money(wallet.available)}</p>
         </article>
         <article className="rounded-2xl border border-line bg-white p-4">
           <p className="text-xs font-semibold uppercase tracking-wide text-muted">In escrow</p>
-          <p className="mt-2 font-display text-2xl font-bold text-title">{money(wallet.inEscrow)}</p>
+          <p className="mt-2 whitespace-nowrap font-display text-2xl font-bold tabular-nums text-title">{money(wallet.inEscrow)}</p>
         </article>
         <article className="rounded-2xl border border-line bg-white p-4">
           <p className="text-xs font-semibold uppercase tracking-wide text-muted">Paid out</p>
-          <p className="mt-2 font-display text-2xl font-bold text-title">{money(wallet.lifetimeWithdrawn)}</p>
+          <p className="mt-2 whitespace-nowrap font-display text-2xl font-bold tabular-nums text-title">{money(wallet.lifetimeWithdrawn)}</p>
         </article>
       </section>
 
-      <section className="grid gap-4 lg:grid-cols-2">
+      <section className="grid gap-4 @3xl:grid-cols-2">
         <div className="space-y-3 rounded-2xl border border-line bg-white p-4">
           <h2 className="font-display text-base font-bold text-title">Stripe</h2>
           <p className="text-sm text-muted">
@@ -127,13 +127,13 @@ export function ArtisanWallet({
               value={amount}
               placeholder={`Enter amount to withdraw. Minimum ${money(wallet.minimumWithdrawal)}`}
               onChange={(event) => setAmount(event.target.value)}
-              className="mt-1 w-full rounded-xl border border-line px-3 py-2 text-sm"
+              className="mt-1 h-11 w-full rounded-xl border border-line px-3 py-2 text-sm"
             />
           </label>
           {hasFee && requested > 0 ? (
             <div className="rounded-xl bg-slate-50 px-3 py-2 text-xs text-copy">
-              <p className="flex justify-between"><span>Withdrawal fee</span><span className="font-semibold text-title">−{money(fee)}</span></p>
-              <p className="mt-1 flex justify-between"><span>You receive</span><span className="font-semibold text-emerald-700">{money(Math.max(0, requested - fee))}</span></p>
+              <p className="flex justify-between gap-3"><span>Withdrawal fee</span><span className="whitespace-nowrap font-semibold tabular-nums text-title">−{money(fee)}</span></p>
+              <p className="mt-1 flex justify-between gap-3"><span>You receive</span><span className="whitespace-nowrap font-semibold tabular-nums text-emerald-700">{money(Math.max(0, requested - fee))}</span></p>
             </div>
           ) : null}
           <Button
@@ -149,11 +149,11 @@ export function ArtisanWallet({
             ) : (
               wallet.withdrawals.map((item) => (
                 <li key={item._id} className="flex items-center justify-between gap-3 text-sm">
-                  <span className="font-semibold text-title">
+                  <span className="min-w-0 font-semibold tabular-nums text-title">
                     {money(item.amount)}
                     {item.fee ? <span className="ml-1 text-xs font-normal text-muted">(fee {money(item.fee)})</span> : null}
                   </span>
-                  <span className="text-xs font-semibold text-muted">{item.status}</span>
+                  <span className="shrink-0 text-xs font-semibold text-muted">{item.status}</span>
                 </li>
               ))
             )}
@@ -166,18 +166,18 @@ export function ArtisanWallet({
           <h2 className="font-display text-base font-bold text-title">Balance activity</h2>
         </div>
         {wallet.ledger.length === 0 ? (
-          <p className="px-4 py-8 text-sm text-muted">Released earnings will show up here.</p>
+          <p className="px-4 py-10 text-center text-sm text-muted">Released earnings will show up here.</p>
         ) : (
           <ul className="divide-y divide-line">
             {wallet.ledger.map((entry) => (
               <li key={entry._id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
-                <div>
+                <div className="min-w-0">
                   <p className="font-medium text-title">{entryLabel[entry.entryType]}</p>
                   <p className="text-xs text-muted">
                     {new Date(entry.createdAt).toLocaleString()} · Balance {money(entry.balanceAfter)}
                   </p>
                 </div>
-                <p className={entry.entryType === "DEBIT_WITHDRAW" ? "font-semibold text-rose-700" : "font-semibold text-emerald-700"}>
+                <p className={`shrink-0 whitespace-nowrap font-semibold tabular-nums ${entry.entryType === "DEBIT_WITHDRAW" ? "text-rose-700" : "text-emerald-700"}`}>
                   {entry.entryType === "DEBIT_WITHDRAW" ? "−" : "+"}
                   {money(entry.amount)}
                 </p>

@@ -64,7 +64,7 @@ export function ProposalCard({
       {/* HEADER: ARTISAN PROFILE & STATUS */}
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         {/* ARTISAN INFO */}
-        <div className="flex items-start gap-3.5 min-w-0">
+        <div className="flex items-start gap-3.5 min-w-0 flex-1">
           <div className="relative h-13 w-13 shrink-0 overflow-hidden rounded-2xl border border-line bg-white shadow-2xs">
             {avatarUrl ? (
               <Image
@@ -82,14 +82,14 @@ export function ProposalCard({
           </div>
 
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <h4 className="font-display text-base font-bold text-title truncate">
+            <div className="flex min-w-0 items-center gap-2">
+              <h4 className="min-w-0 font-display text-base font-bold text-title truncate">
                 {artisan?.name}
               </h4>
               {artisan?.verified && (
                 <span
                   title="Verified Professional"
-                  className="inline-flex items-center gap-1 rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 text-[10px] font-bold border border-emerald-200"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 text-[10px] font-bold border border-emerald-200"
                 >
                   <ShieldCheck className="h-3 w-3" />
                   <span>Verified</span>
@@ -103,7 +103,7 @@ export function ProposalCard({
             </p>
 
             {/* RATING & LOCATION */}
-            <div className="mt-1 flex items-center gap-3 text-xs text-muted">
+            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
               {profile?.rating ? (
                 <span className="flex items-center gap-1 font-semibold text-amber-500">
                   <Star className="h-3.5 w-3.5 fill-amber-400 stroke-amber-400" />
@@ -115,9 +115,9 @@ export function ProposalCard({
               ) : null}
 
               {artisan?.location && (
-                <span className="flex items-center gap-1 text-slate-500">
-                  <MapPin className="h-3 w-3 text-muted" />
-                  <span>{artisan.location}</span>
+                <span className="flex min-w-0 max-w-full items-center gap-1 text-slate-500">
+                  <MapPin className="h-3 w-3 shrink-0 text-muted" />
+                  <span className="truncate">{artisan.location}</span>
                 </span>
               )}
             </div>
@@ -125,10 +125,10 @@ export function ProposalCard({
         </div>
 
         {/* PROPOSAL FINANCIAL TERMS */}
-        <div className="flex flex-col items-start sm:items-end">
-          <div className="flex items-baseline gap-1">
+        <div className="flex shrink-0 flex-col items-start sm:items-end">
+          <div className="flex flex-wrap items-baseline gap-x-1">
             <span className="text-xs text-muted font-medium">Proposed:</span>
-            <span className="font-display text-2xl font-bold text-[#FE375D]">
+            <span className="whitespace-nowrap tabular-nums font-display text-xl sm:text-2xl font-bold text-[#FE375D]">
               GH₵ {proposal.proposedAmount}
             </span>
             <span className="text-xs text-muted font-semibold uppercase">
@@ -138,7 +138,7 @@ export function ProposalCard({
 
           {proposal.estimatedDuration && (
             <span className="flex items-center gap-1 text-xs text-muted mt-0.5">
-              <Clock className="h-3.5 w-3.5 text-slate-400" />
+              <Clock className="h-3.5 w-3.5 shrink-0 text-slate-400" />
               <span>Est: {proposal.estimatedDuration}</span>
             </span>
           )}
@@ -147,7 +147,7 @@ export function ProposalCard({
 
       {/* PROPOSAL MESSAGE */}
       <div className="mt-4 rounded-2xl bg-smoke/70 p-4 border border-line/60">
-        <p className="text-xs sm:text-sm text-title/90 leading-relaxed italic">
+        <p className="text-xs sm:text-sm text-title/90 leading-relaxed italic break-words whitespace-pre-line">
           &ldquo;{proposal.message}&rdquo;
         </p>
       </div>
@@ -159,25 +159,25 @@ export function ProposalCard({
         </span>
 
         {/* STATUS / ACTION BUTTONS */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
           {/* Chat with this pro (opens or reuses the conversation) */}
           {artisan?._id ? (
             <Link
               href={`/account/messages?to=${artisan._id}&job=${typeof proposal.job === "string" ? proposal.job : proposal.job?._id ?? ""}`}
               className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-4 py-2 text-xs font-semibold text-title transition-colors hover:border-[#FE375D]/50 hover:text-[#FE375D]"
             >
-              <MessageSquare className="h-4 w-4" />
+              <MessageSquare className="h-4 w-4 shrink-0" />
               <span>Message</span>
             </Link>
           ) : null}
           {isAccepted ? (
             <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 text-emerald-700 px-4 py-1.5 text-xs font-bold border border-emerald-200">
-              <CheckCircle2 className="h-4 w-4" />
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
               <span>Offer Accepted · Booking Confirmed</span>
             </div>
           ) : isRejected ? (
-            <div className="inline-flex items-center gap-1.5 text-xs text-muted">
-              <XCircle className="h-4 w-4 text-rose-500" />
+            <div className="inline-flex min-w-0 items-center gap-1.5 text-xs text-muted">
+              <XCircle className="h-4 w-4 shrink-0 text-rose-500" />
               <span>Declined {proposal.rejectReason ? `(${proposal.rejectReason})` : ""}</span>
             </div>
           ) : isWithdrawn ? (

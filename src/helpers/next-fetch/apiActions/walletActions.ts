@@ -125,7 +125,7 @@ export interface IEarningsBooking {
   completionDate?: string | null;
   payoutReleasedAt?: string | null;
   totalAmount: number;
-  vatRate?: number;
+  /** Legacy VAT on old bookings only. */
   vatAmount?: number;
   nhilRate?: number;
   nhilAmount?: number;
@@ -142,7 +142,8 @@ export interface IArtisanEarnings {
     bookings: number;
     gross: number;
     deductions: {
-      vat: number;
+      /** Legacy VAT from old bookings (usually 0). Show only when > 0. */
+      vat?: number;
       nhil: number;
       getFund: number;
       taxes: number;

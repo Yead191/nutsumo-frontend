@@ -56,7 +56,7 @@ export function RequestRevisionModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
@@ -64,7 +64,7 @@ export function RequestRevisionModal({
       />
 
       {/* Dialog */}
-      <div className="relative w-full max-w-lg rounded-3xl bg-white p-6 sm:p-8 shadow-2xl border border-line z-10 animate-in fade-in zoom-in-95 duration-200">
+      <div className="relative w-full max-w-lg max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain rounded-3xl bg-white p-5 sm:p-8 shadow-2xl border border-line z-10 animate-in fade-in zoom-in-95 duration-200">
         <button
           type="button"
           disabled={isSubmitting}
@@ -74,11 +74,11 @@ export function RequestRevisionModal({
           <X className="h-4 w-4" />
         </button>
 
-        <div className="flex items-center gap-3 mb-4">
-          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-amber-50 text-amber-600 border border-amber-200">
+        <div className="flex items-center gap-3 mb-4 pr-8">
+          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-amber-50 text-amber-600 border border-amber-200">
             <RefreshCw className="h-6 w-6 stroke-[2]" />
           </div>
-          <div>
+          <div className="min-w-0">
             <h3 className="font-display text-lg font-bold text-title">
               Request Work Revisions
             </h3>
@@ -101,7 +101,7 @@ export function RequestRevisionModal({
               value={revisionNotes}
               onChange={(e) => setRevisionNotes(e.target.value)}
               placeholder="E.g., The pipe joint on the left still has a slight water seep. Please inspect the seal and tighten before finalizing..."
-              className="w-full rounded-2xl border border-line bg-smoke/40 p-3 text-xs sm:text-sm text-title placeholder:text-muted focus:bg-white focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
+              className="w-full rounded-2xl border border-line bg-smoke/40 p-3 text-base sm:text-sm text-title placeholder:text-muted focus:bg-white focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
             />
           </div>
 
@@ -114,7 +114,7 @@ export function RequestRevisionModal({
             </p>
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-2">
+          <div className="flex flex-col-reverse gap-2.5 *:justify-center sm:flex-row sm:items-center sm:justify-end sm:gap-3 pt-2">
             <button
               type="button"
               disabled={isSubmitting}

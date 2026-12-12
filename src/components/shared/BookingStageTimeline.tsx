@@ -197,7 +197,7 @@ export function BookingStageTimeline({
         : null;
 
   return (
-    <div className={cn("rounded-3xl border border-line bg-white p-5 sm:p-6 shadow-2xs", className)}>
+    <div className={cn("min-w-0 rounded-3xl border border-line bg-white p-4 sm:p-6 shadow-2xs", className)}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-display text-sm font-bold text-title">Booking progress</h3>
         {revisions > 0 && s !== "COMPLETED" && (
@@ -237,39 +237,64 @@ export function BookingStageTimeline({
         </div>
       )}
 
-      <ol className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
-        {steps.map((step, index) => {
-          const Icon = step.icon;
-          return (
-            <li
-              key={step.key}
-              aria-current={step.state === "current" ? "step" : undefined}
-              className={cn(
-                "rounded-2xl border p-3 transition-colors",
-                step.state === "done" && "border-emerald-200 bg-emerald-50/60",
-                step.state === "current" && "border-primary bg-primary/5 ring-1 ring-primary/30",
-                step.state === "todo" && "border-line bg-smoke/40 opacity-75",
-              )}
-            >
-              <div className="flex items-center justify-between">
+      {/*
+        Sized by its own width (container query), not the viewport: this card
+        sits in narrow columns on some pages. Narrow → vertical timeline;
+        wide → horizontal stepper with connector lines and labels below.
+      */}
+      <div className="@container mt-5">
+        <ol className="flex flex-col @2xl:flex-row @2xl:items-start">
+          {steps.map((step, index) => {
+            const Icon = step.icon;
+            const isLast = index === steps.length - 1;
+            return (
+              <li
+                key={step.key}
+                aria-current={step.state === "current" ? "step" : undefined}
+                className={cn(
+                  "relative flex min-w-0 gap-3 pb-5 last:pb-0",
+                  "@2xl:flex-1 @2xl:basis-0 @2xl:flex-col @2xl:items-center @2xl:gap-0 @2xl:pb-0 @2xl:text-center",
+                )}
+              >
+                {!isLast && (
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "absolute left-[15px] top-9 bottom-1 w-0.5 rounded-full",
+                      "@2xl:left-[calc(50%+22px)] @2xl:right-[calc(-50%+22px)] @2xl:top-[15px] @2xl:bottom-auto @2xl:h-0.5 @2xl:w-auto",
+                      step.state === "done" ? "bg-emerald-400" : "bg-line",
+                    )}
+                  />
+                )}
                 <span
                   className={cn(
-                    "grid h-7 w-7 place-items-center rounded-xl",
+                    "relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-full",
                     step.state === "done" && "bg-emerald-600 text-white",
-                    step.state === "current" && "bg-primary text-white",
-                    step.state === "todo" && "bg-slate-200 text-slate-600",
+                    step.state === "current" && "bg-primary text-white ring-4 ring-primary/15",
+                    step.state === "todo" && "border border-line bg-white text-slate-400",
                   )}
                 >
-                  {step.state === "done" ? <Check className="h-3.5 w-3.5" /> : <Icon className="h-3.5 w-3.5" />}
+                  {step.state === "done" ? <Check className="h-4 w-4" /> : <Icon className="h-3.5 w-3.5" />}
                 </span>
-                <span className="text-[10px] font-bold text-muted">{index + 1}</span>
-              </div>
-              <p className="mt-2 font-display text-xs font-bold leading-tight text-title">{step.title}</p>
-              <p className="mt-0.5 text-[11px] leading-tight text-muted">{step.detail}</p>
-            </li>
-          );
-        })}
-      </ol>
+                <div className="min-w-0 flex-1 pt-1 @2xl:mt-2.5 @2xl:w-full @2xl:flex-none @2xl:px-1 @2xl:pt-0">
+                  <p
+                    className={cn(
+                      "font-display text-sm font-bold leading-snug @2xl:text-xs @2xl:text-balance",
+                      step.state === "todo" ? "text-copy" : "text-title",
+                      step.state === "current" && "text-primary",
+                    )}
+                  >
+                    {step.title}
+                  </p>
+                  <p className="mt-0.5 text-xs leading-snug text-muted @2xl:text-[11px] @2xl:text-balance">
+                    {step.detail}
+                  </p>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
 
       <p className="mt-4 rounded-2xl bg-smoke/70 px-4 py-3 text-xs leading-relaxed text-copy">
         <strong className="text-title">What happens next: </strong>

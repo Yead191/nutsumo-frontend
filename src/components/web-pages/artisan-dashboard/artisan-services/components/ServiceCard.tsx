@@ -29,11 +29,11 @@ export function ServiceCard({
         className="flex flex-1 flex-col px-5 pb-4 pt-5 text-left"
       >
         <div className="flex items-start justify-between gap-3">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
+          <p className="min-w-0 truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
             {service.categoryName || "Uncategorized"}
           </p>
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[10px] font-semibold uppercase tracking-wider ${
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-1 text-[10px] font-semibold uppercase tracking-wider ${
               live
                 ? "bg-emerald-50 text-emerald-700"
                 : "bg-slate-100 text-slate-500"
@@ -48,7 +48,7 @@ export function ServiceCard({
           </span>
         </div>
 
-        <h3 className="mt-3 font-display text-[20px] font-semibold leading-snug tracking-tight text-title transition group-hover:text-primary">
+        <h3 className="mt-3 break-words font-display text-lg font-semibold leading-snug sm:text-[20px] tracking-tight text-title transition group-hover:text-primary">
           {service.serviceName}
         </h3>
 
@@ -66,16 +66,16 @@ export function ServiceCard({
       </button>
 
       <div className="mt-auto flex items-center justify-between gap-3 border-t border-line/70 bg-slate-50/70 px-4 py-3">
-        <div>
+        <div className="min-w-0">
           <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
             Per {unit}
           </p>
-          <p className="font-display text-[22px] font-semibold tracking-tight text-title">
+          <p className="truncate font-display text-xl font-semibold tracking-tight tabular-nums text-title sm:text-[22px]">
             GH₵ {service.rate}
           </p>
         </div>
 
-        <div className="flex items-center rounded-2xl border border-line bg-white p-1">
+        <div className="flex shrink-0 items-center rounded-2xl border border-line bg-white p-1">
           <button
             type="button"
             onClick={() => onView(service)}

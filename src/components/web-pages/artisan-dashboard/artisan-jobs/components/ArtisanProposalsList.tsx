@@ -269,7 +269,7 @@ export function ArtisanProposalsList({
 
   if (quotations.length === 0) {
     return (
-      <div className="rounded-3xl border border-dashed border-line bg-smoke/40 p-10 sm:p-14 text-center">
+      <div className="rounded-3xl border border-dashed border-line bg-smoke/40 px-5 py-10 sm:p-14 text-center">
         <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-primary/10 text-primary mb-4">
           <FileText className="h-7 w-7" />
         </div>
@@ -324,7 +324,7 @@ export function ArtisanProposalsList({
 
       {/* 2. PROPOSALS LIST */}
       {filteredQuotations.length === 0 ? (
-        <div className="rounded-2xl border border-line bg-white p-10 text-center text-xs text-muted">
+        <div className="rounded-2xl border border-dashed border-line bg-white px-5 py-10 text-center text-xs text-muted">
           No proposals match the &quot;{subFilter.toLowerCase()}&quot; filter.
         </div>
       ) : (
@@ -400,7 +400,7 @@ export function ArtisanProposalsList({
                     <span className="block text-[10px] uppercase font-bold text-muted tracking-wider">
                       Proposed Price ({quotation.rateType || "FIXED"})
                     </span>
-                    <span className="font-display text-lg sm:text-xl font-bold text-title">
+                    <span className="whitespace-nowrap font-display text-lg sm:text-xl font-bold tabular-nums text-title">
                       GH₵{proposedAmount.toLocaleString()}
                     </span>
                   </div>
@@ -409,18 +409,18 @@ export function ArtisanProposalsList({
                 {/* JOB TITLE & CONTEXT TAGS */}
                 <div className="space-y-2">
                   <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
-                    <div>
+                    <div className="min-w-0">
                       <Link
                         href={`/pro/jobs/${jobId}`}
-                        className="font-display text-base sm:text-lg font-bold text-title hover:text-primary transition-colors"
+                        className="break-words font-display text-base sm:text-lg font-bold text-title hover:text-primary transition-colors"
                       >
                         {jobTitle}
                       </Link>
 
                       <div className="flex flex-wrap items-center gap-3 text-xs text-muted mt-1">
-                        <span className="inline-flex items-center gap-1">
-                          <MapPin className="h-3.5 w-3.5 text-muted" />
-                          {jobLocation}
+                        <span className="inline-flex min-w-0 items-center gap-1">
+                          <MapPin className="h-3.5 w-3.5 shrink-0 text-muted" />
+                          <span className="min-w-0 break-words">{jobLocation}</span>
                         </span>
 
                         {clientTargetBudget != null && (
@@ -434,7 +434,7 @@ export function ArtisanProposalsList({
 
                         {quotation.estimatedDuration && (
                           <span className="inline-flex items-center gap-1 text-slate-700">
-                            <Clock className="h-3.5 w-3.5 text-muted" />
+                            <Clock className="h-3.5 w-3.5 shrink-0 text-muted" />
                             Turnaround:{" "}
                             <strong>{quotation.estimatedDuration}</strong>
                           </span>
@@ -458,7 +458,7 @@ export function ArtisanProposalsList({
                             <User className="h-3 w-3 m-1 text-muted" />
                           )}
                         </div>
-                        <span className="font-medium text-title text-[11px]">
+                        <span className="max-w-[12rem] truncate font-medium text-title text-[11px]">
                           {customerName}
                         </span>
                       </div>
@@ -466,37 +466,35 @@ export function ArtisanProposalsList({
                   </div>
                 </div>
 
-                {/* TAKE-HOME EARNINGS BREAKDOWN STRIP (20% STATUTORY BREAKDOWN & 80% NET) */}
+                {/* TAKE-HOME EARNINGS BREAKDOWN STRIP (STATUTORY LEVIES, PLATFORM FEE & NET) */}
                 <div className="rounded-2xl border border-line/70 bg-smoke/40 p-3 sm:p-3.5 space-y-2">
                   <div className="grid grid-cols-3 gap-2 text-center text-xs">
-                    <div>
+                    <div className="min-w-0">
                       <span className="block text-[10px] text-muted font-medium uppercase">
                         Total Bid Price
                       </span>
-                      <span className="font-semibold text-title">
+                      <span className="block font-semibold tabular-nums text-title wrap-anywhere">
                         GH₵{feeBreakdown.grossAmount.toFixed(2)}
                       </span>
                     </div>
-                    <div className="border-x border-line/70">
-                      <span className="block text-[10px] text-muted font-medium uppercase" title="Statutory taxes (VAT, NHIL, GETFund) plus the Nutsumo platform fee">
+                    <div className="min-w-0 border-x border-line/70 px-1">
+                      <span className="block text-[10px] text-muted font-medium uppercase" title="Statutory taxes (NHIL, GETFund) plus the Nutsumo platform fee">
                         Deductions ({deductionPct}%)
                       </span>
-                      <span className="font-semibold text-rose-600">
+                      <span className="block font-semibold tabular-nums text-rose-600 wrap-anywhere">
                         -GH₵{feeBreakdown.totalDeductions.toFixed(2)}
                       </span>
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <span className="block text-[10px] text-emerald-700 font-semibold uppercase">
                         Net Take-Home ({netPct}%)
                       </span>
-                      <span className="font-bold text-emerald-700">
+                      <span className="block font-bold tabular-nums text-emerald-700 wrap-anywhere">
                         GH₵{feeBreakdown.netPayoutAmount.toFixed(2)}
                       </span>
                     </div>
                   </div>
                   <div className="text-[10px] text-muted text-center pt-1.5 border-t border-line/40 flex items-center justify-center gap-2 flex-wrap font-medium">
-                    <span>VAT {pctOf(feeBreakdown.vatRate)}: -GH₵{feeBreakdown.vatAmount.toFixed(2)}</span>
-                    <span className="text-line">•</span>
                     <span>NHIL {pctOf(feeBreakdown.nhilRate)}: -GH₵{feeBreakdown.nhilAmount.toFixed(2)}</span>
                     <span className="text-line">•</span>
                     <span>GETFund {pctOf(feeBreakdown.getFundLevyRate)}: -GH₵{feeBreakdown.getFundLevyAmount.toFixed(2)}</span>
@@ -536,7 +534,7 @@ export function ArtisanProposalsList({
                       <Info className="h-4 w-4 text-slate-500 shrink-0 mt-0.5" />
                     )}
 
-                    <div className="space-y-0.5">
+                    <div className="min-w-0 space-y-0.5">
                       <p className="font-bold text-xs">
                         {statusInfo.infoBanner.title}
                       </p>
@@ -553,7 +551,7 @@ export function ArtisanProposalsList({
                     <span className="block text-[10px] font-bold uppercase tracking-wider text-muted">
                       Your Proposal Message:
                     </span>
-                    <p className="leading-relaxed whitespace-pre-line font-sans text-title/90">
+                    <p className="leading-relaxed whitespace-pre-line break-words font-sans text-title/90">
                       {isMessageLong && !isExpanded
                         ? `${quotation.message.slice(0, 180)}...`
                         : quotation.message}

@@ -17,6 +17,7 @@ import {
   ShieldAlert,
   AlertTriangle,
   ArrowRight,
+  Gem,
 } from "lucide-react";
 import { getImageUrl } from "@/lib/getImageUrl";
 import { cn } from "@/lib/cn";
@@ -88,7 +89,8 @@ export function ProfileMenu({ user, onLogout }: ProfileMenuProps) {
   const isArtisan = user?.role === "ARTISAN";
   const dashboardHref = isArtisan ? "/pro" : "/account";
   const jobsHref = isArtisan ? "/pro/jobs" : "/account/bookings";
-  const profileHref = isArtisan ? "/pro/profile" : "/account";
+  const profileHref = isArtisan ? "/pro/profile" : "/account/profile";
+  const securityHref = isArtisan ? "/pro/security" : "/account/security";
 
   const userImage = getImageUrl(user?.image);
 
@@ -258,8 +260,19 @@ export function ProfileMenu({ user, onLogout }: ProfileMenuProps) {
               <span>My Profile</span>
             </Link>
 
+            {!isArtisan && (
+              <Link
+                href="/account/rewards"
+                onClick={() => setIsOpen(false)}
+                className="flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-50 rounded-xl transition-colors"
+              >
+                <Gem className="h-4 w-4 text-slate-400" />
+                <span>Nutsumo Rewards</span>
+              </Link>
+            )}
+
             <Link
-              href="/account/security"
+              href={securityHref}
               onClick={() => setIsOpen(false)}
               className="flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-50 rounded-xl transition-colors"
             >

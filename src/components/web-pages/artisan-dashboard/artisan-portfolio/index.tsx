@@ -104,8 +104,8 @@ export function ArtisanPortfolioManager({
   return (
     <div className="space-y-6 pb-16">
       {/* Clean Simple Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line pb-6">
-        <div className="space-y-1">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line pb-5 sm:pb-6">
+        <div className="min-w-0 space-y-1">
           <div className="flex items-center gap-2">
             <h1 className="font-display text-2xl font-bold tracking-tight text-title">
               Portfolio Showcase
@@ -123,7 +123,7 @@ export function ArtisanPortfolioManager({
         <Button
           type="button"
           onClick={handleOpenAdd}
-          className="h-10 px-5 text-sm font-bold shadow-sm shrink-0 flex items-center gap-2"
+          className="h-10 px-5 text-sm font-bold shadow-sm shrink-0 self-start sm:self-auto flex items-center gap-2"
         >
           <Plus className="h-4 w-4" />
           Add Project
@@ -134,7 +134,7 @@ export function ArtisanPortfolioManager({
       {initialPortfolio.length === 0 ? (
         <EmptyPortfolioState onOpenAdd={handleOpenAdd} />
       ) : (
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-4 sm:gap-6 md:grid-cols-2">
           {initialPortfolio.map((item) => (
             <PortfolioCard
               key={item._id || item.title}
@@ -163,7 +163,7 @@ export function ArtisanPortfolioManager({
             className="fixed inset-0 bg-black/60 backdrop-blur-sm"
             onClick={() => !isDeleting && setDeletingItem(null)}
           />
-          <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-line bg-white p-6 sm:p-8 shadow-2xl z-10 space-y-4">
+          <div className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-3xl border border-line bg-white p-5 sm:p-8 shadow-2xl z-10 space-y-4">
             <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 ring-8 ring-rose-50">
               <Trash2 className="h-6 w-6" />
             </div>
@@ -172,7 +172,7 @@ export function ArtisanPortfolioManager({
               <h3 className="font-display text-lg font-bold text-title">
                 Delete Portfolio Project?
               </h3>
-              <p className="text-xs text-muted leading-relaxed">
+              <p className="break-words text-xs text-muted leading-relaxed">
                 Are you sure you want to delete &ldquo;
                 <strong className="text-title">{deletingItem.title}</strong>
                 &rdquo;? All uploaded photos and project records will be

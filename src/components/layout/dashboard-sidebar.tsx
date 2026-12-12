@@ -14,6 +14,7 @@ import {
   Layers,
   Award,
   FileCheck,
+  Gem,
   Gift,
   KeyRound,
   LayoutDashboard,
@@ -27,6 +28,7 @@ import { cn } from "@/lib/cn";
 
 function getSidebarIcon(label: string) {
   const norm = label.toLowerCase();
+  if (norm.includes("reward")) return Gem;
   if (norm.includes("refer") || norm.includes("invite")) return Gift;
   if (norm.includes("booking")) return CalendarCheck;
   if (norm.includes("dashboard") || norm.includes("overview")) return LayoutDashboard;
@@ -57,9 +59,9 @@ export function DashboardSidebar({
   const pathname = usePathname();
 
   return (
-    <aside className="w-full shrink-0 self-start md:w-64 lg:w-72 md:sticky md:top-24 z-20">
+    <aside className="w-full min-w-0 shrink-0 self-stretch lg:self-start lg:w-64 xl:w-72 lg:sticky lg:top-24 z-20">
       <nav
-        className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 md:flex-col md:overflow-y-auto md:max-h-[calc(100vh-7.5rem)] md:rounded-[20px] md:border md:border-line/70 md:bg-white md:p-2.5 md:shadow-xs scrollbar-none"
+        className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 lg:mx-0 lg:flex-col lg:overflow-y-auto lg:max-h-[calc(100vh-7.5rem)] lg:rounded-[20px] lg:border lg:border-line/70 lg:bg-white lg:p-2.5 lg:shadow-xs scrollbar-none"
         aria-label="Account"
       >
         {items.map((item) => {
@@ -78,13 +80,13 @@ export function DashboardSidebar({
               key={item.href}
               href={item.href}
               className={cn(
-                "group flex shrink-0 items-center justify-between gap-3 rounded-[12px] px-3.5 py-2.5 font-display text-[14px] font-medium transition-all duration-200",
+                "group flex shrink-0 items-center justify-between gap-3 whitespace-nowrap rounded-[12px] px-3.5 py-2 font-display text-[13px] font-medium transition-all duration-200 lg:py-2.5 lg:text-[14px]",
                 active
                   ? "bg-primary text-white shadow-sm font-semibold"
-                  : "border border-line bg-white text-title hover:bg-smoke hover:text-primary md:border-transparent",
+                  : "border border-line bg-white text-title hover:bg-smoke hover:text-primary lg:border-transparent",
               )}
             >
-              <div className="flex items-center gap-3">
+              <div className="flex min-w-0 items-center gap-2.5 lg:gap-3">
                 <Icon
                   className={cn(
                     "h-4 w-4 shrink-0 transition-colors",
@@ -95,7 +97,7 @@ export function DashboardSidebar({
               </div>
               <ChevronRight
                 className={cn(
-                  "hidden h-3.5 w-3.5 shrink-0 transition-transform md:block",
+                  "hidden h-3.5 w-3.5 shrink-0 transition-transform lg:block",
                   active
                     ? "text-white/80"
                     : "text-muted/40 group-hover:translate-x-0.5 group-hover:text-primary",

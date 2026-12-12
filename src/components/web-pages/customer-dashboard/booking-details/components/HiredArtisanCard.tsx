@@ -13,14 +13,14 @@ export function HiredArtisanCard({ artisan }: HiredArtisanCardProps) {
   const avatarUrl = artisan?.image ? getImageUrl(artisan.image) : null;
 
   return (
-    <div className="rounded-3xl border border-line bg-white p-6 shadow-2xs space-y-5">
-      <div className="flex items-center justify-between border-b border-line/60 pb-3">
+    <div className="rounded-3xl border border-line bg-white p-5 sm:p-6 shadow-2xs space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line/60 pb-3">
         <h3 className="font-display text-sm font-bold text-title">
           Hired Service Professional
         </h3>
         {artisan?.verified && (
           <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
-            <ShieldCheck className="h-4 w-4" />
+            <ShieldCheck className="h-4 w-4 shrink-0" />
             <span>ID Verified</span>
           </span>
         )}
@@ -44,8 +44,8 @@ export function HiredArtisanCard({ artisan }: HiredArtisanCardProps) {
         </div>
 
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <h4 className="font-display text-base font-bold text-title truncate">
+          <div className="flex min-w-0 items-center gap-2">
+            <h4 className="min-w-0 font-display text-base font-bold text-title truncate">
               {artisan?.name}
             </h4>
           </div>
@@ -53,14 +53,14 @@ export function HiredArtisanCard({ artisan }: HiredArtisanCardProps) {
           {artisan?.location && (
             <p className="mt-1 flex items-center gap-1.5 text-xs text-muted">
               <MapPin className="h-3.5 w-3.5 text-primary shrink-0" />
-              <span>{artisan.location}</span>
+              <span className="min-w-0 break-words">{artisan.location}</span>
             </p>
           )}
         </div>
       </div>
 
       {/* QUICK ACTIONS ROW */}
-      <div className="grid grid-cols-2 gap-3 pt-2">
+      <div className="grid grid-cols-1 gap-3 pt-2 min-[400px]:grid-cols-2">
         <Link
           href={`/job-seeker/${artisan?._id}`}
           className="inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-white hover:border-primary hover:text-primary py-2.5 text-xs font-semibold text-title shadow-2xs transition-colors"

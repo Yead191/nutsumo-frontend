@@ -194,13 +194,13 @@ export function SignupForm() {
             setError("");
           }}
           className={cn(
-            "flex items-center justify-center gap-2 py-2 px-3 text-xs font-bold rounded-xl transition-all cursor-pointer",
+            "flex min-w-0 items-center justify-center gap-1.5 sm:gap-2 py-2 px-2 sm:px-3 text-center text-xs leading-tight font-bold rounded-xl transition-all cursor-pointer",
             role === "USER"
               ? "bg-white text-slate-900 shadow-sm"
               : "text-slate-500 hover:text-slate-900"
           )}
         >
-          <UserCheck className="h-3.5 w-3.5 text-[#FE375D]" />
+          <UserCheck className="h-3.5 w-3.5 shrink-0 text-[#FE375D]" />
           <span>Customer</span>
         </button>
 
@@ -211,13 +211,13 @@ export function SignupForm() {
             setError("");
           }}
           className={cn(
-            "flex items-center justify-center gap-2 py-2 px-3 text-xs font-bold rounded-xl transition-all cursor-pointer",
+            "flex min-w-0 items-center justify-center gap-1.5 sm:gap-2 py-2 px-2 sm:px-3 text-center text-xs leading-tight font-bold rounded-xl transition-all cursor-pointer",
             role === "ARTISAN"
               ? "bg-white text-slate-900 shadow-sm"
               : "text-slate-500 hover:text-slate-900"
           )}
         >
-          <Wrench className="h-3.5 w-3.5 text-[#FE375D]" />
+          <Wrench className="h-3.5 w-3.5 shrink-0 text-[#FE375D]" />
           <span>Professional / Worker</span>
         </button>
       </div>
@@ -285,7 +285,7 @@ export function SignupForm() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Enter your full name"
-            className="h-11 sm:h-12 w-full rounded-xl bg-[#FFF9FA]/60 border border-slate-200 px-4 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-[#FE375D] focus:ring-2 focus:ring-[#FE375D]/15 transition-all outline-none"
+            className="h-11 sm:h-12 w-full rounded-xl bg-[#FFF9FA]/60 border border-slate-200 px-4 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-[#FE375D] focus:ring-2 focus:ring-[#FE375D]/15 transition-all outline-none"
           />
         </div>
 
@@ -304,7 +304,7 @@ export function SignupForm() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Enter your email"
-            className="h-11 sm:h-12 w-full rounded-xl bg-[#FFF9FA]/60 border border-slate-200 px-4 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-[#FE375D] focus:ring-2 focus:ring-[#FE375D]/15 transition-all outline-none"
+            className="h-11 sm:h-12 w-full rounded-xl bg-[#FFF9FA]/60 border border-slate-200 px-4 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-[#FE375D] focus:ring-2 focus:ring-[#FE375D]/15 transition-all outline-none"
           />
         </div>
 
@@ -321,7 +321,7 @@ export function SignupForm() {
               id="trade"
               value={trade}
               onChange={(e) => setTrade(e.target.value)}
-              className="h-11 sm:h-12 w-full rounded-xl bg-[#FFF9FA]/60 border border-slate-200 px-3 text-sm text-slate-900 focus:bg-white focus:border-[#FE375D] focus:ring-2 focus:ring-[#FE375D]/15 transition-all outline-none"
+              className="h-11 sm:h-12 w-full rounded-xl bg-[#FFF9FA]/60 border border-slate-200 px-3 text-base sm:text-sm text-slate-900 focus:bg-white focus:border-[#FE375D] focus:ring-2 focus:ring-[#FE375D]/15 transition-all outline-none"
             >
               <option value="Plumber">Plumber</option>
               <option value="Electrician">Electrician</option>
@@ -353,7 +353,7 @@ export function SignupForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter your password"
-              className="h-11 sm:h-12 w-full rounded-xl bg-[#FFF9FA]/60 border border-slate-200 pr-11 pl-4 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-[#FE375D] focus:ring-2 focus:ring-[#FE375D]/15 transition-all outline-none"
+              className="h-11 sm:h-12 w-full rounded-xl bg-[#FFF9FA]/60 border border-slate-200 pr-11 pl-4 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-[#FE375D] focus:ring-2 focus:ring-[#FE375D]/15 transition-all outline-none"
             />
             <button
               type="button"
@@ -381,7 +381,7 @@ export function SignupForm() {
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             placeholder="Re-enter your password"
-            className="h-11 sm:h-12 w-full rounded-xl bg-[#FFF9FA]/60 border border-slate-200 px-4 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-[#FE375D] focus:ring-2 focus:ring-[#FE375D]/15 transition-all outline-none"
+            className="h-11 sm:h-12 w-full rounded-xl bg-[#FFF9FA]/60 border border-slate-200 px-4 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-[#FE375D] focus:ring-2 focus:ring-[#FE375D]/15 transition-all outline-none"
           />
         </div>
 
@@ -416,7 +416,7 @@ export function SignupForm() {
         <>
           <div className="relative my-4 flex items-center">
             <div className="w-full border-t border-slate-200" />
-            <span className="bg-white px-3 text-xs text-slate-400 select-none">
+            <span className="shrink-0 bg-white px-3 text-xs text-slate-400 select-none">
               or
             </span>
             <div className="w-full border-t border-slate-200" />

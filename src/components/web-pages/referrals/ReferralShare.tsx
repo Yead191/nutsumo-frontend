@@ -164,7 +164,7 @@ export function ReferralShare({
         </p>
         <h2 className="mt-2 max-w-2xl font-display text-xl font-bold leading-snug text-white sm:text-2xl">{headline}</h2>
 
-        <div className="mt-5 grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="mt-5 grid gap-3 xl:grid-cols-[minmax(0,1fr)_auto]">
           <div className="flex min-w-0 flex-col gap-2 sm:flex-row">
             <input
               readOnly
@@ -187,11 +187,11 @@ export function ReferralShare({
             type="button"
             onClick={() => copy(referralCode, "code")}
             aria-label="Copy referral code"
-            className="inline-flex h-[50px] cursor-pointer items-center justify-center gap-3 rounded-[10px] border border-dashed border-white/40 bg-white/5 px-4 transition-colors hover:bg-white/10"
+            className="inline-flex h-[50px] min-w-0 cursor-pointer items-center justify-center gap-3 rounded-[10px] border border-dashed border-white/40 bg-white/5 px-4 transition-colors hover:bg-white/10"
           >
             <span className="text-[11px] font-medium uppercase tracking-wide text-white/60">Code</span>
-            <span className="font-display text-lg font-semibold tracking-[0.18em]">{referralCode}</span>
-            {copied === "code" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4 text-white/70" />}
+            <span className="min-w-0 truncate font-display text-lg font-semibold tracking-[0.12em] sm:tracking-[0.18em]">{referralCode}</span>
+            {copied === "code" ? <Check className="h-4 w-4 shrink-0" /> : <Copy className="h-4 w-4 shrink-0 text-white/70" />}
           </button>
         </div>
 

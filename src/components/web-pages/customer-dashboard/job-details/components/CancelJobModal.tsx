@@ -40,13 +40,13 @@ export function CancelJobModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
       <div
         className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
         onClick={!isSubmitting ? onClose : undefined}
       />
 
-      <div className="relative w-full max-w-md rounded-3xl bg-white p-6 sm:p-7 shadow-2xl border border-line z-10 animate-in fade-in zoom-in-95 duration-200">
+      <div className="relative w-full max-w-md max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain rounded-3xl bg-white p-5 sm:p-7 shadow-2xl border border-line z-10 animate-in fade-in zoom-in-95 duration-200">
         <button
           type="button"
           disabled={isSubmitting}
@@ -56,11 +56,11 @@ export function CancelJobModal({
           <X className="h-4 w-4" />
         </button>
 
-        <div className="flex items-center gap-3 mb-4">
-          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-amber-50 text-amber-600 border border-amber-100">
+        <div className="flex items-center gap-3 mb-4 pr-8">
+          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-amber-50 text-amber-600 border border-amber-100">
             <AlertTriangle className="h-6 w-6 stroke-[2]" />
           </div>
-          <div>
+          <div className="min-w-0">
             <h3 className="font-display text-base sm:text-lg font-bold text-title">
               Cancel Service Request?
             </h3>
@@ -74,7 +74,7 @@ export function CancelJobModal({
           Are you sure you want to cancel this job? Once cancelled, active professionals will no longer be able to submit proposals, and current proposals will be closed.
         </p>
 
-        <div className="flex items-center justify-end gap-3">
+        <div className="flex flex-col-reverse gap-2.5 *:justify-center sm:flex-row sm:items-center sm:justify-end sm:gap-3">
           <button
             type="button"
             disabled={isSubmitting}

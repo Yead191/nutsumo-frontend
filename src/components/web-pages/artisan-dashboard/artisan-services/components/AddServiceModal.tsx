@@ -180,9 +180,9 @@ export function AddServiceModal({
         },
       }}
     >
-      <div className="flex flex-col max-h-[85vh] bg-white">
+      <div className="flex flex-col max-h-[85dvh] bg-white">
         {/* Fixed Header */}
-        <div className="flex items-center justify-between border-b border-line px-6 py-4 sm:px-7 shrink-0">
+        <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4 sm:px-7 shrink-0">
           <div>
             <h3 className="font-display text-lg font-bold text-title">
               {mode === "catalog" ? "Add Service from Catalog" : "Offer a Custom Service"}
@@ -196,14 +196,14 @@ export function AddServiceModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-muted hover:text-title hover:bg-slate-100 transition-colors"
+            className="shrink-0 p-1.5 rounded-lg text-muted hover:text-title hover:bg-slate-100 transition-colors"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Scrollable Body */}
-        <div className="overflow-y-auto px-6 py-4 sm:px-7 space-y-4 flex-1">
+        <div className="overflow-y-auto px-5 py-4 sm:px-7 space-y-4 flex-1">
           <div className="grid grid-cols-2 rounded-xl bg-slate-100 p-1 border border-line">
             <button
               type="button"
@@ -391,8 +391,8 @@ export function AddServiceModal({
           )}
 
           {mode === "catalog" && selectedService && (
-            <div className="rounded-xl border border-primary/20 bg-primary/5 p-2.5 flex items-center justify-between">
-              <div>
+            <div className="rounded-xl border border-primary/20 bg-primary/5 p-2.5 flex items-center justify-between gap-3">
+              <div className="min-w-0">
                 <span className="text-[10px] font-bold text-primary block uppercase tracking-wider">
                   Selected Service
                 </span>
@@ -400,7 +400,7 @@ export function AddServiceModal({
                   {selectedService.name}
                 </span>
               </div>
-              <Tag className="h-4 w-4 text-primary" />
+              <Tag className="h-4 w-4 shrink-0 text-primary" />
             </div>
           )}
 
@@ -472,7 +472,7 @@ export function AddServiceModal({
         </div>
 
         {/* Fixed Footer */}
-        <div className="flex items-center justify-end gap-3 px-6 py-4 sm:px-7 border-t border-line bg-white shrink-0">
+        <div className="flex items-center justify-end gap-3 px-5 py-4 sm:px-7 border-t border-line bg-white shrink-0">
           <Button
             type="button"
             variant="ghost"

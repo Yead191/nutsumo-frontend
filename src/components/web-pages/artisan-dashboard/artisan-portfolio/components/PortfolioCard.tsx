@@ -151,14 +151,14 @@ export function PortfolioCard({
       {/* Project Details */}
       <div className="flex flex-1 flex-col p-5 sm:p-6 space-y-3">
         {/* Category & Completed Date */}
-        <div className="flex items-center justify-between text-xs text-muted">
-          <span className="inline-flex items-center gap-1 font-semibold text-primary">
+        <div className="flex items-center justify-between gap-3 text-xs text-muted">
+          <span className="inline-flex min-w-0 items-center gap-1 font-semibold text-primary">
             <Tag className="h-3.5 w-3.5 shrink-0" />
-            {categoryName}
+            <span className="truncate">{categoryName}</span>
           </span>
 
           {formattedDate && (
-            <span className="inline-flex items-center gap-1 font-medium">
+            <span className="inline-flex shrink-0 items-center gap-1 font-medium">
               <Calendar className="h-3.5 w-3.5 shrink-0 text-muted" />
               {formattedDate}
             </span>
@@ -178,7 +178,7 @@ export function PortfolioCard({
         </p>
 
         {/* Bottom Actions Row */}
-        <div className="flex items-center justify-between pt-3 border-t border-line">
+        <div className="flex items-center justify-between gap-2 pt-3 border-t border-line">
           <Link
             href={detailUrl}
             className="text-xs font-bold text-primary hover:text-primary-hover inline-flex items-center gap-1 transition"
@@ -187,7 +187,7 @@ export function PortfolioCard({
             <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
           </Link>
 
-          <div className="flex items-center gap-1">
+          <div className="flex shrink-0 items-center gap-1">
             <button
               type="button"
               onClick={() => onEdit(item)}

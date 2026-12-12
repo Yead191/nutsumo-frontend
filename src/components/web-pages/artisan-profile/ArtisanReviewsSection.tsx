@@ -50,12 +50,12 @@ export function ArtisanReviewsSection({
   });
 
   return (
-    <div className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-2xs space-y-8">
+    <div className="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-8 shadow-2xs space-y-8">
       {/* 1. REVIEW SUMMARY & DISTRIBUTION */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 pb-8 border-b border-slate-100">
         <div className="flex items-center gap-6">
           <div className="text-center sm:text-left">
-            <div className="font-display text-4xl sm:text-5xl font-black text-title">
+            <div className="font-display text-4xl sm:text-5xl font-black tabular-nums text-title">
               {avgRating.toFixed(1)}
             </div>
             <div className="flex items-center gap-1 my-1.5 justify-center sm:justify-start">
@@ -162,13 +162,14 @@ export function ArtisanReviewsSection({
                   className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-2xs space-y-3"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
                       <div className="relative h-10 w-10 rounded-full overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
                         {customerImg ? (
                           <Image
                             src={customerImg}
                             alt={customerName}
                             fill
+                            sizes="40px"
                             className="object-cover"
                           />
                         ) : (
@@ -178,15 +179,15 @@ export function ArtisanReviewsSection({
                         )}
                       </div>
 
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <h4 className="font-display text-sm font-bold text-title">
+                      <div className="min-w-0">
+                        <div className="flex min-w-0 items-center gap-2">
+                          <h4 className="truncate font-display text-sm font-bold text-title">
                             {customerName}
                           </h4>
                           {rev.customer?.verified && (
                             <span
                               title="Verified Customer"
-                              className="text-emerald-600"
+                              className="shrink-0 text-emerald-600"
                             >
                               <CheckCircle2 className="h-3.5 w-3.5" />
                             </span>
@@ -215,14 +216,14 @@ export function ArtisanReviewsSection({
 
                   {/* Verified Job Badge */}
                   {jobTitle && (
-                    <div className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700">
-                      <CheckCircle2 className="h-3 w-3 text-emerald-600" />
-                      <span>Verified Contract: {jobTitle}</span>
+                    <div className="inline-flex max-w-full items-start gap-1.5 rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700">
+                      <CheckCircle2 className="mt-0.5 h-3 w-3 shrink-0 text-emerald-600" />
+                      <span className="min-w-0 wrap-break-word">Verified Contract: {jobTitle}</span>
                     </div>
                   )}
 
                   {/* Review Comment */}
-                  <p className="text-xs sm:text-sm text-copy leading-relaxed">
+                  <p className="text-xs sm:text-sm text-copy leading-relaxed wrap-break-word">
                     &ldquo;{rev.comment}&rdquo;
                   </p>
 
@@ -231,8 +232,8 @@ export function ArtisanReviewsSection({
                   {/* Official Artisan Reply Box */}
                   {rev.reply?.comment && (
                     <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50/80 p-4 space-y-1.5">
-                      <div className="flex items-center gap-2 text-xs font-bold text-title">
-                        <CornerDownRight className="h-3.5 w-3.5 text-primary" />
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-bold text-title">
+                        <CornerDownRight className="h-3.5 w-3.5 shrink-0 text-primary" />
                         <span>Response from {artisanName}</span>
                         {rev.reply.repliedAt && (
                           <span className="text-[10px] text-muted font-normal">
@@ -240,7 +241,7 @@ export function ArtisanReviewsSection({
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-muted leading-relaxed pl-5">
+                      <p className="text-xs text-muted leading-relaxed pl-5 wrap-break-word">
                         "{rev.reply.comment}"
                       </p>
                     </div>

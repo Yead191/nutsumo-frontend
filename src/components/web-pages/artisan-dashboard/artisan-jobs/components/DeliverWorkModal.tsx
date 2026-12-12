@@ -111,7 +111,7 @@ export function DeliverWorkModal({
       />
 
       {/* Modal Dialog */}
-      <div className="relative w-full max-w-lg rounded-3xl bg-white p-6 sm:p-8 shadow-2xl border border-line z-10 animate-in fade-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
+      <div className="relative w-full max-w-lg rounded-3xl bg-white p-5 sm:p-8 shadow-2xl border border-line z-10 animate-in fade-in zoom-in-95 duration-200 max-h-[90dvh] overflow-y-auto">
         <button
           type="button"
           disabled={isSubmitting}
@@ -121,8 +121,8 @@ export function DeliverWorkModal({
           <X className="h-4 w-4" />
         </button>
 
-        <div className="flex items-center gap-3 mb-4">
-          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-primary/10 text-primary border border-primary/20">
+        <div className="flex items-center gap-3 mb-4 pr-8">
+          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary border border-primary/20">
             <PackageCheck className="h-6 w-6 stroke-[2]" />
           </div>
           <div>
@@ -153,12 +153,12 @@ export function DeliverWorkModal({
 
           {/* PROOF IMAGES FILE UPLOAD */}
           <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <label className="block text-xs font-semibold text-title">
+            <div className="flex items-start justify-between gap-3 mb-1.5">
+              <label className="block min-w-0 text-xs font-semibold text-title">
                 Completion Proof Photos{" "}
                 <span className="text-muted font-normal">(Up to 10 photos)</span>
               </label>
-              <span className="text-[11px] font-mono text-muted">
+              <span className="shrink-0 text-[11px] font-mono text-muted">
                 {selectedFiles.length}/10 selected
               </span>
             </div>
@@ -189,7 +189,7 @@ export function DeliverWorkModal({
 
             {/* PREVIEWS */}
             {filePreviews.length > 0 && (
-              <div className="mt-3 grid grid-cols-4 gap-2.5">
+              <div className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-4">
                 {filePreviews.map((preview, idx) => (
                   <div
                     key={idx}
@@ -223,19 +223,19 @@ export function DeliverWorkModal({
           </div>
 
           {/* ACTIONS */}
-          <div className="flex items-center justify-end gap-3 pt-2">
+          <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:items-center sm:justify-end sm:gap-3">
             <button
               type="button"
               disabled={isSubmitting}
               onClick={onClose}
-              className="rounded-full border border-line bg-white px-5 py-2.5 text-xs sm:text-sm font-semibold text-muted hover:text-title hover:border-title transition-colors cursor-pointer"
+              className="inline-flex justify-center rounded-full border border-line bg-white px-5 py-2.5 text-xs sm:text-sm font-semibold text-muted hover:text-title hover:border-title transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-2 rounded-full bg-primary hover:bg-primary-hover text-white px-6 py-2.5 text-xs sm:text-sm font-bold shadow-md transition-all hover:scale-[1.02] cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary-hover text-white px-6 py-2.5 text-xs sm:text-sm font-bold shadow-md transition-all hover:scale-[1.02] cursor-pointer disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>

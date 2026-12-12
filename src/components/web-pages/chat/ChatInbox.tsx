@@ -428,11 +428,11 @@ export function ChatInbox({
 
   /* ---- render ---- */
   return (
-    <div className="flex h-[calc(100vh-12rem)] min-h-[560px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
+    <div className="flex h-[calc(100dvh-13rem)] min-h-[520px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
       {/* Conversation list */}
       <aside
         className={cn(
-          "flex w-full flex-col border-r border-slate-200 md:w-[320px] md:shrink-0",
+          "flex w-full min-w-0 flex-col border-r border-slate-200 md:w-[280px] md:shrink-0 xl:w-[320px]",
           activeId ? "hidden md:flex" : "flex",
         )}
       >

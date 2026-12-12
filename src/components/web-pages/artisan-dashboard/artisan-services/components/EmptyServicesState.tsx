@@ -29,12 +29,12 @@ const steps = [
 export function EmptyServicesState({ onAddClick }: EmptyServicesStateProps) {
   return (
     <section className="overflow-hidden rounded-[28px] border border-line/80 bg-white shadow-xs">
-      <div className="grid gap-8 px-6 py-8 sm:px-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+      <div className="grid gap-8 px-5 py-7 sm:px-8 sm:py-8 xl:grid-cols-[1.1fr_0.9fr] xl:items-center">
         <div className="space-y-4">
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
             Nothing live yet
           </p>
-          <h2 className="max-w-md font-display text-3xl font-semibold tracking-tight text-title">
+          <h2 className="max-w-md font-display text-2xl font-semibold tracking-tight text-title sm:text-3xl">
             Put the work you actually do on your profile.
           </h2>
           <p className="max-w-md text-sm leading-relaxed text-muted">
@@ -60,7 +60,7 @@ export function EmptyServicesState({ onAddClick }: EmptyServicesStateProps) {
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-primary shadow-2xs">
                   <Icon className="h-4 w-4" />
                 </span>
-                <div>
+                <div className="min-w-0">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
                     0{index + 1}
                   </p>

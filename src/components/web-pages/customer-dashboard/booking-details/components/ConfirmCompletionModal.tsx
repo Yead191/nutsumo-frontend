@@ -70,13 +70,13 @@ export function ConfirmCompletionModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
       <div
         className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
         onClick={!isSubmitting ? onClose : undefined}
       />
 
-      <div className="relative w-full max-w-lg rounded-3xl bg-white p-6 sm:p-8 shadow-2xl border border-line z-10 animate-in fade-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
+      <div className="relative w-full max-w-lg max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain rounded-3xl bg-white p-5 sm:p-8 shadow-2xl border border-line z-10 animate-in fade-in zoom-in-95 duration-200">
         <button
           type="button"
           disabled={isSubmitting}
@@ -87,11 +87,11 @@ export function ConfirmCompletionModal({
           <X className="h-4 w-4" />
         </button>
 
-        <div className="flex items-center gap-3 mb-4">
-          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-100">
+        <div className="flex items-center gap-3 mb-4 pr-8">
+          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-100">
             <CheckCircle2 className="h-6 w-6 stroke-[2]" />
           </div>
-          <div>
+          <div className="min-w-0">
             <h3 className="font-display text-lg font-bold text-title">Confirm the job is done</h3>
             <p className="text-xs text-muted">
               Rate the professional on five points. Your review helps other clients choose.
@@ -106,12 +106,12 @@ export function ConfirmCompletionModal({
               const value = scores[criterion.key] ?? 0;
               const shown = hover?.key === criterion.key ? hover.value : value;
               return (
-                <div key={criterion.key} className="flex items-center justify-between gap-3 px-4 py-2.5">
+                <div key={criterion.key} className="flex flex-col items-start gap-1 px-4 py-2.5 min-[420px]:flex-row min-[420px]:items-center min-[420px]:justify-between min-[420px]:gap-3">
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-title">{criterion.label}</p>
                     <p className="text-[11px] text-muted">{criterion.hint}</p>
                   </div>
-                  <div className="flex shrink-0 items-center" role="radiogroup" aria-label={criterion.label}>
+                  <div className="-ml-1 flex shrink-0 items-center min-[420px]:ml-0" role="radiogroup" aria-label={criterion.label}>
                     {[1, 2, 3, 4, 5].map((star) => (
                       <button
                         key={star}
@@ -138,7 +138,7 @@ export function ConfirmCompletionModal({
           </div>
 
           {/* OVERALL */}
-          <div className="flex items-center justify-between rounded-2xl bg-smoke/60 px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-2xl bg-smoke/60 px-4 py-3">
             <span className="text-xs font-semibold text-title">Overall rating</span>
             {overall !== null ? (
               <span className="flex items-center gap-1.5 text-sm font-bold text-title">
@@ -161,7 +161,7 @@ export function ConfirmCompletionModal({
               value={feedback}
               onChange={(e) => setFeedback(e.target.value)}
               placeholder="What went well? What could be better?"
-              className="w-full rounded-2xl border border-line bg-smoke/40 p-3 text-xs sm:text-sm text-title placeholder:text-muted focus:bg-white focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
+              className="w-full rounded-2xl border border-line bg-smoke/40 p-3 text-base sm:text-sm text-title placeholder:text-muted focus:bg-white focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
             />
           </div>
 
@@ -175,7 +175,7 @@ export function ConfirmCompletionModal({
             </p>
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-2">
+          <div className="flex flex-col-reverse gap-2.5 *:justify-center sm:flex-row sm:items-center sm:justify-end sm:gap-3 pt-2">
             <button
               type="button"
               disabled={isSubmitting}

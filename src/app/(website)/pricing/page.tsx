@@ -26,7 +26,7 @@ const PRO_FEATURES = [
   { strong: "Zero upfront cost:", text: "free profile listing and quote submission" },
   { strong: "Zero pay-per-lead charges:", text: "never pay for dead inquiries" },
   { strong: "{net} net:", text: "lands in your Nutsumo balance, then withdraw to bank or mobile money" },
-  { strong: "Full breakdown:", text: "{vat} VAT, {nhil} NHIL, {getFund} GETFund, plus a {platform} platform fee" },
+  { strong: "Full breakdown:", text: "{nhil} NHIL, {getFund} GETFund, plus a {platform} platform fee" },
 ];
 
 const cedi = (value: number) =>
@@ -37,7 +37,6 @@ export default async function PricingPage() {
   const rates = await getFeeRatesAction();
   const figures = feeFigures(rates);
   const BREAKDOWN = [
-    { name: "Ghana VAT (Standard)", rate: rates.vatRate, note: "Direct statutory value-added tax", color: "#4A0D1E" },
     { name: "NHIL (National Health Insurance)", rate: rates.nhilRate, note: "Healthcare infrastructure fund", color: "#8A1D35" },
     { name: "GETFund (Ghana Education Trust)", rate: rates.getFundRate, note: "National education support levy", color: "#C2264A" },
     { name: "Nutsumo platform fee", rate: rates.platformFeeRate, note: "Charged only on a completed funded job", color: "#FE375D" },
@@ -91,7 +90,7 @@ export default async function PricingPage() {
               />
             </div>
             <div className="absolute -bottom-6 left-4 flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-[0_12px_30px_-10px_rgba(15,23,42,0.35)] sm:-left-6">
-              <span className="grid h-10 w-10 place-items-center rounded-full bg-emerald-50 text-emerald-600">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-emerald-50 text-emerald-600">
                 <ShieldCheck className="h-5 w-5" />
               </span>
               <div className="leading-tight">
@@ -115,7 +114,7 @@ export default async function PricingPage() {
 
           <div className="mt-12 grid items-stretch gap-6 md:grid-cols-2">
             {/* Clients */}
-            <div className="flex flex-col rounded-3xl bg-white p-8 ring-1 ring-slate-200 sm:p-10">
+            <div className="flex flex-col rounded-3xl bg-white p-6 ring-1 ring-slate-200 sm:p-10">
               <p className="text-sm font-semibold text-copy">For clients &amp; businesses</p>
               <p className="mt-4 font-display text-5xl font-semibold text-title sm:text-6xl">GH₵ 0</p>
               <p className="mt-1 text-sm font-medium text-emerald-700">100% free, forever</p>
@@ -140,11 +139,11 @@ export default async function PricingPage() {
             </div>
 
             {/* Pros */}
-            <div className="relative flex flex-col overflow-hidden rounded-3xl bg-[#2A0A12] p-8 text-white sm:p-10">
+            <div className="relative flex flex-col overflow-hidden rounded-3xl bg-[#2A0A12] p-6 text-white sm:p-10">
               <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-primary/30 blur-3xl" />
-              <div className="relative flex items-center justify-between gap-3">
+              <div className="relative flex flex-wrap items-center justify-between gap-3">
                 <p className="text-sm font-semibold text-white/70">For workers &amp; professionals</p>
-                <span className="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-white">No subscription</span>
+                <span className="shrink-0 whitespace-nowrap rounded-full bg-primary px-3 py-1 text-xs font-semibold text-white">No subscription</span>
               </div>
               <p className="relative mt-4 font-display text-5xl font-semibold text-white! sm:text-6xl">
                 {TOTAL}%
@@ -186,8 +185,9 @@ export default async function PricingPage() {
               Where every cedi of the {TOTAL}% goes
             </h2>
             <p className="mt-4 text-base leading-relaxed text-copy">
-              Most of the deduction is statutory Ghana tax. Our own platform fee is just 2.5%,
-              and it&apos;s charged only when an escrow job is completed.
+              Ghana&apos;s statutory levies are NHIL {figures.nhil} + GETFund {figures.getFund}. Our own
+              platform fee is just {figures.platform}, charged only when an escrow job is completed.
+              Nutsumo charges no VAT.
             </p>
 
             {/* Stacked bar */}
@@ -204,21 +204,21 @@ export default async function PricingPage() {
             </div>
 
             {/* Worked example */}
-            <div className="mt-10 rounded-2xl bg-slate-50 p-6 ring-1 ring-slate-200">
+            <div className="mt-10 rounded-2xl bg-slate-50 p-5 ring-1 ring-slate-200 sm:p-6">
               <div className="flex items-center gap-3">
-                <span className="grid h-10 w-10 place-items-center rounded-xl bg-white text-primary ring-1 ring-slate-200">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-primary ring-1 ring-slate-200">
                   <Wallet className="h-5 w-5" />
                 </span>
                 <p className="font-semibold text-title">Example: a {cedi(EXAMPLE_JOB)} job</p>
               </div>
-              <dl className="mt-5 grid grid-cols-2 gap-4 text-sm">
-                <div className="rounded-xl bg-white p-4 ring-1 ring-slate-200">
+              <dl className="mt-5 grid grid-cols-2 gap-3 text-sm sm:gap-4">
+                <div className="min-w-0 rounded-xl bg-white p-3.5 ring-1 ring-slate-200 sm:p-4">
                   <dt className="text-copy">Total deductions</dt>
-                  <dd className="mt-1 font-display text-2xl font-semibold text-title">{cedi((EXAMPLE_JOB * TOTAL) / 100)}</dd>
+                  <dd className="mt-1 whitespace-nowrap font-display text-xl font-semibold tabular-nums text-title sm:text-2xl">{cedi((EXAMPLE_JOB * TOTAL) / 100)}</dd>
                 </div>
-                <div className="rounded-xl bg-white p-4 ring-1 ring-emerald-200">
+                <div className="min-w-0 rounded-xl bg-white p-3.5 ring-1 ring-emerald-200 sm:p-4">
                   <dt className="text-copy">Pro takes home</dt>
-                  <dd className="mt-1 font-display text-2xl font-semibold text-emerald-700">{cedi((EXAMPLE_JOB * NET) / 100)}</dd>
+                  <dd className="mt-1 whitespace-nowrap font-display text-xl font-semibold tabular-nums text-emerald-700 sm:text-2xl">{cedi((EXAMPLE_JOB * NET) / 100)}</dd>
                 </div>
               </dl>
             </div>
@@ -228,14 +228,14 @@ export default async function PricingPage() {
             <ul className="divide-y divide-slate-100">
               {BREAKDOWN.map((row) => (
                 <li key={row.name} className="flex items-center justify-between gap-4 px-5 py-5 sm:px-7">
-                  <div className="flex items-start gap-3">
+                  <div className="flex min-w-0 items-start gap-3">
                     <span className="mt-1.5 h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: row.color }} />
-                    <div>
+                    <div className="min-w-0">
                       <p className="text-[15px] font-semibold text-title">{row.name}</p>
                       <p className="mt-0.5 text-sm text-copy">{row.note}</p>
                     </div>
                   </div>
-                  <span className="font-display text-lg font-semibold text-title">{row.rate.toFixed(1)}%</span>
+                  <span className="shrink-0 whitespace-nowrap font-display text-lg font-semibold tabular-nums text-title">{row.rate.toFixed(1)}%</span>
                 </li>
               ))}
               <li className="flex items-center justify-between gap-4 bg-slate-50 px-5 py-5 sm:px-7">

@@ -377,17 +377,17 @@ export function NotificationsPage({ role }: NotificationsPageProps) {
     <div className="space-y-6">
       {/* PAGE HEADER */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-line/70 pb-5">
-        <div>
-          <div className="flex items-center gap-3">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <h1 className="font-display text-2xl sm:text-3xl font-bold text-title tracking-tight">
               Notifications
             </h1>
             {unreadCount > 0 ? (
-              <span className="inline-flex items-center rounded-full bg-[#FE375D]/10 px-3 py-1 text-xs font-bold text-[#FE375D] border border-[#FE375D]/20 animate-pulse">
+              <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-[#FE375D]/10 px-3 py-1 text-xs font-bold text-[#FE375D] border border-[#FE375D]/20 animate-pulse">
                 {unreadCount} unread
               </span>
             ) : (
-              <span className="inline-flex items-center rounded-full bg-smoke px-3 py-1 text-xs font-medium text-muted border border-line">
+              <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-smoke px-3 py-1 text-xs font-medium text-muted border border-line">
                 All caught up
               </span>
             )}
@@ -398,7 +398,7 @@ export function NotificationsPage({ role }: NotificationsPageProps) {
         </div>
 
         {/* BULK ACTIONS */}
-        <div className="flex items-center gap-2 self-start sm:self-auto">
+        <div className="flex shrink-0 flex-wrap items-center gap-2 self-start sm:self-auto">
           {unreadCount > 0 && (
             <button
               type="button"
@@ -427,9 +427,9 @@ export function NotificationsPage({ role }: NotificationsPageProps) {
       </div>
 
       {/* SEARCH & FILTER CONTROLS */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 xl:gap-4">
         {/* CATEGORY TABS */}
-        <div className="flex items-center gap-1 overflow-x-auto pb-1 scrollbar-none">
+        <div className="flex min-w-0 items-center gap-1 overflow-x-auto pb-1 scrollbar-none">
           {(
             [
               { key: "all", label: "All" },
@@ -446,7 +446,7 @@ export function NotificationsPage({ role }: NotificationsPageProps) {
                 type="button"
                 onClick={() => setActiveTab(tab.key)}
                 className={cn(
-                  "whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer",
+                  "shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer",
                   isActive
                     ? "bg-[#FE375D] text-white shadow-xs"
                     : "bg-white text-muted border border-line/70 hover:text-title hover:border-line",
@@ -459,14 +459,14 @@ export function NotificationsPage({ role }: NotificationsPageProps) {
         </div>
 
         {/* SEARCH INPUT */}
-        <div className="relative w-full md:w-72">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
+        <div className="relative w-full shrink-0 xl:w-72">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search notifications..."
-            className="w-full rounded-xl border border-line bg-white pl-9 pr-8 py-2 text-xs text-title placeholder:text-muted focus:border-[#FE375D] focus:outline-none focus:ring-1 focus:ring-[#FE375D]"
+            className="w-full rounded-xl border border-line bg-white pl-9 pr-8 py-2 text-base sm:text-xs text-title placeholder:text-muted focus:border-[#FE375D] focus:outline-none focus:ring-1 focus:ring-[#FE375D]"
           />
           {searchQuery && (
             <button
@@ -497,7 +497,7 @@ export function NotificationsPage({ role }: NotificationsPageProps) {
           ))}
         </div>
       ) : filteredNotifications.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-line border-dashed bg-white p-12 text-center">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-line border-dashed bg-white px-5 py-10 sm:p-12 text-center">
           <div className="grid h-16 w-16 place-items-center rounded-2xl bg-smoke text-[#FE375D]/80 mb-4">
             <Inbox className="h-8 w-8 stroke-[1.5]" />
           </div>
@@ -585,12 +585,12 @@ export function NotificationsPage({ role }: NotificationsPageProps) {
                   {/* BODY CONTENT */}
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-md bg-smoke px-2 py-0.5 text-[10px] font-bold text-muted border border-line">
+                      <span className="shrink-0 rounded-md bg-smoke px-2 py-0.5 text-[10px] font-bold text-muted border border-line">
                         {tag}
                       </span>
                       <h3
                         className={cn(
-                          "font-display text-sm leading-snug truncate",
+                          "min-w-0 break-words font-display text-sm leading-snug line-clamp-2",
                           note.seen
                             ? "font-semibold text-title"
                             : "font-bold text-title",
@@ -600,19 +600,19 @@ export function NotificationsPage({ role }: NotificationsPageProps) {
                       </h3>
                     </div>
 
-                    <p className="mt-1 text-xs text-copy leading-relaxed line-clamp-2">
+                    <p className="mt-1 break-words text-xs text-copy leading-relaxed line-clamp-2">
                       {note.message}
                     </p>
 
-                    <div className="mt-2 flex items-center gap-3 text-[11px] text-muted">
+                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted">
                       {note.createdAt && (
                         <span className="flex items-center gap-1 font-medium">
-                          <Clock className="h-3 w-3" />
+                          <Clock className="h-3 w-3 shrink-0" />
                           {formatRelativeTime(note.createdAt)}
                         </span>
                       )}
                       {note.sender?.name && (
-                        <span>
+                        <span className="min-w-0 truncate">
                           From: <strong className="text-title">{note.sender.name}</strong>
                         </span>
                       )}
@@ -657,7 +657,7 @@ export function NotificationsPage({ role }: NotificationsPageProps) {
 
       {/* PAGINATION */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between border-t border-line/70 pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line/70 pt-4">
           <p className="text-xs text-muted">
             Showing Page <strong className="text-title">{page}</strong> of{" "}
             <strong className="text-title">{totalPages}</strong> ({totalCount} total)

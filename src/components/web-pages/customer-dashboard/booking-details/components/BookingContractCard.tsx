@@ -30,16 +30,16 @@ export function BookingContractCard({ booking }: BookingContractCardProps) {
     : "Flexible / To Be Coordinated";
 
   return (
-    <div className="rounded-3xl border border-line bg-white p-6 shadow-2xs space-y-6">
+    <div className="rounded-3xl border border-line bg-white p-4 sm:p-6 shadow-2xs space-y-6">
       {/* 1. CONTRACT FINANCIALS */}
       <div>
         <h3 className="font-display text-sm font-bold text-title mb-3">
           Agreed Pricing & Terms
         </h3>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-3 gap-3">
           <div className="rounded-2xl border border-line bg-smoke/70 p-3.5">
             <span className="text-[11px] text-muted block">Total Agreed Rate</span>
-            <span className="font-display text-xl font-bold text-primary mt-0.5 block">
+            <span className="font-display text-xl font-bold text-primary mt-0.5 block whitespace-nowrap tabular-nums">
               {ghs(booking.totalAmount)}
             </span>
             <span className="text-[10px] text-muted uppercase font-semibold">
@@ -47,7 +47,8 @@ export function BookingContractCard({ booking }: BookingContractCardProps) {
             </span>
             {Number(booking.discountAmount || 0) > 0 && (
               <span className="mt-1 block text-[10px] font-semibold text-emerald-700">
-                You pay {ghs(booking.amountPayable ?? booking.totalAmount - (booking.discountAmount || 0))} with your referral discount
+                {booking.paymentStatus === "UNPAID" ? "You pay" : "You paid"} {ghs(booking.amountPayable ?? booking.totalAmount - (booking.discountAmount || 0))}
+                {Number(booking.rewardDiscount || 0) > 0 ? " with Nutsumo Rewards" : " with your discount"}
               </span>
             )}
           </div>
@@ -88,7 +89,7 @@ export function BookingContractCard({ booking }: BookingContractCardProps) {
 
       {/* 2. JOB DETAILS & LOCATION */}
       <div>
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h3 className="font-display text-sm font-bold text-title">
             Service Scope & Location
           </h3>
@@ -98,27 +99,27 @@ export function BookingContractCard({ booking }: BookingContractCardProps) {
               className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
             >
               <span>View Original Request</span>
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" />
             </Link>
           )}
         </div>
 
         <div className="rounded-2xl border border-line bg-smoke/50 p-4 space-y-3">
           <div>
-            <h4 className="font-display text-sm font-bold text-title">
+            <h4 className="break-words font-display text-sm font-bold text-title">
               {job?.title || "Service Job"}
             </h4>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-line/60 text-xs">
             {job?.location && (
-              <span className="flex items-center gap-1.5 text-title font-medium">
-                <MapPin className="h-3.5 w-3.5 text-primary shrink-0" />
-                <span>{job.location}</span>
+              <span className="flex min-w-0 items-start gap-1.5 text-title font-medium">
+                <MapPin className="mt-0.5 h-3.5 w-3.5 text-primary shrink-0" />
+                <span className="min-w-0 break-words">{job.location}</span>
               </span>
             )}
-            <span className="flex items-center gap-1.5 text-title font-medium">
-              <Calendar className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+            <span className="flex min-w-0 items-start gap-1.5 text-title font-medium">
+              <Calendar className="mt-0.5 h-3.5 w-3.5 text-slate-400 shrink-0" />
               <span>Target Schedule: {scheduledDateFormatted}</span>
             </span>
           </div>
@@ -132,7 +133,7 @@ export function BookingContractCard({ booking }: BookingContractCardProps) {
             Artisan&apos;s Accepted Proposal Note
           </h3>
           <div className="rounded-2xl bg-smoke/60 p-4 border border-line/60">
-            <p className="text-xs sm:text-sm text-copy italic leading-relaxed">
+            <p className="break-words whitespace-pre-line text-xs sm:text-sm text-copy italic leading-relaxed">
               &ldquo;{quote.message}&rdquo;
             </p>
           </div>

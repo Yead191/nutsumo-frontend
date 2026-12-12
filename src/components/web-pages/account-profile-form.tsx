@@ -240,7 +240,7 @@ export function AccountProfileForm() {
         <form id="profile-form" className="space-y-5" onSubmit={submitProfile}>
           {/* Avatar and Photo Upload */}
           <div className="flex flex-wrap items-center gap-4 sm:gap-6 border-b border-line/60 pb-6">
-            <div className="relative group">
+            <div className="relative group shrink-0">
               <UserAvatar user={{ name: current.name, avatar }} size="lg" />
               <button
                 type="button"
@@ -252,7 +252,7 @@ export function AccountProfileForm() {
                 <Camera className="h-3.5 w-3.5" />
               </button>
             </div>
-            <div>
+            <div className="min-w-0">
               <input
                 ref={fileInput}
                 type="file"
@@ -260,7 +260,7 @@ export function AccountProfileForm() {
                 className="hidden"
                 onChange={onPhotoPick}
               />
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Button
                   type="button"
                   variant="ghost"
@@ -319,7 +319,7 @@ export function AccountProfileForm() {
                 name="phone"
                 type="tel"
                 defaultValue={current.phone}
-                placeholder="(512) 555-0142"
+                placeholder="e.g. 024 123 4567"
                 autoComplete="tel"
               />
             </Field>
@@ -343,7 +343,7 @@ export function AccountProfileForm() {
 
         {editingId !== null ? (
           <div className="mt-3 rounded-2xl border border-line/80 bg-smoke/50 p-4">
-            <div className="mb-3 flex items-center justify-between">
+            <div className="mb-3 flex items-center justify-between gap-3">
               <p className="font-display text-sm font-semibold text-title">
                 {editingId === "new" ? "New address" : "Edit address"}
               </p>
@@ -374,7 +374,7 @@ export function AccountProfileForm() {
             return (
               <div
                 key={addr.id}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-line/80 px-3.5 py-3"
+                className="flex items-center justify-between gap-2 sm:gap-3 rounded-2xl border border-line/80 px-3 sm:px-3.5 py-3"
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-smoke text-muted">
@@ -392,12 +392,12 @@ export function AccountProfileForm() {
                     </p>
                   </div>
                 </div>
-                <div className="flex shrink-0 items-center gap-2">
+                <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
                   {!isPrimary ? (
                     <button
                       type="button"
                       onClick={() => makePrimary(addr)}
-                      className="text-xs font-semibold text-muted hover:text-title"
+                      className="px-1.5 text-xs font-semibold text-muted hover:text-title"
                     >
                       Primary
                     </button>
@@ -406,7 +406,7 @@ export function AccountProfileForm() {
                     type="button"
                     onClick={() => startEdit(addr, isPrimary)}
                     disabled={editingId !== null}
-                    className="text-muted hover:text-title disabled:opacity-40"
+                    className="grid h-8 w-8 place-items-center rounded-full text-muted hover:bg-smoke hover:text-title disabled:opacity-40"
                     aria-label={`Edit ${addr.label}`}
                   >
                     <Pencil className="h-3.5 w-3.5" />
@@ -416,7 +416,7 @@ export function AccountProfileForm() {
                     onClick={() => handleDeleteAddress(addr.id)}
                     disabled={editingId !== null}
                     aria-label={`Remove ${addr.label}`}
-                    className="text-muted hover:text-error disabled:opacity-40"
+                    className="grid h-8 w-8 place-items-center rounded-full text-muted hover:bg-smoke hover:text-error disabled:opacity-40"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -490,7 +490,7 @@ function AddressEditor({
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Address Label">
+        <Field label="Address Label" className="sm:col-span-2">
           <TextField
             value={draft.label}
             onChange={(event) => onChange({ ...draft, label: event.target.value })}
@@ -543,7 +543,7 @@ function AddressEditor({
           type="checkbox"
           checked={Boolean(draft.isPrimary)}
           onChange={(e) => onChange({ ...draft, isPrimary: e.target.checked })}
-          className="h-4 w-4 rounded border-line text-primary focus:ring-primary"
+          className="h-4 w-4 shrink-0 rounded border-line text-primary focus:ring-primary"
         />
         <span className="text-xs font-medium text-copy">
           Set as my primary service address

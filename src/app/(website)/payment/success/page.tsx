@@ -46,8 +46,8 @@ export default async function PaymentSuccessPage({
   const jobTitle = booking?.job?.title || "Home Service";
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center py-20 px-4 sm:px-6 bg-slate-50/50 ">
-      <div className="w-full max-w-xl rounded-3xl border border-line bg-white p-6 sm:p-10 shadow-xl space-y-6 text-center animate-in fade-in zoom-in-95 duration-300">
+    <div className="min-h-[80vh] flex items-center justify-center px-4 pt-28 pb-16 sm:px-6 sm:pb-20 bg-slate-50/50">
+      <div className="w-full max-w-xl rounded-3xl border border-line bg-white p-5 sm:p-10 shadow-xl space-y-6 text-center animate-in fade-in zoom-in-95 duration-300">
         {/* SUCCESS ICON */}
         <div className="mx-auto grid h-20 w-20 place-items-center rounded-3xl bg-emerald-50 text-emerald-600 border border-emerald-100 shadow-inner">
           <CheckCircle2 className="h-10 w-10 stroke-[2.2]" />
@@ -68,26 +68,26 @@ export default async function PaymentSuccessPage({
 
         {/* BOOKING INFO TILE */}
         <div className="rounded-2xl border border-line bg-smoke/60 p-4 text-left space-y-2.5 text-xs">
-          <div className="flex items-center justify-between pb-2 border-b border-line/60">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pb-2 border-b border-line/60">
             <span className="text-muted font-medium">Booking Reference:</span>
             <span className="font-mono font-bold text-title">#{bookingNumber}</span>
           </div>
 
-          <div className="flex items-center justify-between pb-2 border-b border-line/60">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pb-2 border-b border-line/60">
             <span className="text-muted font-medium">Service Scope:</span>
-            <span className="font-bold text-title truncate max-w-[200px] sm:max-w-xs">{jobTitle}</span>
+            <span className="min-w-0 max-w-full font-bold text-title truncate sm:max-w-xs">{jobTitle}</span>
           </div>
 
           {amount !== undefined && (
-            <div className="flex items-center justify-between pb-2 border-b border-line/60">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pb-2 border-b border-line/60">
               <span className="text-muted font-medium">Secured Amount:</span>
-              <span className="font-display font-bold text-base text-[#FE375D]">
+              <span className="whitespace-nowrap font-display font-bold text-base tabular-nums text-[#FE375D]">
                 GH₵ {amount.toLocaleString()}
               </span>
             </div>
           )}
 
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
             <span className="text-muted font-medium">Escrow Status:</span>
             <span className="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
               ESCROW HELD (100% Protected)

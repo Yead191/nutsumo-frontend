@@ -68,8 +68,6 @@ export interface IAcceptQuotationResult {
     artisan: string;
     totalAmount: number;
     rateType: RateType;
-    vatRate?: number;
-    vatAmount?: number;
     nhilRate?: number;
     nhilAmount?: number;
     getFundLevyRate?: number;

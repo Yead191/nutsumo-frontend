@@ -49,14 +49,14 @@ export function JobHeroHeader({ job, onCancelJob }: JobHeroHeaderProps) {
       </div>
 
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
+        <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-title tracking-tight">
+            <h1 className="min-w-0 break-words font-display text-xl sm:text-3xl font-bold text-title tracking-tight">
               {job.title}
             </h1>
             <span
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold border",
+                "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold border",
                 isOpen
                   ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                   : isBooked
@@ -66,7 +66,7 @@ export function JobHeroHeader({ job, onCancelJob }: JobHeroHeaderProps) {
             >
               <span
                 className={cn(
-                  "h-2 w-2 rounded-full",
+                  "h-2 w-2 shrink-0 rounded-full",
                   isOpen
                     ? "bg-emerald-500 animate-pulse"
                     : isBooked
@@ -74,7 +74,7 @@ export function JobHeroHeader({ job, onCancelJob }: JobHeroHeaderProps) {
                       : "bg-slate-400",
                 )}
               />
-              <span>{job.status}</span>
+              <span>{String(job.status).replace(/_/g, " ")}</span>
             </span>
           </div>
 
@@ -88,7 +88,7 @@ export function JobHeroHeader({ job, onCancelJob }: JobHeroHeaderProps) {
           <button
             type="button"
             onClick={onCancelJob}
-            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-4 py-2 text-xs font-semibold text-muted hover:text-rose-600 hover:border-rose-300 hover:bg-rose-50/50 transition-colors self-start sm:self-auto cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-4 py-2 text-xs font-semibold text-muted hover:text-rose-600 hover:border-rose-300 hover:bg-rose-50/50 transition-colors self-start sm:self-auto shrink-0 whitespace-nowrap cursor-pointer"
           >
             <AlertTriangle className="h-3.5 w-3.5" />
             <span>Cancel Request</span>
@@ -100,19 +100,19 @@ export function JobHeroHeader({ job, onCancelJob }: JobHeroHeaderProps) {
       <div className="flex flex-wrap items-center gap-y-2 gap-x-5 pt-2 text-xs">
         <span className="flex items-center gap-1.5 font-bold text-title">
           <span className="text-muted font-normal">Est. Budget:</span>
-          <span className="text-[#FE375D] text-sm">GH₵ {job.budget}</span>
+          <span className="whitespace-nowrap tabular-nums text-[#FE375D] text-sm">GH₵ {job.budget}</span>
         </span>
 
         {job.location && (
-          <span className="flex items-center gap-1.5 text-title font-medium">
-            <MapPin className="h-3.5 w-3.5 text-[#FE375D]" />
-            <span>{job.location}</span>
+          <span className="flex min-w-0 max-w-full items-center gap-1.5 text-title font-medium">
+            <MapPin className="h-3.5 w-3.5 shrink-0 text-[#FE375D]" />
+            <span className="min-w-0 break-words">{job.location}</span>
             {job.postCode && <span className="text-muted">({job.postCode})</span>}
           </span>
         )}
 
         <span className="flex items-center gap-1.5 text-muted font-medium">
-          <Calendar className="h-3.5 w-3.5 text-slate-400" />
+          <Calendar className="h-3.5 w-3.5 shrink-0 text-slate-400" />
           <span>Preferred Date: {preferredDateFormatted}</span>
         </span>
       </div>

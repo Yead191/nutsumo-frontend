@@ -22,14 +22,14 @@ export function ViewServiceModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-      <div className="relative w-full max-w-lg rounded-3xl bg-white p-6 sm:p-8 shadow-2xl border border-line space-y-6">
-        <div className="flex items-start justify-between border-b border-line pb-4">
-          <div className="space-y-1">
-            <span className="inline-flex items-center gap-1 rounded-md bg-primary/10 text-primary px-2.5 py-0.5 text-xs font-bold">
-              <Tag className="h-3 w-3" />
+      <div className="relative max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-5 sm:p-8 shadow-2xl border border-line space-y-6">
+        <div className="flex items-start justify-between gap-3 border-b border-line pb-4">
+          <div className="min-w-0 space-y-1">
+            <span className="inline-flex max-w-full items-center gap-1 rounded-md bg-primary/10 text-primary px-2.5 py-0.5 text-xs font-bold">
+              <Tag className="h-3 w-3 shrink-0" />
               {service.categoryName || "Service Category"}
             </span>
-            <h3 className="font-display text-xl font-black text-title">
+            <h3 className="break-words font-display text-xl font-black text-title">
               {service.serviceName}
             </h3>
             {service.source === "CUSTOM" && (
@@ -41,7 +41,8 @@ export function ViewServiceModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-muted hover:text-title hover:bg-slate-100"
+            className="shrink-0 p-1.5 rounded-lg text-muted hover:text-title hover:bg-slate-100"
+            aria-label="Close"
           >
             <X className="h-5 w-5" />
           </button>
@@ -86,7 +87,7 @@ export function ViewServiceModal({
               Your Custom Scope & Labor Details
             </h4>
             {service.description ? (
-              <div className="rounded-2xl border border-line p-4 bg-white text-xs text-title leading-relaxed whitespace-pre-wrap">
+              <div className="rounded-2xl border border-line p-4 bg-white text-xs text-title leading-relaxed whitespace-pre-wrap break-words">
                 {service.description}
               </div>
             ) : (
@@ -113,7 +114,7 @@ export function ViewServiceModal({
         </div>
 
         {/* Modal Actions */}
-        <div className="flex items-center justify-between pt-4 border-t border-line">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-line">
           <Button
             type="button"
             variant="ghost"

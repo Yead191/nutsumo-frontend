@@ -182,7 +182,7 @@ export function ServiceArtisansFilterBar({
             <select
               value={currentRating}
               onChange={(e) => applyFilters({ rating: e.target.value })}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-title focus:border-title focus:outline-none cursor-pointer"
+              className="min-w-0 max-w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-title focus:border-title focus:outline-none cursor-pointer"
             >
               <option value="all">Any Rating</option>
               <option value="4.5">4.5 ★ & Above</option>
@@ -191,14 +191,14 @@ export function ServiceArtisansFilterBar({
           </div>
 
           {/* Sort By Dropdown */}
-          <div className="flex items-center gap-1.5">
+          <div className="flex min-w-0 items-center gap-1.5">
             <span className="font-semibold text-muted text-[11px] uppercase tracking-wider font-display">
               Sort:
             </span>
             <select
               value={currentSort}
               onChange={(e) => applyFilters({ sort: e.target.value })}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-title focus:border-title focus:outline-none cursor-pointer"
+              className="min-w-0 max-w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-title focus:border-title focus:outline-none cursor-pointer"
             >
               <option value="-rating">Top Rated ★</option>
               <option value="-completedJobs">Most Completed Jobs</option>
@@ -207,7 +207,7 @@ export function ServiceArtisansFilterBar({
             </select>
           </div>
 
-          <span className="text-xs font-semibold text-primary bg-primary/10 px-3 py-1 rounded-full">
+          <span className="whitespace-nowrap text-xs font-semibold text-primary bg-primary/10 px-3 py-1 rounded-full">
             {totalFound} {totalFound === 1 ? "pro" : "pros"} available
           </span>
         </div>

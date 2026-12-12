@@ -111,7 +111,7 @@ export default async function ServiceArtisansPage({
 
   // Add direct service providers first (highest precision)
   directArtisanServices.forEach((asItem) => {
-    console.log(directArtisanServices);
+
     const artisanUser = asItem.artisan;
     if (!artisanUser || seenArtisanUserIds.has(artisanUser._id)) return;
 

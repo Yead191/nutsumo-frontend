@@ -127,7 +127,7 @@ export function ReferralWithdrawModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="referral-withdraw-title"
-        className="relative z-10 max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-line bg-white p-5 shadow-2xl sm:rounded-3xl sm:p-7"
+        className="relative z-10 max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-line bg-white p-5 shadow-2xl sm:rounded-3xl sm:p-7"
       >
         <button
           type="button"
@@ -139,8 +139,8 @@ export function ReferralWithdrawModal({
           <X className="h-4 w-4" />
         </button>
 
-        <div className="flex items-center gap-3">
-          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-smoke text-primary">
+        <div className="flex items-center gap-3 pr-8">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-smoke text-primary">
             <Wallet className="h-5 w-5" />
           </span>
           <div>

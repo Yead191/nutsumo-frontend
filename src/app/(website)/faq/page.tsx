@@ -61,7 +61,7 @@ const faqs: FaqItem[] = [
   {
     category: "artisan",
     q: "How does the {total} fee work?",
-    a: "Nutsumo deducts {total} only when a funded job is completed and released. That is {vat} Ghana VAT, {nhil} NHIL, {getFund} GETFund, and a {platform} Nutsumo platform fee. You keep {net} in your Nutsumo balance.",
+    a: "Nutsumo deducts {total} only when a funded job is completed and released. That is {nhil} NHIL, {getFund} GETFund, and a {platform} Nutsumo platform fee. You keep {net} in your Nutsumo balance.",
   },
   {
     category: "artisan",
@@ -137,7 +137,7 @@ export default function FaqPage() {
                     setActiveTab(tab.key);
                     setOpenIndex(0);
                   }}
-                  className={`rounded-full px-5 py-2.5 text-sm font-semibold transition cursor-pointer ${
+                  className={`rounded-full px-4 py-2.5 text-sm font-semibold transition cursor-pointer sm:px-5 ${
                     activeTab === tab.key ? "bg-title text-white!" : "bg-slate-100 text-title hover:bg-slate-200"
                   }`}
                 >
@@ -155,7 +155,7 @@ export default function FaqPage() {
                       type="button"
                       aria-expanded={isOpen}
                       onClick={() => setOpenIndex(isOpen ? null : idx)}
-                      className="group flex w-full items-center justify-between gap-6 py-6 text-left cursor-pointer"
+                      className="group flex w-full items-center justify-between gap-4 py-5 text-left cursor-pointer sm:gap-6 sm:py-6"
                     >
                       <span className={`font-display text-base font-semibold transition-colors sm:text-lg ${isOpen ? "text-primary" : "text-title group-hover:text-primary"}`}>
                         {fillFees(faq.q, rates)}
@@ -169,7 +169,7 @@ export default function FaqPage() {
                       </span>
                     </button>
                     {isOpen && (
-                      <p className="-mt-2 pb-6 pr-12 text-[15px] leading-relaxed text-copy animate-[fadeUp_.3s_ease_both]">
+                      <p className="-mt-2 pb-6 sm:pr-12 text-[15px] leading-relaxed text-copy animate-[fadeUp_.3s_ease_both]">
                         {fillFees(faq.a, rates)}
                       </p>
                     )}

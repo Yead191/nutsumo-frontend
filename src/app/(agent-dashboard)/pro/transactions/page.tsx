@@ -29,12 +29,12 @@ export default function TransactionsPage() {
       <ul className="divide-y divide-line rounded-xl border border-line bg-white">
         {items.map((item) => (
           <li key={item.id} className="flex items-center justify-between gap-3 px-4 py-3.5">
-            <div>
+            <div className="min-w-0">
               <p className="text-sm font-semibold text-title">{labelFor(item.description)}</p>
               <p className="text-xs text-muted">{item.date}</p>
             </div>
-            <div className="text-right">
-              <p className="text-sm font-semibold text-title">{item.amount}</p>
+            <div className="shrink-0 text-right">
+              <p className="whitespace-nowrap text-sm font-semibold tabular-nums text-title">{item.amount}</p>
               <p className="text-xs text-muted">{item.status === "paid" ? "Paid" : "Upcoming"}</p>
             </div>
           </li>

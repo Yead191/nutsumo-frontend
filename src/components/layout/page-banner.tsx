@@ -81,7 +81,7 @@ export function PageBanner({
 
           <div
             className={cn(
-              "relative px-6 py-12 sm:px-12 sm:py-16 lg:py-20",
+              "relative px-5 py-10 sm:px-12 sm:py-16 lg:py-20",
               centered ? "mx-auto max-w-3xl text-center" : "max-w-2xl",
             )}
           >
@@ -90,7 +90,7 @@ export function PageBanner({
                 {eyebrow}
               </p>
             ) : null}
-            <h1 className="mt-3 font-display text-3xl font-semibold leading-[1.1] text-white! sm:text-4xl lg:text-5xl">
+            <h1 className="mt-3 font-display text-3xl font-semibold leading-[1.1] text-white! wrap-break-word sm:text-4xl lg:text-5xl">
               {title}
             </h1>
             {description ? (

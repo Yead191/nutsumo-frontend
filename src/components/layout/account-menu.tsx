@@ -64,8 +64,8 @@ export function AccountMenu({ user }: { user: User }) {
         onClick={() => setOpen((value) => !value)}
       >
         <UserAvatar user={user} size="sm" />
-        <span className="hidden text-left xl:block">
-          <span className="block font-display text-sm font-bold leading-tight text-title">{user.name}</span>
+        <span className="hidden min-w-0 max-w-40 text-left xl:block">
+          <span className="block truncate font-display text-sm font-bold leading-tight text-title">{user.name}</span>
           <span className="block text-[11px] font-medium text-muted">{roleLabel(user.role)}</span>
         </span>
         <ChevronDown className={cn("h-4 w-4 text-muted transition-transform", open && "rotate-180")} />
@@ -74,7 +74,7 @@ export function AccountMenu({ user }: { user: User }) {
       {open ? (
         <div
           role="menu"
-          className="absolute right-0 top-[calc(100%+10px)] z-50 w-72 overflow-hidden rounded-[18px] border border-line bg-white shadow-xl animate-in fade-in"
+          className="absolute right-0 top-[calc(100%+10px)] z-50 w-72 max-w-[calc(100vw-2rem)] overflow-hidden rounded-[18px] border border-line bg-white shadow-xl animate-in fade-in"
         >
           {/* User Identity Header */}
           <div className="flex items-center gap-3 border-b border-line/70 bg-surface/50 px-4 py-3.5">

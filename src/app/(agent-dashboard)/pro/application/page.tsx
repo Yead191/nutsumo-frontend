@@ -25,7 +25,7 @@ function DocRow({
   action?: ReactNode;
 }) {
   return (
-    <li className="grid min-h-[76px] grid-cols-[minmax(0,1fr)_auto] items-center gap-6 px-6 py-5">
+    <li className="grid min-h-[76px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-4 sm:gap-6 sm:px-6 sm:py-5">
       <div className="min-w-0">
         <p className="text-sm font-semibold text-title">{title}</p>
         {meta ? <p className="mt-1 truncate text-sm text-muted">{meta}</p> : null}
@@ -93,7 +93,7 @@ export default function ProApplicationPage() {
   return (
     <div className="w-full max-w-5xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line/70 pb-4">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <h1 className="font-display text-2xl font-semibold tracking-tight text-title">
             Application
           </h1>

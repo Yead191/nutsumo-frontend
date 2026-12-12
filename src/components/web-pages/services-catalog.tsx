@@ -105,8 +105,8 @@ export function ServicesCatalog({ categories }: ServicesCatalogProps) {
             {visible.map((group) => (
               <div key={group.key}>
                 <div className="flex items-end justify-between gap-4">
-                  <h2 className="font-display text-2xl font-semibold text-title sm:text-3xl">{group.label}</h2>
-                  <span className="text-sm text-copy">{group.categories.length} categories</span>
+                  <h2 className="min-w-0 font-display text-2xl font-semibold text-title sm:text-3xl">{group.label}</h2>
+                  <span className="shrink-0 whitespace-nowrap pb-1 text-sm text-copy">{group.categories.length} categories</span>
                 </div>
                 <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-4">
                   {withUniquePhotos(group.categories).map(({ category, photo }, index) => (
@@ -205,7 +205,7 @@ function CategoryCard({
   const href = `/categories/${category._id}`;
 
   return (
-    <article className="group flex flex-col">
+    <article className="group flex min-w-0 flex-col">
       <Link href={href} className="relative block aspect-[4/3] overflow-hidden rounded-2xl" style={photo ? undefined : { backgroundColor: theme.bg }}>
         {photo ? (
           <Image
@@ -221,7 +221,7 @@ function CategoryCard({
           </span>
         )}
       </Link>
-      <Link href={href} className="mt-3 font-display text-base font-semibold text-title transition-colors sm:mt-4 sm:text-lg group-hover:text-primary">
+      <Link href={href} className="mt-3 font-display text-base font-semibold leading-snug text-title wrap-break-word transition-colors sm:mt-4 sm:text-lg group-hover:text-primary">
         {category.name}
       </Link>
       <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-copy">

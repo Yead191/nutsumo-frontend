@@ -16,6 +16,11 @@ interface LegalSectionsProps {
   sections: LegalSection[];
 }
 
+/** Section titles may already carry their own "1. " prefix; we number them ourselves. */
+function stripNumber(text: string) {
+  return text.replace(/^\s*\d+\.\s*/, "");
+}
+
 function slugify(text: string) {
   return text
     .toLowerCase()
@@ -34,7 +39,7 @@ export function LegalSections({
         <div className="mx-auto max-w-5xl">
           {/* Top Minimal Navigation Bar */}
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
-            <nav className="flex items-center gap-7">
+            <nav className="flex items-center gap-5 sm:gap-7">
               <Link
                 href="/terms"
                 className={cn(
@@ -65,7 +70,7 @@ export function LegalSections({
           </div>
 
           {/* Mobile TOC Quick-Jumper */}
-          <div className="lg:hidden mt-6 overflow-x-auto pb-2 scrollbar-none">
+          <div className="lg:hidden -mx-4 mt-6 overflow-x-auto px-4 pb-2 scrollbar-none sm:mx-0 sm:px-0">
             <div className="inline-flex items-center gap-2 text-xs">
               <span className="text-muted font-medium shrink-0">On this page:</span>
               {sections.map((section, idx) => (
@@ -74,7 +79,7 @@ export function LegalSections({
                   href={`#${slugify(section.title)}`}
                   className="shrink-0 rounded-full border border-line bg-smoke px-3 py-1 font-medium text-title hover:border-primary hover:text-primary transition-colors"
                 >
-                  {idx + 1}. {section.title}
+                  {idx + 1}. {stripNumber(section.title)}
                 </a>
               ))}
             </div>
@@ -97,7 +102,7 @@ export function LegalSections({
                         href={`#${slug}`}
                         className="block font-sans text-sm font-medium text-[#666] hover:text-primary transition-colors leading-snug py-0.5"
                       >
-                        {idx + 1}. {section.title}
+                        {idx + 1}. {stripNumber(section.title)}
                       </a>
                     );
                   })}
@@ -116,8 +121,8 @@ export function LegalSections({
                       id={slug}
                       className={cn("scroll-mt-24", idx === 0 ? "pb-10" : "py-10")}
                     >
-                      <h2 className="font-display text-[20px] sm:text-[22px] font-bold tracking-tight text-title">
-                        {idx + 1}. {section.title}
+                      <h2 className="font-display text-[20px] sm:text-[22px] font-bold tracking-tight text-title wrap-break-word">
+                        {idx + 1}. {stripNumber(section.title)}
                       </h2>
 
                       <p className="mt-3.5 font-sans text-[15.5px] sm:text-[16px] leading-[1.8] text-[#444]">

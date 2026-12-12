@@ -81,7 +81,7 @@ export function MakeItHappenSection() {
             </div>
           </div>
           <div className="absolute -top-5 right-4 flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-[0_12px_30px_-10px_rgba(15,23,42,0.35)] sm:-right-6">
-            <span className="grid h-10 w-10 place-items-center rounded-full bg-emerald-50 text-emerald-600">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-emerald-50 text-emerald-600">
               <ShieldCheck className="h-5 w-5" />
             </span>
             <div className="leading-tight">
@@ -89,7 +89,7 @@ export function MakeItHappenSection() {
               <p className="text-xs text-copy">Checked before they quote</p>
             </div>
           </div>
-          <div className="absolute bottom-6 right-4 flex items-center gap-2 rounded-full bg-white/95 px-4 py-2 text-sm font-semibold text-title shadow-lg backdrop-blur sm:right-6">
+          <div className="absolute bottom-6 right-4 flex items-center gap-2 whitespace-nowrap rounded-full bg-white/95 px-4 py-2 text-sm font-semibold text-title shadow-lg backdrop-blur sm:right-6">
             <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
             Reviews from real jobs
           </div>

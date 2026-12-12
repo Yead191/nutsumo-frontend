@@ -32,7 +32,7 @@ const PILLARS = [
     icon: TrendingUp,
     title: "Statutory Tax Compliance",
     description:
-      "A transparent {total} deduction ({vat} VAT, {nhil} NHIL, {getFund} GETFund, and a {platform} Nutsumo platform fee) brings formal trust to every kind of work in Ghana, protecting both client and worker.",
+      "A transparent {total} deduction ({nhil} NHIL, {getFund} GETFund, and a {platform} Nutsumo platform fee) brings formal trust to every kind of work in Ghana, protecting both client and worker.",
   },
   {
     icon: HeartHandshake,
@@ -123,7 +123,7 @@ export async function AboutContent() {
               <Image src={stock.cleaner} alt="A cleaner wiping a window" fill sizes="(min-width: 1024px) 22vw, 45vw" className="object-cover" />
             </div>
             <div className="absolute -bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-2xl bg-white px-4 py-3 shadow-[0_12px_30px_-10px_rgba(15,23,42,0.35)]">
-              <span className="grid h-10 w-10 place-items-center rounded-full bg-emerald-50 text-emerald-600">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-emerald-50 text-emerald-600">
                 <BadgeCheck className="h-5 w-5" />
               </span>
               <div className="leading-tight">
@@ -138,13 +138,13 @@ export async function AboutContent() {
       {/* 2. Impact metrics */}
       <section className="pb-20 sm:pb-28 lg:pb-32">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-[28px] bg-[#2A0A12] px-6 py-10 sm:px-12 sm:py-12">
+          <div className="relative overflow-hidden rounded-[28px] bg-[#2A0A12] px-5 py-10 sm:px-12 sm:py-12">
             <div className="pointer-events-none absolute -left-20 -top-20 h-64 w-64 rounded-full bg-primary/25 blur-3xl" />
-            <dl className="relative grid grid-cols-2 gap-8 lg:grid-cols-4">
+            <dl className="relative grid grid-cols-2 gap-x-5 gap-y-8 sm:gap-8 lg:grid-cols-4">
               {METRICS.map((metric) => (
                 <div key={metric.label} className="flex flex-col-reverse lg:border-l lg:border-white/10 lg:pl-8 first:lg:border-0 first:lg:pl-0">
                   <dt className="mt-1 text-sm text-white/65">{metric.label}</dt>
-                  <dd className="whitespace-nowrap font-display text-2xl sm:text-4xl font-semibold text-white">{metric.value}</dd>
+                  <dd className="whitespace-nowrap font-display text-[22px] min-[400px]:text-2xl sm:text-4xl font-semibold tabular-nums text-white">{metric.value}</dd>
                 </div>
               ))}
             </dl>
@@ -228,7 +228,7 @@ export async function AboutContent() {
           </div>
           <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {PILLARS.map(({ icon: Icon, title, description }) => (
-              <div key={title} className="group rounded-3xl bg-white p-7 ring-1 ring-slate-200 transition hover:-translate-y-1 hover:shadow-[0_20px_40px_-24px_rgba(15,23,42,0.35)]">
+              <div key={title} className="group rounded-3xl bg-white p-6 sm:p-7 ring-1 ring-slate-200 transition hover:-translate-y-1 hover:shadow-[0_20px_40px_-24px_rgba(15,23,42,0.35)]">
                 <span className="grid h-12 w-12 place-items-center rounded-xl border-2 border-title text-title transition-colors group-hover:border-primary group-hover:text-primary">
                   <Icon className="h-6 w-6" strokeWidth={1.8} />
                 </span>
