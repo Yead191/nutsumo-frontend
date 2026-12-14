@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { Loader2, MapPin } from "lucide-react";
+import { CheckCircle2, Loader2, MapPin, MapPinned } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { MapPickerModal } from "@/components/ui/map-picker-modal";
 import { resolvePlace, searchPlaces, type PlaceSuggestion } from "@/lib/places";
 
 /**
  * Text input with address suggestions as you type (Ghana only).
  * Free typing still works; picking a suggestion fills the field and reports its details.
+ * The map button opens a picker at the user's location to pin the exact spot.
  */
 export function AddressAutocomplete({
   value,
@@ -22,6 +24,7 @@ export function AddressAutocomplete({
   id,
   name,
   ariaLabel,
+  pinned,
 }: {
   value: string;
   onChange: (text: string) => void;
@@ -37,6 +40,8 @@ export function AddressAutocomplete({
   id?: string;
   name?: string;
   ariaLabel?: string;
+  /** Coordinates already saved: the map opens there and a "pinned" note shows. */
+  pinned?: { latitude: number; longitude: number };
 }) {
   const listId = useId();
   const [items, setItems] = useState<PlaceSuggestion[]>([]);
@@ -46,6 +51,7 @@ export function AddressAutocomplete({
   // Only search after the user types, not when the field is prefilled or a suggestion was picked.
   const [typed, setTyped] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const [mapOpen, setMapOpen] = useState(false);
 
   const query = typed ? value.trim() : "";
   const searching = query.length >= 3;
@@ -95,7 +101,8 @@ export function AddressAutocomplete({
   const showList = open && searching && items.length > 0;
 
   return (
-    <div ref={wrapRef} className={cn("relative", className)}>
+    <div className={className}>
+    <div ref={wrapRef} className="relative">
       {icon ? (
         <MapPin
           className={cn(
@@ -138,11 +145,24 @@ export function AddressAutocomplete({
             setOpen(false);
           }
         }}
-        className={cn(inputClassName, searching && loading && "pr-9")}
+        className={cn(inputClassName, searching && loading ? "!pr-20" : "!pr-12")}
       />
-      {searching && loading ? (
-        <Loader2 className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-primary" />
-      ) : null}
+      <div className="absolute right-1.5 top-1/2 flex -translate-y-1/2 items-center gap-1.5">
+        {searching && loading ? <Loader2 className="pointer-events-none h-4 w-4 animate-spin text-primary" /> : null}
+        <button
+          type="button"
+          onClick={() => {
+            setTyped(false);
+            setOpen(false);
+            setMapOpen(true);
+          }}
+          title="Pin your location on the map"
+          aria-label="Pin your location on the map"
+          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-primary/10 text-primary transition hover:bg-primary/20"
+        >
+          <MapPinned className="h-4 w-4" />
+        </button>
+      </div>
       {showList ? (
         <ul
           id={listId}
@@ -182,6 +202,23 @@ export function AddressAutocomplete({
           ) : null}
         </ul>
       ) : null}
+    </div>
+      {pinned && !showList ? (
+        <span className="mt-1.5 flex items-center gap-1.5 text-xs text-success">
+          <CheckCircle2 className="h-3.5 w-3.5" />
+          Exact spot pinned on the map
+        </span>
+      ) : null}
+      <MapPickerModal
+        open={mapOpen}
+        initial={pinned}
+        onClose={() => setMapOpen(false)}
+        onConfirm={(place) => {
+          setMapOpen(false);
+          onChange(place.label);
+          onSelect?.(place);
+        }}
+      />
     </div>
   );
 }

@@ -117,6 +117,11 @@ export function ProfileDetailsForm({
               if (place.postCode && !form.postCode) onChange("postCode", place.postCode);
             }}
             placeholder="e.g. East Legon, Accra"
+            pinned={
+              typeof form.serviceLatitude === "number" && typeof form.serviceLongitude === "number"
+                ? { latitude: form.serviceLatitude, longitude: form.serviceLongitude }
+                : undefined
+            }
             inputClassName="w-full min-h-[50px] rounded-[10px] border border-line bg-white px-4 text-[16px] text-title outline-none transition-colors placeholder:text-[14px] placeholder:text-muted focus:border-primary"
           />
         </Field>

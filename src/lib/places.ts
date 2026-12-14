@@ -179,3 +179,37 @@ export async function resolvePlace(place: PlaceSuggestion): Promise<PlaceSuggest
     return place;
   }
 }
+
+/** Nearest address for a map point (free Photon reverse geocoder). Falls back to coordinates. */
+export async function reversePlace(latitude: number, longitude: number, signal?: AbortSignal): Promise<PlaceSuggestion> {
+  const fallback: PlaceSuggestion = {
+    id: `${latitude},${longitude}`,
+    title: "Pinned location",
+    subtitle: `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`,
+    label: `Pinned location (${latitude.toFixed(5)}, ${longitude.toFixed(5)})`,
+    latitude,
+    longitude,
+  };
+  try {
+    const res = await fetch(`https://photon.komoot.io/reverse?lat=${latitude}&lon=${longitude}&lang=en&limit=1`, { signal });
+    if (!res.ok) return fallback;
+    const data = (await res.json()) as { features?: { properties: PhotonProps }[] };
+    const p = data.features?.[0]?.properties;
+    if (!p) return fallback;
+    const street = uniq([p.housenumber && p.street ? `${p.housenumber} ${p.street}` : p.street])[0];
+    const parts = uniq([p.name, street, p.district, p.locality, p.city]);
+    if (!parts.length) return fallback;
+    return {
+      ...fallback,
+      title: parts[0],
+      subtitle: parts.slice(1).join(", "),
+      label: parts.join(", "),
+      street,
+      city: p.city || p.locality || p.county,
+      postCode: p.postcode,
+    };
+  } catch (e) {
+    if ((e as Error)?.name === "AbortError") throw e;
+    return fallback;
+  }
+}

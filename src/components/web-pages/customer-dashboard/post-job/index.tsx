@@ -389,36 +389,12 @@ export function PostJobWizard({
                 }
                 placeholder="e.g. East Legon, Accra or 12 Ring Road, Kumasi"
                 inputClassName="w-full rounded-xl border border-line bg-white pl-10 pr-3.5 py-2.5 text-base sm:text-sm text-title placeholder:text-muted focus:border-[#FE375D] focus:outline-none focus:ring-1 focus:ring-[#FE375D] shadow-2xs"
+                pinned={
+                  typeof formData.latitude === "number" && typeof formData.longitude === "number"
+                    ? { latitude: formData.latitude, longitude: formData.longitude }
+                    : undefined
+                }
               />
-              <button
-                type="button"
-                onClick={() => {
-                  if (!navigator.geolocation) {
-                    toast.error("This browser cannot share a location");
-                    return;
-                  }
-                  navigator.geolocation.getCurrentPosition(
-                    (position) => {
-                      setFormData((current) => ({
-                        ...current,
-                        latitude: position.coords.latitude,
-                        longitude: position.coords.longitude,
-                        location: current.location.trim()
-                          ? current.location
-                          : "Shared from this device",
-                      }));
-                      toast.success("Job location pinned for nearby professionals");
-                    },
-                    () => toast.error("Location permission was blocked"),
-                    { enableHighAccuracy: true, timeout: 8000 },
-                  );
-                }}
-                className="mt-2 text-xs font-semibold text-[#FE375D]"
-              >
-                {typeof formData.latitude === "number"
-                  ? "Location pinned for nearby matching"
-                  : "Use my location so nearby professionals can match"}
-              </button>
             </div>
 
             {/* Postcode */}
@@ -432,7 +408,7 @@ export function PostJobWizard({
                 onChange={(e) =>
                   setFormData({ ...formData, postCode: e.target.value })
                 }
-                placeholder="e.g. 1213"
+                placeholder="e.g. GA-123-4567"
                 className="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base sm:text-sm text-title placeholder:text-muted focus:border-[#FE375D] focus:outline-none focus:ring-1 focus:ring-[#FE375D] shadow-2xs"
               />
             </div>

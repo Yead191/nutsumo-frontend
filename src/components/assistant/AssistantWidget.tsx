@@ -46,10 +46,10 @@ const QUICK_PROMPTS = [
 const HIDDEN_ON = [/^\/account\/messages/, /^\/pro\/messages/];
 
 /**
- * Form pages where, on phones, the launcher would sit on top of the form's own
- * buttons (Continue, Publish, Login…). The launcher stays on larger screens.
+ * Form pages where the launcher would sit on top of the form's own buttons
+ * (Continue, Publish, Login…), so it is hidden there on every screen size.
  */
-const LAUNCHER_HIDDEN_ON_MOBILE = [
+const LAUNCHER_HIDDEN_ON = [
   /^\/account\/post-job/,
   /^\/login/,
   /^\/register/,
@@ -79,6 +79,39 @@ function useTypingInPage() {
     };
   }, []);
   return typing;
+}
+
+/** Full-screen overlays from the page (dialogs, modals) other than the assistant itself. */
+const OVERLAY_SELECTOR = '[role="dialog"], [aria-modal="true"], .fixed.inset-0';
+
+/** True while the page shows a modal: the launcher would cover the modal's buttons. */
+function useOverlayOpen() {
+  const [overlay, setOverlay] = useState(false);
+  useEffect(() => {
+    let frame = 0;
+    const check = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const found = Array.from(document.querySelectorAll(OVERLAY_SELECTOR)).some(
+          (el) =>
+            !el.closest("[data-assistant-panel]") &&
+            !el.closest("[data-assistant-launcher]") &&
+            // Closed modals can stay in the DOM hidden; only count ones on screen.
+            el.getClientRects().length > 0 &&
+            getComputedStyle(el).visibility !== "hidden",
+        );
+        setOverlay(found);
+      });
+    };
+    check();
+    const observer = new MutationObserver(check);
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class"] });
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, []);
+  return overlay;
 }
 
 /* -------------------------------------------------------------- markdown */
@@ -219,9 +252,10 @@ export function AssistantWidget() {
   }, [voiceError, clearVoiceError]);
 
   const typingInPage = useTypingInPage();
+  const overlayOpen = useOverlayOpen();
 
   if (HIDDEN_ON.some((pattern) => pattern.test(pathname || ""))) return null;
-  const launcherHiddenOnMobile = LAUNCHER_HIDDEN_ON_MOBILE.some((pattern) => pattern.test(pathname || ""));
+  const launcherHidden = LAUNCHER_HIDDEN_ON.some((pattern) => pattern.test(pathname || ""));
 
   const scrollToBottom = () =>
     requestAnimationFrame(() => {
@@ -560,11 +594,13 @@ export function AssistantWidget() {
         onClick={() => (open ? closePanel() : openPanel())}
         aria-label={open ? "Close assistant" : "Open Nutsumo Assistant"}
         aria-expanded={open}
+        data-assistant-launcher
         className={cn(
           // Phones: a compact round icon button so it doesn't cover page content or buttons.
           "fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-60 inline-flex h-12 w-12 items-center justify-center rounded-full bg-primary text-white shadow-[0_12px_30px_-8px_rgba(254,55,93,0.7)] transition-[transform,opacity] hover:scale-105 cursor-pointer",
           "sm:bottom-6 sm:right-6 sm:h-14 sm:w-auto sm:gap-2 sm:pl-4 sm:pr-5",
-          (open || launcherHiddenOnMobile || typingInPage) && "max-sm:hidden",
+          (open || typingInPage) && "max-sm:hidden",
+          !open && (launcherHidden || overlayOpen) && "hidden",
         )}
       >
         {open ? <X className="h-6 w-6" /> : <Sparkles className="h-6 w-6" />}
