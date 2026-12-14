@@ -493,3 +493,41 @@ button.border-white:not(.bg-white) {
   .call-ring, .call-nudge, .call-in { animation: none; }
 }
 
+
+/*
+ * iOS Safari gives date/time inputs an intrinsic minimum width and centres the
+ * value, so they overflow their card on phones. Let them shrink to the field.
+ */
+@layer base {
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"],
+  input[type="month"] {
+    min-width: 0;
+    max-width: 100%;
+  }
+  input::-webkit-date-and-time-value {
+    text-align: left;
+  }
+  @media (max-width: 639px) {
+    input[type="date"],
+    input[type="time"],
+    input[type="datetime-local"],
+    input[type="month"] {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+  }
+}
+
+/*
+ * iOS zooms the whole page when a focused field's text is under 16px.
+ * Unlayered on purpose so it wins over text-sm/text-xs utilities on phones.
+ */
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}

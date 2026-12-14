@@ -15,6 +15,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, TextField } from "@/components/ui/field";
+import { AddressAutocomplete } from "@/components/ui/address-autocomplete";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { demoHomeowner, seedAddresses } from "@/Mockdata";
 import type { SavedAddress } from "@/types";
@@ -499,10 +500,19 @@ function AddressEditor({
         </Field>
 
         <Field label="Street Address" className="sm:col-span-2">
-          <TextField
+          <AddressAutocomplete
             value={draft.street}
-            onChange={(event) => onChange({ ...draft, street: event.target.value })}
-            placeholder="418 West 5th Street"
+            onChange={(text) => onChange({ ...draft, street: text })}
+            onSelect={(place) =>
+              onChange({
+                ...draft,
+                street: place.street || place.title,
+                city: place.city || draft.city,
+                zip: place.postCode || draft.zip,
+              })
+            }
+            placeholder="Start typing, e.g. 12 Oxford Street, Osu"
+            inputClassName="w-full min-h-[50px] rounded-[10px] border border-line bg-white px-4 text-[16px] text-title outline-none transition-colors placeholder:text-[14px] placeholder:text-muted focus:border-primary"
           />
         </Field>
 

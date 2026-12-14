@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -57,11 +58,26 @@ export function DashboardSidebar({
   items: { href: string; label: string }[];
 }) {
   const pathname = usePathname();
+  const navRef = useRef<HTMLElement>(null);
+
+  // On phones the menu is a horizontal strip: bring the current page's tab into view
+  // instead of leaving it cut off at the edge.
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav || nav.scrollWidth <= nav.clientWidth) return;
+    const active = nav.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!active) return;
+    const target = active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
+    nav.scrollTo({ left: Math.max(0, target), behavior: "smooth" });
+  }, [pathname]);
 
   return (
-    <aside className="w-full min-w-0 shrink-0 self-stretch lg:self-start lg:w-64 xl:w-72 lg:sticky lg:top-24 z-20">
+    <aside className="relative w-full min-w-0 shrink-0 self-stretch lg:self-start lg:w-64 xl:w-72 lg:sticky lg:top-24 z-20">
+      {/* Edge fade hints that the strip scrolls sideways (phones/tablets only). */}
+      <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-linear-to-l from-surface to-transparent lg:hidden" />
       <nav
-        className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 lg:mx-0 lg:flex-col lg:overflow-y-auto lg:max-h-[calc(100vh-7.5rem)] lg:rounded-[20px] lg:border lg:border-line/70 lg:bg-white lg:p-2.5 lg:shadow-xs scrollbar-none"
+        ref={navRef}
+        className="relative -mx-1 flex gap-1.5 overflow-x-auto px-1 pr-8 pb-1 lg:pr-2.5 lg:mx-0 lg:flex-col lg:overflow-y-auto lg:max-h-[calc(100vh-7.5rem)] lg:rounded-[20px] lg:border lg:border-line/70 lg:bg-white lg:p-2.5 lg:shadow-xs scrollbar-none"
         aria-label="Account"
       >
         {items.map((item) => {
@@ -79,6 +95,7 @@ export function DashboardSidebar({
             <Link
               key={item.href}
               href={item.href}
+              aria-current={active ? "page" : undefined}
               className={cn(
                 "group flex shrink-0 items-center justify-between gap-3 whitespace-nowrap rounded-[12px] px-3.5 py-2 font-display text-[13px] font-medium transition-all duration-200 lg:py-2.5 lg:text-[14px]",
                 active

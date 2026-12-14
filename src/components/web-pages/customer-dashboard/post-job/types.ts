@@ -28,6 +28,8 @@ export interface PostJobFormData {
   title: string;
   description: string;
   category: string;
+  /** Display name of the category, kept so the review step can show it even when the category is not in the preloaded list. */
+  categoryName?: string;
   service: string;
   serviceName?: string;
   customServiceName: string;

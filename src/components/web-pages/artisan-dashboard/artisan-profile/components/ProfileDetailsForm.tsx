@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Field, TextField, TextArea } from "@/components/ui/field";
+import { AddressAutocomplete } from "@/components/ui/address-autocomplete";
 import { Button } from "@/components/ui/button";
 import { Loader2, MapPin, Save } from "lucide-react";
 import type { ProfileFormState } from "../types";
@@ -105,10 +106,18 @@ export function ProfileDetailsForm({
         </Field>
 
         <Field label="Service Location / Coverage Area">
-          <TextField
+          <AddressAutocomplete
             value={form.location}
-            onChange={(e) => onChange("location", e.target.value)}
-            placeholder="e.g. Austin, TX Metro"
+            onChange={(text) => onChange("location", text)}
+            onSelect={(place) => {
+              if (typeof place.latitude === "number" && typeof place.longitude === "number") {
+                onChange("serviceLatitude", place.latitude);
+                onChange("serviceLongitude", place.longitude);
+              }
+              if (place.postCode && !form.postCode) onChange("postCode", place.postCode);
+            }}
+            placeholder="e.g. East Legon, Accra"
+            inputClassName="w-full min-h-[50px] rounded-[10px] border border-line bg-white px-4 text-[16px] text-title outline-none transition-colors placeholder:text-[14px] placeholder:text-muted focus:border-primary"
           />
         </Field>
 
@@ -116,7 +125,7 @@ export function ProfileDetailsForm({
           <TextField
             value={form.postCode}
             onChange={(e) => onChange("postCode", e.target.value)}
-            placeholder="e.g. 78701 or SW1A 1AA"
+            placeholder="e.g. GA-123-4567"
           />
         </Field>
 

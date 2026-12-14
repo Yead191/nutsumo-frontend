@@ -10,7 +10,6 @@ import {
   CheckCircle2,
   DollarSign,
   Calendar,
-  MapPin,
   Sparkles,
   Loader2,
   Building,
@@ -20,6 +19,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/cn";
+import { AddressAutocomplete } from "@/components/ui/address-autocomplete";
 import { PhotoUploader } from "./components/PhotoUploader";
 import { CategorySelector } from "./components/CategorySelector";
 import type { PostJobWizardProps, PostJobFormData } from "./types";
@@ -288,12 +288,16 @@ export function PostJobWizard({
                   service: selection.serviceId,
                   serviceName: selection.serviceName,
                   category: selection.categoryId || prev.category,
+                  categoryName:
+                    selection.categoryName ??
+                    (selection.categoryId && selection.categoryId !== prev.category ? undefined : prev.categoryName),
                 }));
               }}
-              onCategoryChange={(catId) => {
+              onCategoryChange={(catId, catName) => {
                 setFormData((prev) => ({
                   ...prev,
                   category: catId,
+                  categoryName: catName,
                 }));
               }}
               onCustomServiceChange={(val) => {
@@ -369,18 +373,23 @@ export function PostJobWizard({
               <label className="block text-xs font-semibold text-title mb-1.5">
                 Service Address / Neighborhood <span className="text-[#FE375D]">*</span>
               </label>
-              <div className="relative">
-                <MapPin className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
-                <input
-                  type="text"
-                  value={formData.location}
-                  onChange={(e) =>
-                    setFormData({ ...formData, location: e.target.value })
-                  }
-                  placeholder="e.g. East Legon, Accra or 12 Ring Road, Kumasi"
-                  className="w-full rounded-xl border border-line bg-white pl-10 pr-3.5 py-2.5 text-base sm:text-sm text-title placeholder:text-muted focus:border-[#FE375D] focus:outline-none focus:ring-1 focus:ring-[#FE375D] shadow-2xs"
-                />
-              </div>
+              <AddressAutocomplete
+                icon
+                value={formData.location}
+                onChange={(text) =>
+                  setFormData((current) => ({ ...current, location: text }))
+                }
+                onSelect={(place) =>
+                  setFormData((current) => ({
+                    ...current,
+                    latitude: place.latitude ?? current.latitude,
+                    longitude: place.longitude ?? current.longitude,
+                    postCode: current.postCode || place.postCode || "",
+                  }))
+                }
+                placeholder="e.g. East Legon, Accra or 12 Ring Road, Kumasi"
+                inputClassName="w-full rounded-xl border border-line bg-white pl-10 pr-3.5 py-2.5 text-base sm:text-sm text-title placeholder:text-muted focus:border-[#FE375D] focus:outline-none focus:ring-1 focus:ring-[#FE375D] shadow-2xs"
+              />
               <button
                 type="button"
                 onClick={() => {
@@ -521,7 +530,7 @@ export function PostJobWizard({
                 <div className="min-w-0 break-words">
                   <span className="text-muted block">Category:</span>
                   <span className="font-bold text-title">
-                    {selectedCategoryObj?.name || "General"}
+                    {formData.categoryName || selectedCategoryObj?.name || "General"}
                   </span>
                 </div>
                 <div className="min-w-0 break-words">

@@ -29,8 +29,9 @@ interface ServiceFirstSelectorProps {
     serviceId: string;
     serviceName: string;
     categoryId?: string;
+    categoryName?: string;
   }) => void;
-  onCategoryChange: (categoryId: string) => void;
+  onCategoryChange: (categoryId: string, categoryName?: string) => void;
   onCustomServiceChange: (val: string) => void;
 }
 
@@ -228,6 +229,7 @@ export function CategorySelector({
       serviceId: srv._id,
       serviceName: srv.name,
       categoryId: catId,
+      categoryName: typeof srv.category === "object" && srv.category ? srv.category.name : undefined,
     });
   };
 
@@ -241,7 +243,7 @@ export function CategorySelector({
   };
 
   const handleSelectCategory = (cat: any) => {
-    onCategoryChange(cat._id);
+    onCategoryChange(cat._id, cat.name);
     setIsCategoryDropdownOpen(false);
     // Re-filter services list under this category
     fetchServices(1, serviceSearch, cat._id, true);

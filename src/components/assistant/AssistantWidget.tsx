@@ -45,6 +45,42 @@ const QUICK_PROMPTS = [
 /** Pages where the floating button would cover the page's own composer. */
 const HIDDEN_ON = [/^\/account\/messages/, /^\/pro\/messages/];
 
+/**
+ * Form pages where, on phones, the launcher would sit on top of the form's own
+ * buttons (Continue, Publish, Login…). The launcher stays on larger screens.
+ */
+const LAUNCHER_HIDDEN_ON_MOBILE = [
+  /^\/account\/post-job/,
+  /^\/login/,
+  /^\/register/,
+  /^\/pro-register/,
+  /^\/signup/,
+  /^\/forgot-password/,
+  /^\/reset-password/,
+  /^\/verify/,
+  /^\/payment/,
+];
+
+/** True while the user is typing in a field outside the assistant (on phones the keyboard is up). */
+function useTypingInPage() {
+  const [typing, setTyping] = useState(false);
+  useEffect(() => {
+    const isField = (el: EventTarget | null) =>
+      el instanceof HTMLElement &&
+      !el.closest("[data-assistant-panel]") &&
+      (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName));
+    const onIn = (e: FocusEvent) => setTyping(isField(e.target));
+    const onOut = () => setTyping(false);
+    document.addEventListener("focusin", onIn);
+    document.addEventListener("focusout", onOut);
+    return () => {
+      document.removeEventListener("focusin", onIn);
+      document.removeEventListener("focusout", onOut);
+    };
+  }, []);
+  return typing;
+}
+
 /* -------------------------------------------------------------- markdown */
 
 /** Tiny, safe renderer for the assistant's replies: **bold**, [links](/path), lists. */
@@ -182,7 +218,10 @@ export function AssistantWidget() {
     return () => clearTimeout(timer);
   }, [voiceError, clearVoiceError]);
 
+  const typingInPage = useTypingInPage();
+
   if (HIDDEN_ON.some((pattern) => pattern.test(pathname || ""))) return null;
+  const launcherHiddenOnMobile = LAUNCHER_HIDDEN_ON_MOBILE.some((pattern) => pattern.test(pathname || ""));
 
   const scrollToBottom = () =>
     requestAnimationFrame(() => {
@@ -270,6 +309,7 @@ export function AssistantWidget() {
       {/* Panel */}
       {open ? (
         <section
+          data-assistant-panel
           role="dialog"
           aria-label="Nutsumo Assistant"
           className="fixed inset-x-3 bottom-3 top-20 z-[60] flex flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_24px_60px_-12px_rgba(15,23,42,0.35)] animate-[fadeUp_.25s_ease_both] sm:inset-x-auto sm:bottom-24 sm:right-6 sm:top-auto sm:h-[min(640px,calc(100vh-8rem))] sm:w-[400px]"
@@ -521,12 +561,14 @@ export function AssistantWidget() {
         aria-label={open ? "Close assistant" : "Open Nutsumo Assistant"}
         aria-expanded={open}
         className={cn(
-          "fixed bottom-5 right-5 z-[60] inline-flex h-14 items-center gap-2 rounded-full bg-primary pl-4 pr-5 text-white shadow-[0_12px_30px_-8px_rgba(254,55,93,0.7)] transition-transform hover:scale-105 cursor-pointer sm:bottom-6 sm:right-6",
-          open && "max-sm:hidden",
+          // Phones: a compact round icon button so it doesn't cover page content or buttons.
+          "fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-60 inline-flex h-12 w-12 items-center justify-center rounded-full bg-primary text-white shadow-[0_12px_30px_-8px_rgba(254,55,93,0.7)] transition-[transform,opacity] hover:scale-105 cursor-pointer",
+          "sm:bottom-6 sm:right-6 sm:h-14 sm:w-auto sm:gap-2 sm:pl-4 sm:pr-5",
+          (open || launcherHiddenOnMobile || typingInPage) && "max-sm:hidden",
         )}
       >
         {open ? <X className="h-6 w-6" /> : <Sparkles className="h-6 w-6" />}
-        <span className="text-sm font-semibold">{open ? "Close" : "Ask Nutsumo"}</span>
+        <span className="hidden text-sm font-semibold sm:inline">{open ? "Close" : "Ask Nutsumo"}</span>
       </button>
     </>
   );

@@ -70,16 +70,17 @@ export const nextFetch = async <T = any>(
     const json = await res.json();
 
     if (!res.ok) {
-      const isAuthError = res.status === 401 || res.status === 403;
-      const isBlocked =
-        res.status === 403 ||
-        Boolean(
-          json?.message &&
-          typeof json.message === "string" &&
-          json.message.toLowerCase().includes("blocked"),
-        );
+      const isBlocked = Boolean(
+        json?.message &&
+        typeof json.message === "string" &&
+        json.message.toLowerCase().includes("blocked"),
+      );
+      // Only an invalid/expired token (401) or a blocked account ends the session.
+      // Other 403s (e.g. "Your account is not active" on one action) are permission
+      // errors: keep the user signed in so they see the message and keep their work.
+      const endsSession = res.status === 401 || isBlocked;
 
-      if (isAuthError) {
+      if (endsSession) {
         try {
           const cookieStore = await cookies();
           cookieStore.delete("accessToken");

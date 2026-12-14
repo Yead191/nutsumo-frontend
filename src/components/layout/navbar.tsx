@@ -153,12 +153,16 @@ export function Navbar({ user }: NavbarProps) {
         className={cn(
           "fixed top-0 left-0 right-0 z-50 w-full transition-all duration-300",
           isOverHero
-            ? "bg-transparent py-4 sm:py-6 px-4 md:px-6"
+            ? isAtTop
+              ? "bg-transparent py-4 sm:py-6 px-4 md:px-6"
+              : // Scrolling inside the dark hero: a dark glass bar so the logo and
+                // buttons don't sit on top of the hero text.
+                "bg-black/55 py-3 px-4 md:px-6 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.6)]"
             : "navbar-header-glass py-3",
           showBanner && "pt-11!",
         )}
         style={
-          !isOverHero
+          !isOverHero || !isAtTop
             ? {
                 backdropFilter: "blur(20px) saturate(180%)",
                 WebkitBackdropFilter: "blur(20px) saturate(180%)",

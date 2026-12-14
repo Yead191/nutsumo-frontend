@@ -6,7 +6,6 @@ import Link from "next/link";
 import {
   X,
   Upload,
-  MapPin,
   ShieldCheck,
   Loader2,
   Trash2,
@@ -15,6 +14,7 @@ import {
 import { toast } from "sonner";
 import { createJobAction } from "@/helpers/next-fetch/apiActions/jobActions";
 import { getImageUrl } from "@/lib/getImageUrl";
+import { AddressAutocomplete } from "@/components/ui/address-autocomplete";
 import type { QuoteViewer } from "@/lib/quoteViewer";
 import type { ICategoryItem } from "@/helpers/next-fetch/apiActions/marketplaceActions";
 
@@ -348,17 +348,18 @@ export function DirectQuoteModal({
               <label className="block font-bold text-title mb-1">
                 Location / Address <span className="text-rose-500">*</span>
               </label>
-              <div className="relative">
-                <MapPin className="pointer-events-none h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  required
-                  value={location}
-                  onChange={(e) => setLocation(e.target.value)}
-                  placeholder="e.g. Accra, East Legon"
-                  className="w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 py-2.5 text-base sm:text-sm text-title focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
-                />
-              </div>
+              <AddressAutocomplete
+                icon
+                iconClassName="left-3 text-slate-400"
+                required
+                value={location}
+                onChange={setLocation}
+                onSelect={(place) => {
+                  if (place.postCode) setPostCode((current) => current || place.postCode || "");
+                }}
+                placeholder="e.g. Accra, East Legon"
+                inputClassName="w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 py-2.5 text-base sm:text-sm text-title focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
+              />
             </div>
 
             <div>
