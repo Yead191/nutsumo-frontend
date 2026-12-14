@@ -29,9 +29,9 @@ export function Logo({
         src="/logo.png"
         alt="Nutsumo"
         width={180}
-        height={60}
+        height={40}
         priority
-        className={cn("w-40 h-fit object-cover", heightClasses)}
+        className={cn("w-auto object-contain", heightClasses)}
       />
     </div>
   );

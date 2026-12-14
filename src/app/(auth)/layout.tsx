@@ -41,7 +41,7 @@ export default function AuthLayout({
               src="/logo.png"
               alt="Nutsumo"
               width={180}
-              height={60}
+              height={40}
               priority
               draggable={false}
               className={"w-40 h-fit object-contain"}
