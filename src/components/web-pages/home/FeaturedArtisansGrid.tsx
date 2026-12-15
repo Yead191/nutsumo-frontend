@@ -1,3 +1,4 @@
+import { rateSuffix as rateSuffixFor } from "@/lib/rate-type";
 import Link from "next/link";
 import Image from "next/image";
 import { Star, BadgeCheck, MapPin, ArrowRight, ArrowUpRight } from "lucide-react";
@@ -66,7 +67,7 @@ function ArtisanPhotoCard({ artisan }: { artisan: IArtisanProfileItem }) {
   const rate =
     artisan.startingOffer?.rateAmount || artisan.startingRate || artisan.hourlyRate || 0;
   const rateSuffix =
-    String(artisan.startingOffer?.rateType || "").toUpperCase() === "DAILY" ? "/day" : "/hr";
+    rateSuffixFor(artisan.startingOffer?.rateType);
   const isAvailable = artisan.availabilityStatus !== "Booked";
   const profileUrl = `/job-seeker/${user._id || artisan._id}`;
 

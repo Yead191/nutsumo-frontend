@@ -1,5 +1,6 @@
 "use client";
 
+import { rateSuffix } from "@/lib/rate-type";
 import {
   Wrench,
   Clock,
@@ -79,12 +80,7 @@ export function ArtisanServicesCatalog({
             serviceItem.customName ||
             "Professional Service";
           const rateFormatted = `GH₵ ${serviceItem.rateAmount}`;
-          const rateTypeLabel =
-            serviceItem.rateType?.toLowerCase() === "hourly"
-              ? "/ hr"
-              : serviceItem.rateType?.toLowerCase() === "daily"
-                ? "/ day"
-                : " fixed";
+          const rateTypeLabel = serviceItem.rateType ? rateSuffix(serviceItem.rateType) : " fixed";
 
           return (
             <div

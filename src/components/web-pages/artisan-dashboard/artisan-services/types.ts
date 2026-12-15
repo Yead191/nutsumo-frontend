@@ -1,3 +1,5 @@
+import type { RateTypeKey } from "@/lib/rate-type";
+
 export interface ArtisanServiceItem {
   _id?: string;
   category: string;
@@ -6,7 +8,7 @@ export interface ArtisanServiceItem {
   serviceName: string;
   source?: "CATALOG" | "CUSTOM";
   reviewStatus?: "APPROVED" | "PENDING_REVIEW" | "REJECTED";
-  rateType: "hourly" | "daily";
+  rateType: RateTypeKey;
   rate: number;
   description?: string;
   catalogDescription?: string;
@@ -20,7 +22,7 @@ export type AddServiceInput =
       mode: "catalog";
       selectedService: CatalogServiceItem;
       rateAmount: number;
-      rateType: "hourly" | "daily";
+      rateType: RateTypeKey;
       description: string;
     }
   | {
@@ -30,7 +32,7 @@ export type AddServiceInput =
       proposedCategory?: string;
       customName: string;
       rateAmount: number;
-      rateType: "hourly" | "daily";
+      rateType: RateTypeKey;
       description: string;
     };
 

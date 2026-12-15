@@ -1,5 +1,6 @@
 "use client";
 
+import { rateSuffix } from "@/lib/rate-type";
 import Image from "next/image";
 import Link from "next/link";
 import { Star, BadgeCheck, MapPin, Briefcase } from "lucide-react";
@@ -44,13 +45,7 @@ export function ServiceArtisanCard({
     artisan.startingRate ||
     artisan.hourlyRate ||
     0;
-  const rateType = customRate?.type
-    ? customRate.type.toLowerCase() === "hourly"
-      ? "/hr"
-      : customRate.type.toLowerCase() === "daily"
-        ? "/day"
-        : " fixed"
-    : "/hr";
+  const rateType = rateSuffix(customRate?.type);
 
   const initials = (user.name || displayName || "A")
     .split(" ")

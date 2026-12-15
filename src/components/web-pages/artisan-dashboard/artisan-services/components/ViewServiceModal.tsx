@@ -1,5 +1,6 @@
 "use client";
 
+import { rateSuffix } from "@/lib/rate-type";
 import React from "react";
 import { X, Tag, Check, Sparkles, Info, Trash2, Edit3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -58,7 +59,7 @@ export function ViewServiceModal({
               <span className="font-display text-2xl font-black text-title">
                 GH₵{service.rate}
                 <span className="text-xs font-semibold text-muted">
-                  /{service.rateType === "hourly" ? "hr" : "day"}
+                  {rateSuffix(service.rateType)}
                 </span>
               </span>
             </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { toApiRateType, type RateTypeKey } from "@/lib/rate-type";
 import React, { useMemo, useState, useTransition } from "react";
 import { Plus, Search, X, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -94,7 +95,7 @@ export function ArtisanServicesManager({
           ? {
               service: data.selectedService._id,
               rateAmount: data.rateAmount,
-              rateType: data.rateType === "daily" ? "DAILY" : "HOURLY",
+              rateType: toApiRateType(data.rateType),
               description: data.description,
             }
           : {
@@ -102,7 +103,7 @@ export function ArtisanServicesManager({
               proposedCategory: data.categoryId ? undefined : data.proposedCategory,
               customName: data.customName,
               rateAmount: data.rateAmount,
-              rateType: data.rateType === "daily" ? "DAILY" : "HOURLY",
+              rateType: toApiRateType(data.rateType),
               description: data.description,
             },
       );
@@ -126,7 +127,7 @@ export function ArtisanServicesManager({
   const handleSaveEdit = (data: {
     service: ArtisanServiceItem;
     rateAmount: number;
-    rateType: "hourly" | "daily";
+    rateType: RateTypeKey;
     description: string;
     isActive: boolean;
     customName?: string;
@@ -143,7 +144,7 @@ export function ArtisanServicesManager({
         customName:
           service.source === "CUSTOM" ? data.customName : undefined,
         rateAmount,
-        rateType: rateType === "daily" ? "DAILY" : "HOURLY",
+        rateType: toApiRateType(rateType),
         description,
         isActive,
       });

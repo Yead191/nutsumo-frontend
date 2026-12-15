@@ -1,5 +1,6 @@
 "use client";
 
+import { rateUnit } from "@/lib/rate-type";
 import React from "react";
 import { Eye, Pencil, Trash2 } from "lucide-react";
 import type { ArtisanServiceItem } from "../types";
@@ -19,7 +20,7 @@ export function ServiceCard({
 }: ServiceCardProps) {
   const live = service.isActive !== false;
   const custom = service.source === "CUSTOM";
-  const unit = service.rateType === "hourly" ? "hour" : "day";
+  const unit = rateUnit(service.rateType);
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-[24px] border border-line/80 bg-white shadow-2xs transition duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md">

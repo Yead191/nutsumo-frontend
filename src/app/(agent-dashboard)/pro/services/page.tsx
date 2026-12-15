@@ -1,3 +1,4 @@
+import { asRateType } from "@/lib/rate-type";
 import type { Metadata } from "next";
 import { ArtisanServicesManager } from "@/components/web-pages/artisan-services-manager";
 import {
@@ -46,10 +47,6 @@ interface ProfileServiceRecord {
   rateType?: string;
   rate?: number;
   description?: string;
-}
-
-function asRateType(value?: string): "hourly" | "daily" {
-  return value?.toLowerCase() === "daily" ? "daily" : "hourly";
 }
 
 function categoryId(category?: ServiceCategoryRef | string) {

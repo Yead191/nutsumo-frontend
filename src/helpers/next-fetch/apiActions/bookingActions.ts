@@ -51,7 +51,7 @@ export interface IBookingUser {
 export interface IBookingQuotation {
   _id: string;
   proposedAmount: number;
-  rateType: "HOURLY" | "DAILY" | "FIXED";
+  rateType: "HOURLY" | "DAILY" | "WEEKLY" | "MONTHLY" | "FIXED";
   estimatedDuration?: string;
   message?: string;
 }
@@ -64,7 +64,7 @@ export interface IBookingItem {
   customer: IBookingUser;
   artisan: IBookingUser;
   totalAmount: number;
-  rateType: "HOURLY" | "DAILY" | "FIXED";
+  rateType: "HOURLY" | "DAILY" | "WEEKLY" | "MONTHLY" | "FIXED";
   status: BookingStatus;
   paymentStatus: BookingPaymentStatus;
   /** Legacy only: VAT on old paid-out bookings (0 for new ones). Show only when > 0. */

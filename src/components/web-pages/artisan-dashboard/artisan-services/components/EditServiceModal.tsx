@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { TextField, TextArea } from "@/components/ui/field";
 import { toast } from "sonner";
 import type { ArtisanServiceItem } from "../types";
+import { RateTypePicker } from "./RateTypePicker";
+import type { RateTypeKey } from "@/lib/rate-type";
 
 interface EditServiceModalProps {
   service: ArtisanServiceItem | null;
@@ -14,7 +16,7 @@ interface EditServiceModalProps {
   onSave: (data: {
     service: ArtisanServiceItem;
     rateAmount: number;
-    rateType: "hourly" | "daily";
+    rateType: RateTypeKey;
     description: string;
     isActive: boolean;
     customName?: string;
@@ -33,7 +35,7 @@ function EditServiceForm({
   onSave: EditServiceModalProps["onSave"];
   isSaving: boolean;
 }) {
-  const [editRateType, setEditRateType] = useState<"hourly" | "daily">(
+  const [editRateType, setEditRateType] = useState<RateTypeKey>(
     service.rateType || "hourly",
   );
   const [editRateAmount, setEditRateAmount] = useState<number>(service.rate || 75);
@@ -107,35 +109,12 @@ function EditServiceForm({
             </div>
 
             {/* Rate Type and Amount */}
-            <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-4">
               <div>
                 <label className="text-xs font-bold text-title block mb-1.5">
                   Rate Type
                 </label>
-                <div className="grid grid-cols-2 rounded-xl bg-slate-100 p-1 border border-line">
-                  <button
-                    type="button"
-                    onClick={() => setEditRateType("hourly")}
-                    className={`rounded-lg py-1.5 text-xs font-bold transition ${
-                      editRateType === "hourly"
-                        ? "bg-white text-primary shadow-2xs"
-                        : "text-muted hover:text-title"
-                    }`}
-                  >
-                    Hourly
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setEditRateType("daily")}
-                    className={`rounded-lg py-1.5 text-xs font-bold transition ${
-                      editRateType === "daily"
-                        ? "bg-white text-primary shadow-2xs"
-                        : "text-muted hover:text-title"
-                    }`}
-                  >
-                    Daily
-                  </button>
-                </div>
+                <RateTypePicker value={editRateType} onChange={setEditRateType} />
               </div>
 
               <div>

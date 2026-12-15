@@ -1,6 +1,7 @@
 "use server";
 
 import { nextFetch } from "../core/NextFetch";
+import type { ApiRateType } from "@/lib/rate-type";
 import { revalidateTags } from "../core/revalidateTags";
 import { revalidatePath } from "next/cache";
 
@@ -224,7 +225,7 @@ export async function addArtisanService(payload: {
   customName?: string;
   proposedCategory?: string;
   rateAmount: number;
-  rateType: "HOURLY" | "DAILY";
+  rateType: ApiRateType;
   description?: string;
   isActive?: boolean;
 }) {
@@ -249,7 +250,7 @@ export async function updateArtisanService(
   payload: {
     customName?: string;
     rateAmount?: number;
-    rateType?: "HOURLY" | "DAILY";
+    rateType?: ApiRateType;
     description?: string;
     isActive?: boolean;
   },

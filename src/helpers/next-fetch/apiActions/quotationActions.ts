@@ -5,7 +5,7 @@ import { revalidateTags } from "../core/revalidateTags";
 import { revalidatePath } from "next/cache";
 
 export type QuotationStatus = "PENDING" | "ACCEPTED" | "REJECTED" | "WITHDRAWN";
-export type RateType = "FIXED" | "HOURLY" | "DAILY";
+export type RateType = "FIXED" | "HOURLY" | "DAILY" | "WEEKLY" | "MONTHLY";
 
 export interface IQuotationArtisanProfile {
   businessName?: string;

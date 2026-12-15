@@ -11,6 +11,8 @@ import {
   getServiceCategories,
 } from "@/helpers/next-fetch/apiActions/artisanActions";
 import type { AddServiceInput, CatalogServiceItem } from "../types";
+import { RateTypePicker } from "./RateTypePicker";
+import type { RateTypeKey } from "@/lib/rate-type";
 
 interface CategoryOption {
   _id: string;
@@ -37,19 +39,20 @@ export function AddServiceModal({
   const [isCatalogLoading, setIsCatalogLoading] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [selectedService, setSelectedService] = useState<CatalogServiceItem | null>(null);
-  const [addRateType, setAddRateType] = useState<"hourly" | "daily">("hourly");
+  const [addRateType, setAddRateType] = useState<RateTypeKey>("hourly");
   const [addRateAmount, setAddRateAmount] = useState<number>(75);
   const [addDescription, setAddDescription] = useState("");
   const [mode, setMode] = useState<"catalog" | "custom">("catalog");
   const [categories, setCategories] = useState<CategoryOption[]>([]);
   const [categoryId, setCategoryId] = useState("");
+  const [catalogCategory, setCatalogCategory] = useState("");
   const [customCategoryName, setCustomCategoryName] = useState("");
   const [customName, setCustomName] = useState("");
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   const fetchCatalogServices = useCallback(
-    async (page: number, search: string, append = false) => {
+    async (page: number, search: string, category: string, append = false) => {
       if (page === 1) {
         setIsCatalogLoading(true);
       } else {
@@ -61,13 +64,18 @@ export function AddServiceModal({
           page,
           limit: 10,
           searchTerm: search.trim() || undefined,
+          category: category || undefined,
         });
 
         if (res?.success && res.data) {
+          const list = (res.data as CatalogServiceItem[]).filter((item) => item?._id);
           if (append) {
-            setCatalogServices((prev) => [...prev, ...res.data]);
+            setCatalogServices((prev) => {
+              const seen = new Set(prev.map((item) => item._id));
+              return [...prev, ...list.filter((item) => !seen.has(item._id))];
+            });
           } else {
-            setCatalogServices(res.data);
+            setCatalogServices(list);
           }
           if (res.pagination) {
             setCatalogTotalPages(res.pagination.totalPage || 1);
@@ -87,15 +95,15 @@ export function AddServiceModal({
   useEffect(() => {
     if (!isOpen || mode !== "catalog") return;
     const timer = setTimeout(() => {
-      fetchCatalogServices(1, catalogSearch, false);
+      fetchCatalogServices(1, catalogSearch, catalogCategory, false);
     }, catalogSearch ? 300 : 0);
     return () => clearTimeout(timer);
-  }, [catalogSearch, isOpen, mode, fetchCatalogServices]);
+  }, [catalogSearch, catalogCategory, isOpen, mode, fetchCatalogServices]);
 
   useEffect(() => {
-    if (!isOpen || mode !== "custom" || categories.length > 0) return;
+    if (!isOpen || categories.length > 0) return;
     let cancelled = false;
-    getServiceCategories({ limit: 100 }).then((res) => {
+    getServiceCategories({ limit: 500 }).then((res) => {
       if (cancelled) return;
       const list = Array.isArray(res.data) ? res.data : [];
       setCategories(
@@ -107,7 +115,7 @@ export function AddServiceModal({
     return () => {
       cancelled = true;
     };
-  }, [isOpen, mode, categories.length]);
+  }, [isOpen, categories.length]);
 
   const handleScroll = () => {
     const el = scrollContainerRef.current;
@@ -116,7 +124,7 @@ export function AddServiceModal({
     const { scrollTop, scrollHeight, clientHeight } = el;
     if (scrollHeight - scrollTop <= clientHeight + 30) {
       if (catalogPage < catalogTotalPages && !isLoadingMore && !isCatalogLoading) {
-        fetchCatalogServices(catalogPage + 1, catalogSearch, true);
+        fetchCatalogServices(catalogPage + 1, catalogSearch, catalogCategory, true);
       }
     }
   };
@@ -296,13 +304,26 @@ export function AddServiceModal({
                 <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted animate-spin" />
               )}
             </div>
+            <select
+              aria-label="Filter by category"
+              value={catalogCategory}
+              onChange={(e) => setCatalogCategory(e.target.value)}
+              className="mt-2 w-full rounded-xl border border-line bg-white px-3 py-2.5 text-xs text-title"
+            >
+              <option value="">All categories ({categories.length || "…"})</option>
+              {categories.map((category) => (
+                <option key={category._id} value={category._id}>
+                  {category.name}
+                </option>
+              ))}
+            </select>
           </div>
 
           {/* Suggestions List with Infinite Scroll */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label className="text-xs font-bold text-title">
-                Available Services ({catalogServices.length})
+                Available Services
               </label>
               <span className="text-[11px] text-muted">
                 Scroll down for more suggestions
@@ -339,9 +360,9 @@ export function AddServiceModal({
                 catalogServices.map((service) => {
                   const isSelected = selectedService?._id === service._id;
                   const catName =
-                    typeof service.category === "object"
+                    (service.category && typeof service.category === "object"
                       ? service.category.name
-                      : "General Service";
+                      : null) || "General Service";
 
                   return (
                     <div
@@ -405,35 +426,15 @@ export function AddServiceModal({
           )}
 
           {/* Rate Type and Amount */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="space-y-4">
             <div>
               <label className="text-xs font-bold text-title block mb-1.5">
                 2. Rate Type
               </label>
-              <div className="grid grid-cols-2 rounded-xl bg-slate-100 p-1 border border-line">
-                <button
-                  type="button"
-                  onClick={() => setAddRateType("hourly")}
-                  className={`rounded-lg py-1.5 text-xs font-bold transition ${
-                    addRateType === "hourly"
-                      ? "bg-white text-primary shadow-2xs"
-                      : "text-muted hover:text-title"
-                  }`}
-                >
-                  Hourly
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setAddRateType("daily")}
-                  className={`rounded-lg py-1.5 text-xs font-bold transition ${
-                    addRateType === "daily"
-                      ? "bg-white text-primary shadow-2xs"
-                      : "text-muted hover:text-title"
-                  }`}
-                >
-                  Daily
-                </button>
-              </div>
+              <RateTypePicker value={addRateType} onChange={setAddRateType} />
+              <p className="mt-1.5 text-[11px] text-muted">
+                Choose Weekly or Monthly for ongoing work, or Fixed for one set price.
+              </p>
             </div>
 
             <div>

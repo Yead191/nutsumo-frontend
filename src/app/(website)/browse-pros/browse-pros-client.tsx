@@ -1,5 +1,6 @@
 "use client";
 
+import { rateSuffix as rateSuffixFor } from "@/lib/rate-type";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import Image from "next/image";
@@ -973,7 +974,7 @@ function ArtisanCard({
   const matched = artisan.matchedOffering;
   const price = matched?.rateAmount ? matched : artisan.startingOffer;
   const rateAmount = price?.rateAmount || artisan.startingRate || artisan.hourlyRate || 0;
-  const rateSuffix = String(price?.rateType || "").toUpperCase() === "DAILY" ? "/day" : "/hr";
+  const rateSuffix = rateSuffixFor(price?.rateType);
   const initials = displayName
     .split(" ")
     .filter(Boolean)
