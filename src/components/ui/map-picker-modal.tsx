@@ -96,7 +96,7 @@ export function MapPickerModal({
         .finally(() => {
           if (!ctrl.signal.aborted) setLooking(false);
         });
-    }, 400);
+    }, 800);
     return () => {
       clearTimeout(t);
       ctrl.abort();

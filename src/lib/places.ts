@@ -1,8 +1,9 @@
 /**
  * Address autocomplete.
  *
- * Uses Google Places (New) when NEXT_PUBLIC_GOOGLE_MAPS_API_KEY is set, otherwise the free
- * Photon geocoder (OpenStreetMap data, no key). Results are limited to Ghana.
+ * Uses Google Places (New) when NEXT_PUBLIC_GOOGLE_MAPS_API_KEY is set, otherwise free
+ * OpenStreetMap geocoders with no key: Photon first, then Nominatim when Photon is
+ * slow or down. Results are limited to Ghana.
  */
 
 export interface PlaceSuggestion {
@@ -35,7 +36,31 @@ function sessionToken() {
   return session;
 }
 
-const uniq = (parts: (string | undefined)[]) => {
+// Browsers identify the site to Nominatim themselves (Referer), as its policy asks.
+const OSM_HEADERS: Record<string, string> = {};
+
+/** fetch that gives up after `ms`, and still honours the caller's signal. */
+async function timedFetch(url: string, ms: number, signal?: AbortSignal, init: RequestInit = {}) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  const onAbort = () => ctrl.abort();
+  signal?.addEventListener("abort", onAbort);
+  try {
+    return await fetch(url, { ...init, signal: ctrl.signal });
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", onAbort);
+  }
+}
+
+// When Photon fails, skip it for a while instead of waiting on it at every keystroke.
+let photonDownUntil = 0;
+const photonUp = () => Date.now() > photonDownUntil;
+const markPhotonDown = () => {
+  photonDownUntil = Date.now() + 5 * 60_000;
+};
+
+const uniq = (parts: (string | null | undefined)[]) => {
   const out: string[] = [];
   for (const p of parts) {
     const v = p?.trim();
@@ -62,7 +87,7 @@ async function photon(query: string, signal?: AbortSignal): Promise<PlaceSuggest
   const url =
     `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=8&lang=en` +
     `&bbox=${GHANA_BBOX}&lat=${BIAS.lat}&lon=${BIAS.lng}`;
-  const res = await fetch(url, { signal });
+  const res = await timedFetch(url, 4000, signal);
   if (!res.ok) throw new Error(`Photon ${res.status}`);
   const data = (await res.json()) as {
     features?: { properties: PhotonProps; geometry: { coordinates: [number, number] } }[];
@@ -95,6 +120,59 @@ async function photon(query: string, signal?: AbortSignal): Promise<PlaceSuggest
     });
   }
   return out.slice(0, 6);
+}
+
+interface NominatimItem {
+  place_id: number;
+  lat: string;
+  lon: string;
+  name?: string;
+  display_name?: string;
+  address?: {
+    house_number?: string;
+    road?: string;
+    neighbourhood?: string;
+    suburb?: string;
+    city_district?: string;
+    city?: string;
+    town?: string;
+    village?: string;
+    county?: string;
+    state?: string;
+    postcode?: string;
+  };
+}
+
+function fromNominatim(item: NominatimItem): PlaceSuggestion | null {
+  const a = item.address ?? {};
+  const street = uniq([a.house_number && a.road ? `${a.house_number} ${a.road}` : a.road])[0];
+  const city = a.city || a.town || a.village || a.county;
+  const parts = uniq([item.name, street, a.neighbourhood, a.suburb, a.city_district, city]);
+  if (!parts.length) return null;
+  return {
+    id: `n${item.place_id}`,
+    title: parts[0],
+    subtitle: parts.slice(1).join(", "),
+    label: parts.join(", "),
+    street,
+    city,
+    postCode: a.postcode,
+    latitude: Number(item.lat),
+    longitude: Number(item.lon),
+  };
+}
+
+async function nominatimSearch(query: string, signal?: AbortSignal): Promise<PlaceSuggestion[]> {
+  const url =
+    `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&accept-language=en` +
+    `&countrycodes=${COUNTRY}&q=${encodeURIComponent(query)}`;
+  const res = await timedFetch(url, 8000, signal, { headers: OSM_HEADERS });
+  if (!res.ok) throw new Error(`Nominatim ${res.status}`);
+  const data = (await res.json()) as NominatimItem[];
+  const seen = new Set<string>();
+  return data
+    .map(fromNominatim)
+    .filter((p): p is PlaceSuggestion => !!p && !seen.has(p.label.toLowerCase()) && !!seen.add(p.label.toLowerCase()));
 }
 
 async function google(query: string, signal?: AbortSignal): Promise<PlaceSuggestion[]> {
@@ -150,7 +228,15 @@ export async function searchPlaces(query: string, signal?: AbortSignal): Promise
       // Key missing an API or over quota: fall back to the free geocoder.
     }
   }
-  return photon(q, signal);
+  if (photonUp()) {
+    try {
+      return await photon(q, signal);
+    } catch (e) {
+      if (signal?.aborted) throw e;
+      markPhotonDown();
+    }
+  }
+  return nominatimSearch(q, signal);
 }
 
 /** Fills in coordinates for a Google suggestion. Photon suggestions already have them. */
@@ -180,7 +266,7 @@ export async function resolvePlace(place: PlaceSuggestion): Promise<PlaceSuggest
   }
 }
 
-/** Nearest address for a map point (free Photon reverse geocoder). Falls back to coordinates. */
+/** Nearest address for a map point. Tries several free sources; falls back to coordinates. */
 export async function reversePlace(latitude: number, longitude: number, signal?: AbortSignal): Promise<PlaceSuggestion> {
   const fallback: PlaceSuggestion = {
     id: `${latitude},${longitude}`,
@@ -190,26 +276,59 @@ export async function reversePlace(latitude: number, longitude: number, signal?:
     latitude,
     longitude,
   };
-  try {
-    const res = await fetch(`https://photon.komoot.io/reverse?lat=${latitude}&lon=${longitude}&lang=en&limit=1`, { signal });
-    if (!res.ok) return fallback;
-    const data = (await res.json()) as { features?: { properties: PhotonProps }[] };
-    const p = data.features?.[0]?.properties;
-    if (!p) return fallback;
-    const street = uniq([p.housenumber && p.street ? `${p.housenumber} ${p.street}` : p.street])[0];
-    const parts = uniq([p.name, street, p.district, p.locality, p.city]);
-    if (!parts.length) return fallback;
-    return {
-      ...fallback,
-      title: parts[0],
-      subtitle: parts.slice(1).join(", "),
-      label: parts.join(", "),
-      street,
-      city: p.city || p.locality || p.county,
-      postCode: p.postcode,
-    };
-  } catch (e) {
-    if ((e as Error)?.name === "AbortError") throw e;
-    return fallback;
+  const sources: (() => Promise<Omit<PlaceSuggestion, "id" | "latitude" | "longitude"> | null>)[] = [
+    // 1. OpenStreetMap Nominatim: street, area and Ghana post code.
+    async () => {
+      const res = await timedFetch(
+        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=en&lat=${latitude}&lon=${longitude}`,
+        8000,
+        signal,
+        { headers: OSM_HEADERS },
+      );
+      if (!res.ok) return null;
+      return fromNominatim((await res.json()) as NominatimItem);
+    },
+    // 2. Photon, unless it has been failing.
+    async () => {
+      if (!photonUp()) return null;
+      try {
+        const res = await timedFetch(`https://photon.komoot.io/reverse?lat=${latitude}&lon=${longitude}&lang=en&limit=1`, 4000, signal);
+        if (!res.ok) return null;
+        const data = (await res.json()) as { features?: { properties: PhotonProps }[] };
+        const p = data.features?.[0]?.properties;
+        if (!p) return null;
+        const street = uniq([p.housenumber && p.street ? `${p.housenumber} ${p.street}` : p.street])[0];
+        const parts = uniq([p.name, street, p.district, p.locality, p.city]);
+        if (!parts.length) return null;
+        return { title: parts[0], subtitle: parts.slice(1).join(", "), label: parts.join(", "), street, city: p.city || p.locality || p.county, postCode: p.postcode };
+      } catch (e) {
+        if (!signal?.aborted) markPhotonDown();
+        throw e;
+      }
+    },
+    // 3. BigDataCloud: area and city only, but very reliable.
+    async () => {
+      const res = await timedFetch(
+        `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`,
+        6000,
+        signal,
+      );
+      if (!res.ok) return null;
+      const d = (await res.json()) as { locality?: string; city?: string; principalSubdivision?: string };
+      const parts = uniq([d.locality, d.city]);
+      if (!parts.length) return null;
+      return { title: parts[0], subtitle: uniq([...parts.slice(1), d.principalSubdivision]).join(", "), label: parts.join(", "), city: d.city };
+    },
+  ];
+  for (const source of sources) {
+    if (signal?.aborted) throw Object.assign(new Error("Aborted"), { name: "AbortError" });
+    try {
+      const found = await source();
+      if (found) return { ...fallback, ...found };
+    } catch {
+      // Try the next source.
+    }
   }
+  if (signal?.aborted) throw Object.assign(new Error("Aborted"), { name: "AbortError" });
+  return fallback;
 }

@@ -73,7 +73,7 @@ export function AddressAutocomplete({
         .finally(() => {
           if (!ctrl.signal.aborted) setLoading(false);
         });
-    }, 300);
+    }, 600);
     return () => {
       clearTimeout(t);
       ctrl.abort();
