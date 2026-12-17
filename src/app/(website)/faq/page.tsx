@@ -220,9 +220,14 @@ export default function FaqPage() {
                   <span className="text-copy"><span className="font-semibold text-title">Ghana Card verified</span> workers and professionals.</span>
                 </li>
               </ul>
-              <Link href="/how-it-works" className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-title underline-offset-4 hover:underline">
-                How Nutsumo works <ArrowRight className="h-4 w-4" />
-              </Link>
+              <div className="mt-5 flex flex-col items-start gap-2.5">
+                <Link href="/how-it-works" className="inline-flex items-center gap-1.5 text-sm font-semibold text-title underline-offset-4 hover:underline">
+                  How Nutsumo works <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link href="/safety" className="inline-flex items-center gap-1.5 text-sm font-semibold text-title underline-offset-4 hover:underline">
+                  <ShieldCheck className="h-4 w-4 text-emerald-600" /> Safety Centre <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
             </div>
           </aside>
         </div>

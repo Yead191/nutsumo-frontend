@@ -1,5 +1,6 @@
 "use client";
 
+import { SafetyReminder } from "@/components/safety/safety-notice";
 import { useState } from "react";
 import Link from "next/link";
 import {
@@ -228,6 +229,13 @@ export function QuoteDetail({
             </div>
           ) : null}
         </div>
+
+        {canHire && !hiredId && !closed && !jobClosed ? (
+          <SafetyReminder
+            className="mx-5 mb-4 sm:mx-6"
+            text="Accept and pay inside Nutsumo to keep escrow, refunds and dispute help. Never pay a pro directly."
+          />
+        ) : null}
 
         <div className="flex flex-wrap items-center gap-2 border-t border-line/70 px-5 py-4 sm:px-6">
           <Button href={`/account/messages?dm=${quote.proId}`} size="sm" variant="ghost">

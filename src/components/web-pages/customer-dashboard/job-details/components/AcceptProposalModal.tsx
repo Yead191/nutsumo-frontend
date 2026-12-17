@@ -6,6 +6,7 @@ import { CheckCircle2, ShieldCheck, X, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { getImageUrl } from "@/lib/getImageUrl";
 import type { IQuotationItem } from "@/helpers/next-fetch/apiActions/quotationActions";
+import { SafetyReminder } from "@/components/safety/safety-notice";
 import { acceptQuotationAction } from "@/helpers/next-fetch/apiActions/quotationActions";
 
 interface AcceptProposalModalProps {
@@ -170,6 +171,11 @@ export function AcceptProposalModal({
             <li>Funds are released to the professional only after you inspect and approve completion.</li>
           </ul>
         </div>
+
+        <SafetyReminder
+          className="mb-4"
+          text="Accept and pay inside Nutsumo to keep escrow, refunds and dispute help. Never pay a pro directly."
+        />
 
         {/* ACTIONS */}
         <div className="flex flex-col-reverse gap-2.5 *:justify-center sm:flex-row sm:items-center sm:justify-end sm:gap-3">

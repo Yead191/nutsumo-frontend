@@ -285,12 +285,20 @@ export default function ContactPage() {
               <p className="text-sm text-copy">Most questions about escrow, fees and verification are answered in our FAQ.</p>
             </div>
           </div>
-          <Link
-            href="/faq"
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-title px-5 py-3 text-sm font-semibold text-white! hover:bg-black transition-colors"
-          >
-            Visit the help centre <ArrowRight className="h-4 w-4" />
-          </Link>
+          <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
+            <Link
+              href="/safety"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-line bg-white px-5 py-3 text-sm font-semibold text-title hover:border-primary hover:text-primary transition-colors"
+            >
+              Safety Centre
+            </Link>
+            <Link
+              href="/faq"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-title px-5 py-3 text-sm font-semibold text-white! hover:bg-black transition-colors"
+            >
+              Visit the help centre <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
         </div>
       </section>
     </div>

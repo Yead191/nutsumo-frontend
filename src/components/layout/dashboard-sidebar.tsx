@@ -21,6 +21,7 @@ import {
   LayoutDashboard,
   MessageSquare,
   PlusCircle,
+  Repeat,
   ShieldCheck,
   Star,
   UserRound,
@@ -29,6 +30,8 @@ import { cn } from "@/lib/cn";
 
 function getSidebarIcon(label: string) {
   const norm = label.toLowerCase();
+  if (norm.includes("repeat")) return Repeat;
+  if (norm.includes("safety")) return ShieldCheck;
   if (norm.includes("reward")) return Gem;
   if (norm.includes("refer") || norm.includes("invite")) return Gift;
   if (norm.includes("booking")) return CalendarCheck;
@@ -84,6 +87,8 @@ export function DashboardSidebar({
           const active =
             pathname === item.href ||
             (item.href === "/account/bookings" && pathname.startsWith("/account/bookings")) ||
+            (item.href === "/account/recurring" && pathname.startsWith("/account/recurring/")) ||
+            (item.href === "/pro/recurring" && pathname.startsWith("/pro/recurring/")) ||
             (item.href === "/account" && pathname === "/account") ||
             (item.href === "/pro/jobs" && pathname.startsWith("/pro/jobs/")) ||
             (item.href === "/pro/pricing" && pathname.startsWith("/pro/transactions")) ||

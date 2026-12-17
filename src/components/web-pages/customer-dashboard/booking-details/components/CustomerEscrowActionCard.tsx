@@ -25,6 +25,7 @@ import { ConfirmCompletionModal } from "./ConfirmCompletionModal";
 import { RequestRevisionModal } from "./RequestRevisionModal";
 import { DisputeBookingModal } from "./DisputeBookingModal";
 import { ImageLightboxModal } from "@/components/shared/ImageLightboxModal";
+import { SafetyReminder } from "@/components/safety/safety-notice";
 import { getImageUrl } from "@/lib/getImageUrl";
 import { RewardsCheckoutToggle } from "@/components/web-pages/rewards/RewardsCheckoutToggle";
 import type { IRewardPreview } from "@/helpers/next-fetch/apiActions/rewardActions";
@@ -167,6 +168,8 @@ export function CustomerEscrowActionCard({
             </p>
           </div>
         </div>
+
+        <SafetyReminder text="Pay only here: your money is held in escrow until you approve the work. Payments outside Nutsumo aren't protected." />
 
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
           <span className="text-xs text-muted flex items-center gap-1.5 text-center">

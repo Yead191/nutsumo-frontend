@@ -3,6 +3,7 @@ import getProfile from "@/helpers/next-fetch/core/getProfile";
 import { DashboardSidebar } from "@/components/layout/dashboard-sidebar";
 import { NavServer } from "@/components/layout/NavServer";
 import { AssistantWidget } from "@/components/assistant/AssistantWidget";
+import { SafetyNoticeGate } from "@/components/safety/safety-notice";
 
 const items = [
   { href: "/pro", label: "Overview" },
@@ -18,6 +19,7 @@ const items = [
   { href: "/pro/reviews", label: "Reviews" },
   { href: "/pro/referrals", label: "Refer & earn" },
   { href: "/pro/password", label: "Password" },
+  { href: "/safety", label: "Safety Centre" },
 ];
 
 export default async function AgentDashboardLayout({
@@ -47,6 +49,7 @@ export default async function AgentDashboardLayout({
         </div>
       </div>
       <AssistantWidget />
+      <SafetyNoticeGate audience="pro" />
     </div>
   );
 }
