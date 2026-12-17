@@ -36,6 +36,7 @@ export interface IBookingJob {
   service?: any;
   images?: string[];
   preferredDate?: string;
+  recurrence?: import("./recurringActions").IRecurrence | null;
 }
 
 export interface IBookingUser {
@@ -59,6 +60,11 @@ export interface IBookingQuotation {
 export interface IBookingItem {
   _id: string;
   bookingNumber: string;
+  /** Recurring plan this visit belongs to (id, or populated). */
+  recurringPlan?: string | { _id: string } | null;
+  occurrenceNumber?: number | null;
+  scheduledFor?: string | null;
+  paymentSource?: "CHECKOUT" | "AUTO";
   job: IBookingJob;
   quotation?: IBookingQuotation;
   customer: IBookingUser;

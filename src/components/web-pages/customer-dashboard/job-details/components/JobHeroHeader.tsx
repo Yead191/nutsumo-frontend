@@ -8,6 +8,7 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { RepeatsInline } from "@/components/web-pages/recurring/plan-parts";
 import type { IJobItem } from "@/helpers/next-fetch/apiActions/jobActions";
 
 interface JobHeroHeaderProps {
@@ -99,7 +100,7 @@ export function JobHeroHeader({ job, onCancelJob }: JobHeroHeaderProps) {
       {/* METAS BADGES ROW */}
       <div className="flex flex-wrap items-center gap-y-2 gap-x-5 pt-2 text-xs">
         <span className="flex items-center gap-1.5 font-bold text-title">
-          <span className="text-muted font-normal">Est. Budget:</span>
+          <span className="text-muted font-normal">{job.recurrence?.frequency ? "Budget per visit:" : "Est. Budget:"}</span>
           <span className="whitespace-nowrap tabular-nums text-[#FE375D] text-sm">GH₵ {job.budget}</span>
         </span>
 
@@ -113,8 +114,10 @@ export function JobHeroHeader({ job, onCancelJob }: JobHeroHeaderProps) {
 
         <span className="flex items-center gap-1.5 text-muted font-medium">
           <Calendar className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-          <span>Preferred Date: {preferredDateFormatted}</span>
+          <span>{job.recurrence?.frequency ? "First visit" : "Preferred Date"}: {preferredDateFormatted}</span>
         </span>
+
+        <RepeatsInline recurrence={job.recurrence} />
       </div>
     </div>
   );

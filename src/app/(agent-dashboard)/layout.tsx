@@ -14,6 +14,7 @@ const items = [
   { href: "/pro/portfolio", label: "Portfolio Showcase" },
   { href: "/pro/reputation", label: "Reputation & Badges" },
   { href: "/pro/jobs", label: "Jobs & Schedule" },
+  { href: "/pro/recurring", label: "Repeat customers" },
   { href: "/pro/messages", label: "Messages" },
   { href: "/pro/notifications", label: "Notifications" },
   { href: "/pro/reviews", label: "Reviews" },

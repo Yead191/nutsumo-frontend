@@ -1,24 +1,44 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CheckCircle2, ShieldCheck, ArrowRight, Lock, Clock, AlertTriangle } from "lucide-react";
+import { CheckCircle2, ShieldCheck, ArrowRight, Lock, Clock, AlertTriangle, CreditCard } from "lucide-react";
 import { verifyBookingPaymentAction, getBookingDetailsAction } from "@/helpers/next-fetch/apiActions/bookingActions";
+import { verifySavedCardAction } from "@/helpers/next-fetch/apiActions/recurringActions";
+import { CardReturnLink } from "@/components/web-pages/recurring/card-return-link";
 
-export const metadata: Metadata = {
-  title: "Payment Successful · Escrow Deposit Secured · Nutsumo",
-  description: "Your escrow payment has been successfully secured on Nutsumo.",
-};
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ type?: string }>;
+}): Promise<Metadata> {
+  if ((await searchParams).type === "card") {
+    return {
+      title: "Card Saved · Automatic Payments · Nutsumo",
+      description: "Your card is saved for automatic payments on recurring jobs.",
+    };
+  }
+  return {
+    title: "Payment Successful · Escrow Deposit Secured · Nutsumo",
+    description: "Your escrow payment has been successfully secured on Nutsumo.",
+  };
+}
 
 interface PaymentSuccessPageProps {
   searchParams: Promise<{
     bookingId?: string;
     session_id?: string;
+    /** "card": Stripe setup page for automatic payments (recurring plans). */
+    type?: string;
   }>;
 }
 
 export default async function PaymentSuccessPage({
   searchParams,
 }: PaymentSuccessPageProps) {
-  const { bookingId, session_id } = await searchParams;
+  const { bookingId, session_id, type } = await searchParams;
+
+  if (type === "card") {
+    return <CardSavedView sessionId={session_id} />;
+  }
 
   let booking: any = null;
   let errorMsg: string | null = null;
@@ -128,6 +148,58 @@ export default async function PaymentSuccessPage({
             </Link>
           )}
 
+          <Link
+            href="/account"
+            className="w-full sm:w-auto inline-flex items-center justify-center rounded-full border border-line bg-white px-6 py-3 text-xs sm:text-sm font-semibold text-muted hover:text-title hover:border-title transition-colors cursor-pointer"
+          >
+            Dashboard
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+async function CardSavedView({ sessionId }: { sessionId?: string }) {
+  const res = sessionId ? await verifySavedCardAction(sessionId) : null;
+  const ok = Boolean(res?.success);
+  const card = res?.data;
+  const label = card?.last4 ? `${(card.brand || "Card").toUpperCase()} •••• ${card.last4}` : null;
+
+  return (
+    <div className="min-h-[80vh] flex items-center justify-center px-4 pt-28 pb-16 sm:px-6 sm:pb-20 bg-slate-50/50">
+      <div className="w-full max-w-xl rounded-3xl border border-line bg-white p-5 sm:p-10 shadow-xl space-y-6 text-center">
+        <div
+          className={`mx-auto grid h-20 w-20 place-items-center rounded-3xl border shadow-inner ${
+            ok ? "bg-emerald-50 text-emerald-600 border-emerald-100" : "bg-amber-50 text-amber-600 border-amber-100"
+          }`}
+        >
+          {ok ? <CreditCard className="h-10 w-10 stroke-[2.2]" /> : <AlertTriangle className="h-10 w-10 stroke-[2.2]" />}
+        </div>
+
+        <div>
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-title tracking-tight">
+            {ok ? "Card saved for automatic payments" : "We couldn't confirm your card"}
+          </h1>
+          <p className="mt-2 text-xs sm:text-sm text-muted max-w-md mx-auto leading-relaxed">
+            {ok
+              ? `${label ? `${label} is` : "Your card is"} saved securely. Turn on automatic payments on a recurring plan to pay for each visit without lifting a finger.`
+              : res?.message || "The card page didn't finish. Please try saving your card again from your plan."}
+          </p>
+        </div>
+
+        {ok ? (
+          <div className="rounded-2xl bg-emerald-50/70 p-4 border border-emerald-100 text-left flex items-start gap-3">
+            <ShieldCheck className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Your card is charged 2 days before each visit. Payments are held in escrow and only released to your pro
+              after you approve the work.
+            </p>
+          </div>
+        ) : null}
+
+        <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <CardReturnLink />
           <Link
             href="/account"
             className="w-full sm:w-auto inline-flex items-center justify-center rounded-full border border-line bg-white px-6 py-3 text-xs sm:text-sm font-semibold text-muted hover:text-title hover:border-title transition-colors cursor-pointer"

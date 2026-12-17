@@ -22,6 +22,7 @@ import {
   Edit3,
   Maximize2,
   MessageSquare,
+  Repeat,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -54,6 +55,8 @@ import { ReviewCriteriaScores } from "@/components/shared/ReviewCriteriaScores";
 import { CallButtons } from "@/components/call/CallButtons";
 import { ImageLightboxModal } from "@/components/shared/ImageLightboxModal";
 import { ProTripCard } from "@/components/web-pages/live-tracking/ProTripCard";
+import { RecurringVisitLink } from "@/components/web-pages/recurring/plan-parts";
+import { planIdOf, recurrenceText } from "@/lib/recurring";
 
 const TRACKABLE_BOOKING_STATUSES = ["CONFIRMED", "IN_PROGRESS", "REVISION_REQUESTED"];
 
@@ -196,6 +199,9 @@ export function ArtisanJobDetailView({
       })
     : "Flexible timeline";
 
+  const isRecurring = Boolean(job.recurrence?.frequency);
+  const planId = planIdOf(booking?.recurringPlan);
+
   const handleSubmitProposal = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -327,9 +333,14 @@ export function ArtisanJobDetailView({
                 {job.location}
                 {job.postCode ? <span className="text-muted"> · {job.postCode}</span> : null}
               </InfoTile>
-              <InfoTile icon={<Calendar className="h-4 w-4" />} label="Needed by">
+              <InfoTile icon={<Calendar className="h-4 w-4" />} label={isRecurring ? "First visit" : "Needed by"}>
                 {formattedDate}
               </InfoTile>
+              {isRecurring ? (
+                <InfoTile icon={<Repeat className="h-4 w-4" />} label="Repeats">
+                  {recurrenceText(job.recurrence)}
+                </InfoTile>
+              ) : null}
               <InfoTile icon={<Clock className="h-4 w-4" />} label="Posted">
                 {job.createdAt
                   ? new Date(job.createdAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })
@@ -337,6 +348,15 @@ export function ArtisanJobDetailView({
               </InfoTile>
             </dl>
           </section>
+
+          {booking && planId ? (
+            <RecurringVisitLink
+              isPro
+              planId={planId}
+              occurrenceNumber={booking.occurrenceNumber}
+              scheduledFor={booking.scheduledFor}
+            />
+          ) : null}
 
           {booking ? <BookingStageTimeline booking={booking} audience="pro" /> : null}
 
@@ -669,7 +689,7 @@ export function ArtisanJobDetailView({
                 <form onSubmit={handleSaveEdit} className="mt-5 space-y-4">
                   <div>
                     <label className={labelClass}>
-                      Proposed price <span className="text-rose-500">*</span>
+                      {isRecurring ? "Proposed price per visit" : "Proposed price"} <span className="text-rose-500">*</span>
                     </label>
                     <div className="relative">
                       <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted">GH₵</span>
@@ -795,7 +815,9 @@ export function ArtisanJobDetailView({
           {/* SEND A PROPOSAL */}
           {!existingQuotation && !booking && job.status === "OPEN" ? (
             <section className="rounded-3xl border border-line bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.35)] sm:p-6">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted">Client&apos;s budget</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+                {isRecurring ? "Client\u2019s budget per visit" : "Client\u2019s budget"}
+              </p>
               <p className="mt-1 font-display text-3xl font-bold tracking-tight text-title tabular-nums">
                 {job.budget ? `GH₵${job.budget.toLocaleString()}` : "Open to quotes"}
               </p>
@@ -803,7 +825,7 @@ export function ArtisanJobDetailView({
               <form onSubmit={handleSubmitProposal} className="mt-5 space-y-4 border-t border-line pt-5">
                 <div>
                   <label className={labelClass}>
-                    Your price <span className="text-rose-500">*</span>
+                    {isRecurring ? "Your price per visit" : "Your price"} <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
                     <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted">GH₵</span>

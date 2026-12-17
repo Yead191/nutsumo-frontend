@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { RepeatsInline } from "@/components/web-pages/recurring/plan-parts";
 import {
   ArrowLeft,
   Calendar,
@@ -151,8 +152,10 @@ export function JobDetailsView({
 
               <div className="flex items-center gap-1.5">
                 <Calendar className="h-4 w-4 text-muted shrink-0" />
-                <span>Required: {formattedDate}</span>
+                <span>{job.recurrence?.frequency ? "First visit" : "Required"}: {formattedDate}</span>
               </div>
+
+              <RepeatsInline recurrence={job.recurrence} className="text-slate-700" />
 
               {postedDate ? (
                 <div className="flex items-center gap-1.5">
@@ -242,7 +245,7 @@ export function JobDetailsView({
           <div className="rounded-3xl bg-white p-5 sm:p-7 ring-1 ring-slate-200 shadow-[0_18px_40px_-22px_rgba(15,23,42,0.35)] space-y-5">
             <div>
               <span className="block text-[11px] font-bold uppercase tracking-wider text-muted">
-                Client Target Budget
+                {job.recurrence?.frequency ? "Client Budget per Visit" : "Client Target Budget"}
               </span>
               <div className="font-display text-3xl sm:text-4xl font-semibold tabular-nums text-title mt-1 wrap-break-word">
                 {job.budget ? `GH₵ ${job.budget.toLocaleString()}` : "Open / Quote"}

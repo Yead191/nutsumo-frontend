@@ -50,6 +50,9 @@ export interface IJobItem {
   selectedQuotation?: string;
   selectedArtisan?: string;
   quotationsCount?: number;
+  /** Set when the job was posted as recurring. */
+  recurrence?: import("./recurringActions").IRecurrence | null;
+  recurringPlan?: string | { _id: string } | null;
   createdAt: string;
   updatedAt?: string;
 }

@@ -28,6 +28,14 @@ export function proxy(request: NextRequest) {
       loginUrl.searchParams.set("redirect", `${pathname}${search}`);
       return NextResponse.redirect(loginUrl);
     }
+
+    // Recurring-plan links are shared by both sides (notifications use the
+    // customer path): send pros to the same plan in their dashboard.
+    if (role === "ARTISAN" && pathname.startsWith("/account/recurring")) {
+      const proUrl = new URL(pathname.replace(/^\/account\/recurring/, "/pro/recurring"), request.url);
+      proUrl.search = search;
+      return NextResponse.redirect(proUrl);
+    }
   }
 
   return NextResponse.next();

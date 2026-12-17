@@ -7,6 +7,7 @@ import { SafetyNoticeGate } from "@/components/safety/safety-notice";
 
 const items = [
   { href: "/account/bookings", label: "My Bookings" },
+  { href: "/account/recurring", label: "Repeat bookings" },
   { href: "/account", label: "Service Requests" },
   { href: "/account/post-job", label: "Post a request" },
   { href: "/account/messages", label: "Messages" },

@@ -24,6 +24,15 @@ import { PhotoUploader } from "./components/PhotoUploader";
 import { CategorySelector } from "./components/CategorySelector";
 import type { PostJobWizardProps, PostJobFormData } from "./types";
 import { createJobAction } from "@/helpers/next-fetch/apiActions/jobActions";
+import {
+  AutoPayRow,
+  DateInput,
+  ONE_TIME,
+  RepeatPicker,
+  scheduleFields,
+  type RepeatValue,
+} from "@/components/web-pages/recurring/repeat-fields";
+import { atNine, longDate, scheduleText } from "@/lib/recurring";
 
 const STEPS = [
   { id: 1, title: "Job Scope", subtitle: "Category & Details" },
@@ -57,6 +66,12 @@ export function PostJobWizard({
     images: [],
   });
 
+  // How often: one-time or a recurring job with the same pro.
+  const [repeat, setRepeat] = useState<RepeatValue>(ONE_TIME);
+  const [endDate, setEndDate] = useState("");
+  const [autoPay, setAutoPay] = useState(true);
+  const recurring = repeat.frequency !== "ONCE";
+
   const selectedCategoryObj = categories.find((c) => c._id === formData.category);
   const selectedServiceObj = selectedCategoryObj?.services?.find(
     (s) => s._id === formData.service,
@@ -76,6 +91,14 @@ export function PostJobWizard({
     if (step === 2) {
       if (!formData.location.trim()) {
         toast.error("Please enter the service location or city");
+        return false;
+      }
+      if (recurring && !formData.preferredDate) {
+        toast.error("Pick the date of the first visit.");
+        return false;
+      }
+      if (recurring && endDate && formData.preferredDate && endDate < formData.preferredDate) {
+        toast.error("The end date must be after the first visit.");
         return false;
       }
     }
@@ -134,6 +157,15 @@ export function PostJobWizard({
       }
       if (formData.preferredDate) {
         jobJsonPayload.preferredDate = new Date(formData.preferredDate).toISOString();
+      }
+
+      if (recurring) {
+        jobJsonPayload.recurrence = {
+          ...scheduleFields(repeat),
+          startDate: formData.preferredDate ? atNine(formData.preferredDate) : null,
+          endDate: endDate ? atNine(endDate) : null,
+          autoPay,
+        };
       }
 
       dataPayload.append("data", JSON.stringify(jobJsonPayload));
@@ -413,10 +445,24 @@ export function PostJobWizard({
               />
             </div>
 
-            {/* Preferred Date */}
+            {/* How often */}
             <div>
               <label className="block text-xs font-semibold text-title mb-1.5">
-                Preferred Date / Deadline
+                How often?
+              </label>
+              <RepeatPicker value={repeat} onChange={setRepeat} />
+            </div>
+
+            {/* Preferred Date / first visit */}
+            <div>
+              <label className="block text-xs font-semibold text-title mb-1.5">
+                {recurring ? (
+                  <>
+                    First visit <span className="text-[#FE375D]">*</span>
+                  </>
+                ) : (
+                  "Preferred Date / Deadline"
+                )}
               </label>
               <div className="relative">
                 <Calendar className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
@@ -431,9 +477,25 @@ export function PostJobWizard({
                 />
               </div>
               <p className="text-[11px] text-muted mt-1">
-                Leave blank if your schedule is flexible.
+                {recurring
+                  ? "Later visits follow the schedule you picked above."
+                  : "Leave blank if your schedule is flexible."}
               </p>
             </div>
+
+            {recurring ? (
+              <>
+                <DateInput
+                  label="End date (optional)"
+                  value={endDate}
+                  onChange={setEndDate}
+                  min={formData.preferredDate || new Date().toISOString().split("T")[0]}
+                  clearable
+                  hint="Leave empty to keep going until you stop it."
+                />
+                <AutoPayRow value={autoPay} onChange={setAutoPay} />
+              </>
+            ) : null}
           </div>
         )}
 
@@ -452,7 +514,8 @@ export function PostJobWizard({
             {/* Budget */}
             <div>
               <label className="block text-xs font-semibold text-title mb-1.5">
-                Estimated Budget (GH₵ GHS) <span className="text-[#FE375D]">*</span>
+                {recurring ? "Budget per visit (GH₵ GHS)" : "Estimated Budget (GH₵ GHS)"}{" "}
+                <span className="text-[#FE375D]">*</span>
               </label>
               <div className="relative">
                 <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 font-display text-sm font-bold text-title">
@@ -516,7 +579,7 @@ export function PostJobWizard({
                   </span>
                 </div>
                 <div className="min-w-0 break-words">
-                  <span className="text-muted block">Est. Budget:</span>
+                  <span className="text-muted block">{recurring ? "Budget per visit:" : "Est. Budget:"}</span>
                   <span className="whitespace-nowrap tabular-nums font-display font-bold text-base text-[#FE375D]">
                     GH₵ {formData.budget}
                   </span>
@@ -528,11 +591,27 @@ export function PostJobWizard({
                   </span>
                 </div>
                 <div className="min-w-0 break-words">
-                  <span className="text-muted block">Preferred Date:</span>
+                  <span className="text-muted block">{recurring ? "First visit:" : "Preferred Date:"}</span>
                   <span className="font-semibold text-title">
-                    {formData.preferredDate || "Flexible"}
+                    {formData.preferredDate ? longDate(atNine(formData.preferredDate)) : "Flexible"}
                   </span>
                 </div>
+                <div className="min-w-0 break-words">
+                  <span className="text-muted block">Repeats:</span>
+                  <span className="font-semibold text-title">
+                    {recurring
+                      ? `${scheduleText(repeat)}${endDate ? ` until ${longDate(atNine(endDate))}` : ""}`
+                      : "One-time job"}
+                  </span>
+                </div>
+                {recurring ? (
+                  <div className="min-w-0 break-words">
+                    <span className="text-muted block">Payment:</span>
+                    <span className="font-semibold text-title">
+                      {autoPay ? "Automatic before each visit" : "Pay for each visit"}
+                    </span>
+                  </div>
+                ) : null}
                 <div className="min-w-0 break-words">
                   <span className="text-muted block">Photos:</span>
                   <span className="font-semibold text-title">
