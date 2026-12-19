@@ -14,7 +14,7 @@ export interface IPostJobService {
   _id: string;
   name: string;
   slug?: string;
-  category?: any;
+  category?: { _id: string; name: string } | string | null;
 }
 
 export interface PostJobWizardProps {
@@ -24,15 +24,20 @@ export interface PostJobWizardProps {
   initialDraft?: import("@/lib/job-draft").AssistantJobDraft | null;
 }
 
-export interface PostJobFormData {
-  title: string;
-  description: string;
+/** What kind of work: a catalog service, a category, or the customer's own words. */
+export interface PostJobSelection {
   category: string;
-  /** Display name of the category, kept so the review step can show it even when the category is not in the preloaded list. */
   categoryName?: string;
   service: string;
   serviceName?: string;
   customServiceName: string;
+  /** "Not listed": posted in the customer's own words, without a category. */
+  notListed: boolean;
+}
+
+export interface PostJobFormData extends PostJobSelection {
+  title: string;
+  description: string;
   location: string;
   postCode: string;
   latitude?: number;

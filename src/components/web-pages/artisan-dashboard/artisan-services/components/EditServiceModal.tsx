@@ -8,6 +8,7 @@ import { TextField, TextArea } from "@/components/ui/field";
 import { toast } from "sonner";
 import type { ArtisanServiceItem } from "../types";
 import { RateTypePicker } from "./RateTypePicker";
+import { AiPolishButton } from "@/components/assistant/AiWriteButton";
 import type { RateTypeKey } from "@/lib/rate-type";
 
 interface EditServiceModalProps {
@@ -100,6 +101,7 @@ function EditServiceForm({
                   value={customName}
                   onChange={(e) => setCustomName(e.target.value)}
                   placeholder="Custom service name"
+                  maxLength={80}
                 />
               ) : (
                 <h4 className="font-display text-base font-bold text-title">
@@ -139,9 +141,17 @@ function EditServiceForm({
 
             {/* Scope & Details */}
             <div>
-              <label className="text-xs font-bold text-title block mb-1.5">
-                Scope & Details
-              </label>
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <label className="text-xs font-bold text-title block">
+                  Scope & Details
+                </label>
+                <AiPolishButton
+                  value={editDescription}
+                  onChange={setEditDescription}
+                  field="service description"
+                  context={isCustom ? customName.trim() : service.serviceName || ""}
+                />
+              </div>
               <TextArea
                 rows={3}
                 value={editDescription}

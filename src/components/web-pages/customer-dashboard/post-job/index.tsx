@@ -7,22 +7,17 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
-  CheckCircle2,
-  DollarSign,
   Calendar,
   Sparkles,
   Loader2,
-  Building,
-  Wrench,
-  Layers,
-  ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/cn";
 import { AddressAutocomplete } from "@/components/ui/address-autocomplete";
 import { PhotoUploader } from "./components/PhotoUploader";
 import { CategorySelector } from "./components/CategorySelector";
-import type { PostJobWizardProps, PostJobFormData } from "./types";
+import type { PostJobWizardProps, PostJobFormData, PostJobSelection } from "./types";
+import { AiPillButton, AiPolishButton, useAiWrite } from "@/components/assistant/AiWriteButton";
 import { createJobAction } from "@/helpers/next-fetch/apiActions/jobActions";
 import {
   AutoPayRow,
@@ -32,7 +27,27 @@ import {
   scheduleFields,
   type RepeatValue,
 } from "@/components/web-pages/recurring/repeat-fields";
-import { atNine, longDate, scheduleText } from "@/lib/recurring";
+import { atNine, longDate, scheduleText, ymdFromToday } from "@/lib/recurring";
+
+const TITLE_MAX = 150;
+const DESCRIPTION_MAX = 5000;
+const CUSTOM_MAX = 150;
+const POSTCODE_MAX = 10;
+
+/** The backend accepts post codes up to 10 characters; drop spaces/dashes from longer GhanaPost codes. */
+function normalizePostCode(value: string) {
+  let code = value.trim();
+  if (code.length > POSTCODE_MAX) code = code.replace(/\s+/g, "");
+  if (code.length > POSTCODE_MAX) code = code.replace(/-/g, "");
+  return code.length > POSTCODE_MAX ? "" : code;
+}
+
+/** A picked day as an ISO time the backend won't treat as "in the past" (today → shortly from now). */
+function preferredDateIso(ymd: string) {
+  const nineAm = new Date(atNine(ymd)).getTime();
+  const soon = Date.now() + 30 * 60 * 1000;
+  return new Date(Math.max(nineAm, soon)).toISOString();
+}
 
 const STEPS = [
   { id: 1, title: "Job Scope", subtitle: "Category & Details" },
@@ -55,9 +70,11 @@ export function PostJobWizard({
     title: initialDraft?.title ?? "",
     description: initialDraft?.description ?? "",
     category: initialDraft?.categoryId ?? "",
+    categoryName: initialDraft?.categoryName ?? "",
     service: initialDraft?.serviceId ?? "",
     serviceName: initialDraft?.serviceName ?? "",
     customServiceName: "",
+    notListed: false,
     location: initialDraft?.location ?? "",
     postCode: "",
     workMode: "ON_SITE",
@@ -72,39 +89,115 @@ export function PostJobWizard({
   const [autoPay, setAutoPay] = useState(true);
   const recurring = repeat.frequency !== "ONCE";
 
+  // What the customer typed in "What kind of work?" (used when they continue without picking).
+  const [workSearch, setWorkSearch] = useState("");
+  const { run: runAi, loading: aiLoading } = useAiWrite();
+
   const selectedCategoryObj = categories.find((c) => c._id === formData.category);
   const selectedServiceObj = selectedCategoryObj?.services?.find(
     (s) => s._id === formData.service,
   );
+  const categoryLabel = formData.categoryName || selectedCategoryObj?.name || "";
 
-  const validateStep = (step: number) => {
+  const updateSelection = (patch: Partial<PostJobSelection>) =>
+    setFormData((prev) => ({ ...prev, ...patch }));
+
+  /** "Write with AI": draft a title + description from whatever they typed. */
+  const writeWithAi = async () => {
+    const seed =
+      formData.title.trim() ||
+      formData.customServiceName.trim() ||
+      workSearch.trim() ||
+      formData.serviceName?.trim() ||
+      categoryLabel;
+    const existing = formData.description.trim();
+    if (seed.length < 2 && existing.length < 2) {
+      toast.info('Write a few words first, e.g. "leaking kitchen tap", and Nutsumo AI writes the rest.');
+      return;
+    }
+    const out = await runAi({
+      kind: "job",
+      text: seed.length >= 2 ? seed : existing,
+      context: seed.length >= 2 && existing ? existing : undefined,
+      field: "job post",
+    });
+    if (!out) return;
+    const aiCategory = out.categoryId ? categories.find((c) => c._id === out.categoryId) : undefined;
+    setFormData((prev) => {
+      const next = {
+        ...prev,
+        title: (out.title || prev.title).slice(0, TITLE_MAX),
+        description: (out.description || prev.description).slice(0, DESCRIPTION_MAX),
+      };
+      const hasWork = Boolean(prev.category || prev.service);
+      if (!hasWork && aiCategory) {
+        // A job with no category gets the AI's best match, keeping the customer's own words.
+        return {
+          ...next,
+          category: aiCategory._id,
+          categoryName: aiCategory.name,
+          service: "",
+          serviceName: "",
+          customServiceName: (prev.customServiceName || out.workName || "").slice(0, CUSTOM_MAX),
+          notListed: false,
+        };
+      }
+      if (!hasWork && !prev.notListed && out.workName) {
+        return { ...next, notListed: true, customServiceName: out.workName.slice(0, CUSTOM_MAX) };
+      }
+      return next;
+    });
+    toast.success("Drafted with Nutsumo AI. Check it and change anything you like.");
+  };
+
+  const validateStep = (step: number, data: PostJobFormData = formData) => {
     if (step === 1) {
-      if (!formData.title.trim() || formData.title.trim().length < 3) {
+      if (data.notListed && data.customServiceName.trim().length < 3) {
+        toast.error("Tell us what you need (at least 3 characters).");
+        return false;
+      }
+      if (data.customServiceName.trim().length > CUSTOM_MAX) {
+        toast.error(`Keep the service name under ${CUSTOM_MAX} characters.`);
+        return false;
+      }
+      if (!data.title.trim() || data.title.trim().length < 3) {
         toast.error("Please enter a job title (at least 3 characters)");
         return false;
       }
-      if (!formData.description.trim() || formData.description.trim().length < 10) {
+      if (data.title.trim().length > TITLE_MAX) {
+        toast.error(`Keep the job title under ${TITLE_MAX} characters.`);
+        return false;
+      }
+      if (!data.description.trim() || data.description.trim().length < 10) {
         toast.error("Please describe your problem or project in detail (at least 10 characters)");
+        return false;
+      }
+      if (data.description.trim().length > DESCRIPTION_MAX) {
+        toast.error(`Keep the description under ${DESCRIPTION_MAX} characters.`);
         return false;
       }
     }
     if (step === 2) {
-      if (!formData.location.trim()) {
+      if (data.location.trim().length < 2) {
         toast.error("Please enter the service location or city");
         return false;
       }
-      if (recurring && !formData.preferredDate) {
+      if (data.preferredDate && data.preferredDate < ymdFromToday()) {
+        toast.error("Pick a date from today onwards.");
+        return false;
+      }
+      if (recurring && !data.preferredDate) {
         toast.error("Pick the date of the first visit.");
         return false;
       }
-      if (recurring && endDate && formData.preferredDate && endDate < formData.preferredDate) {
+      if (recurring && endDate && data.preferredDate && endDate < data.preferredDate) {
         toast.error("The end date must be after the first visit.");
         return false;
       }
     }
     if (step === 3) {
-      const budgetNum = Number(formData.budget);
-      if (!formData.budget || Number.isNaN(budgetNum) || budgetNum <= 0) {
+      const budgetNum = Number(data.budget);
+      if (!data.budget || Number.isNaN(budgetNum) || budgetNum <= 0) {
         toast.error("Please enter a valid estimated budget");
         return false;
       }
@@ -112,8 +205,26 @@ export function PostJobWizard({
     return true;
   };
 
+  /** Any kind of work is allowed: if nothing was picked, post it in their own words. */
+  const ensureWorkChosen = (): PostJobFormData => {
+    if (formData.category || formData.service || formData.notListed) return formData;
+    const words = (workSearch.trim().length >= 3 ? workSearch : formData.title).trim().slice(0, CUSTOM_MAX);
+    if (words.length < 3) return formData;
+    const patch: Partial<PostJobSelection> = {
+      notListed: true,
+      customServiceName: words,
+      category: "",
+      categoryName: "",
+      service: "",
+      serviceName: "",
+    };
+    updateSelection(patch);
+    return { ...formData, ...patch };
+  };
+
   const handleNext = () => {
-    if (validateStep(currentStep)) {
+    const data = currentStep === 1 ? ensureWorkChosen() : formData;
+    if (validateStep(currentStep, data)) {
       setCurrentStep((prev) => Math.min(prev + 1, STEPS.length));
     }
   };
@@ -131,8 +242,9 @@ export function PostJobWizard({
     try {
       const dataPayload = new FormData();
 
-      // JSON payload for parseFormData middleware in backend
-      const jobJsonPayload: Record<string, any> = {
+      // JSON payload (unpacked by the backend's parseFormData). Matches the
+      // createJob schema: category / service are optional, customServiceName ≤ 150.
+      const jobJsonPayload: Record<string, unknown> = {
         title: formData.title.trim(),
         description: formData.description.trim(),
         location: formData.location.trim(),
@@ -140,14 +252,14 @@ export function PostJobWizard({
         workMode: formData.workMode,
       };
 
-      if (formData.category) jobJsonPayload.category = formData.category;
-      if (formData.service && formData.service !== "CUSTOM") {
+      if (formData.category && !formData.notListed) jobJsonPayload.category = formData.category;
+      if (formData.service && formData.service !== "CUSTOM" && !formData.notListed) {
         jobJsonPayload.service = formData.service;
       }
-      if (formData.customServiceName) {
-        jobJsonPayload.customServiceName = formData.customServiceName.trim();
-      }
-      if (formData.postCode) jobJsonPayload.postCode = formData.postCode.trim();
+      const customName = formData.customServiceName.trim().slice(0, CUSTOM_MAX);
+      if (customName && !jobJsonPayload.service) jobJsonPayload.customServiceName = customName;
+      const postCode = normalizePostCode(formData.postCode);
+      if (postCode) jobJsonPayload.postCode = postCode;
       if (
         typeof formData.latitude === "number" &&
         typeof formData.longitude === "number"
@@ -156,7 +268,7 @@ export function PostJobWizard({
         jobJsonPayload.longitude = formData.longitude;
       }
       if (formData.preferredDate) {
-        jobJsonPayload.preferredDate = new Date(formData.preferredDate).toISOString();
+        jobJsonPayload.preferredDate = preferredDateIso(formData.preferredDate);
       }
 
       if (recurring) {
@@ -170,23 +282,12 @@ export function PostJobWizard({
 
       dataPayload.append("data", JSON.stringify(jobJsonPayload));
 
-      // Also append direct fields as fallback for standard multer parsing
-      dataPayload.append("title", formData.title.trim());
-      dataPayload.append("description", formData.description.trim());
-      if (formData.category) dataPayload.append("category", formData.category);
-      if (formData.service && formData.service !== "CUSTOM") {
-        dataPayload.append("service", formData.service);
-      }
-      if (formData.customServiceName) {
-        dataPayload.append("customServiceName", formData.customServiceName.trim());
-      }
-      dataPayload.append("location", formData.location.trim());
-      if (formData.postCode) dataPayload.append("postCode", formData.postCode.trim());
-      dataPayload.append("workMode", formData.workMode);
-      dataPayload.append("budget", String(Number(formData.budget)));
-      if (formData.preferredDate) {
-        dataPayload.append("preferredDate", new Date(formData.preferredDate).toISOString());
-      }
+      // The same plain fields again as multipart fields (they take precedence on
+      // the backend), so they must carry exactly the same values.
+      Object.entries(jobJsonPayload).forEach(([key, value]) => {
+        if (value === undefined || value === null || typeof value === "object") return;
+        dataPayload.append(key, String(value));
+      });
 
       // Append image files
       formData.images.forEach((file) => {
@@ -286,74 +387,87 @@ export function PostJobWizard({
                 1. What do you need help with?
               </h2>
               <p className="text-xs text-muted">
-                Be specific with your job title so the best matching tradespeople can find it.
+                Type any kind of work. Pick a category if one fits, or post it in your own words.
               </p>
             </div>
 
-            {/* Title */}
-            <div>
-              <label className="block text-xs font-semibold text-title mb-1.5">
-                Job Title <span className="text-[#FE375D]">*</span>
-              </label>
-              <input
-                type="text"
-                value={formData.title}
-                onChange={(e) =>
-                  setFormData({ ...formData, title: e.target.value })
-                }
-                placeholder="e.g. Fix Leaking Kitchen Sink and Replace Pipe"
-                className="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base sm:text-sm text-title placeholder:text-muted focus:border-[#FE375D] focus:outline-none focus:ring-1 focus:ring-[#FE375D] shadow-2xs"
-              />
-            </div>
-
-            {/* Category & Service Selector with Scroll Pagination */}
+            {/* What kind of work: categories, catalog services or the customer's own words */}
             <CategorySelector
-              initialCategories={categories}
+              categories={categories}
               initialServices={initialServices}
-              selectedCategory={formData.category}
-              selectedService={formData.service}
-              selectedServiceName={formData.serviceName}
-              customServiceName={formData.customServiceName}
-              onSelectionChange={(selection) => {
-                setFormData((prev) => ({
-                  ...prev,
-                  service: selection.serviceId,
-                  serviceName: selection.serviceName,
-                  category: selection.categoryId || prev.category,
-                  categoryName:
-                    selection.categoryName ??
-                    (selection.categoryId && selection.categoryId !== prev.category ? undefined : prev.categoryName),
-                }));
+              selection={{
+                category: formData.category,
+                categoryName: formData.categoryName,
+                service: formData.service,
+                serviceName: formData.serviceName,
+                customServiceName: formData.customServiceName,
+                notListed: formData.notListed,
               }}
-              onCategoryChange={(catId, catName) => {
-                setFormData((prev) => ({
-                  ...prev,
-                  category: catId,
-                  categoryName: catName,
-                }));
-              }}
-              onCustomServiceChange={(val) => {
-                setFormData((prev) => ({
-                  ...prev,
-                  customServiceName: val,
-                }));
-              }}
+              onChange={updateSelection}
+              search={workSearch}
+              onSearchChange={setWorkSearch}
             />
 
-            {/* Description */}
-            <div>
-              <label className="block text-xs font-semibold text-title mb-1.5">
-                Detailed Description <span className="text-[#FE375D]">*</span>
-              </label>
-              <textarea
-                value={formData.description}
-                onChange={(e) =>
-                  setFormData({ ...formData, description: e.target.value })
-                }
-                rows={5}
-                placeholder="Describe the issue, dimensions, current condition, or any specific requirements for the professional..."
-                className="w-full rounded-xl border border-line bg-white p-3.5 text-base sm:text-sm text-title placeholder:text-muted focus:border-[#FE375D] focus:outline-none focus:ring-1 focus:ring-[#FE375D] shadow-2xs resize-none"
-              />
+            {/* Describe the job */}
+            <div className="space-y-4 border-t border-line/60 pt-5">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <h3 className="font-display text-sm font-bold text-title">Describe the job</h3>
+                  <p className="text-[11px] text-muted">
+                    A clear title and a few details help the right professionals find it.
+                  </p>
+                </div>
+                <AiPillButton
+                  label="Write with AI"
+                  loading={aiLoading === "job"}
+                  onClick={writeWithAi}
+                />
+              </div>
+
+              {/* Title */}
+              <div>
+                <label className="block text-xs font-semibold text-title mb-1.5">
+                  Job Title <span className="text-[#FE375D]">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={formData.title}
+                  maxLength={TITLE_MAX}
+                  onChange={(e) =>
+                    setFormData((prev) => ({ ...prev, title: e.target.value }))
+                  }
+                  placeholder="e.g. Manage my Instagram page, or Fix a leaking kitchen sink"
+                  className="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base sm:text-sm text-title placeholder:text-muted focus:border-[#FE375D] focus:outline-none focus:ring-1 focus:ring-[#FE375D] shadow-2xs"
+                />
+              </div>
+
+              {/* Description */}
+              <div>
+                <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                  <label className="block text-xs font-semibold text-title">
+                    Detailed Description <span className="text-[#FE375D]">*</span>
+                  </label>
+                  <AiPolishButton
+                    label="Improve"
+                    value={formData.description}
+                    onChange={(text) =>
+                      setFormData((prev) => ({ ...prev, description: text.slice(0, DESCRIPTION_MAX) }))
+                    }
+                    field="job description"
+                    context={formData.title.trim() || undefined}
+                  />
+                </div>
+                <textarea
+                  value={formData.description}
+                  maxLength={DESCRIPTION_MAX}
+                  onChange={(e) =>
+                    setFormData((prev) => ({ ...prev, description: e.target.value }))
+                  }
+                  rows={5}
+                  placeholder="Describe what you need, any sizes or quantities, the current situation and anything the professional should know..."
+                  className="w-full rounded-xl border border-line bg-white p-3.5 text-base sm:text-sm text-title placeholder:text-muted focus:border-[#FE375D] focus:outline-none focus:ring-1 focus:ring-[#FE375D] shadow-2xs resize-none"
+                />
+              </div>
             </div>
           </div>
         )}
@@ -437,18 +551,19 @@ export function PostJobWizard({
               <input
                 type="text"
                 value={formData.postCode}
+                maxLength={14}
                 onChange={(e) =>
-                  setFormData({ ...formData, postCode: e.target.value })
+                  setFormData((prev) => ({ ...prev, postCode: e.target.value }))
                 }
-                placeholder="e.g. GA-123-4567"
+                placeholder="e.g. GA1234567"
                 className="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base sm:text-sm text-title placeholder:text-muted focus:border-[#FE375D] focus:outline-none focus:ring-1 focus:ring-[#FE375D] shadow-2xs"
               />
             </div>
 
-            {/* How often */}
+            {/* One-time or recurring (the picker shows "How often?" itself when recurring) */}
             <div>
               <label className="block text-xs font-semibold text-title mb-1.5">
-                How often?
+                One-time or recurring?
               </label>
               <RepeatPicker value={repeat} onChange={setRepeat} />
             </div>
@@ -569,13 +684,15 @@ export function PostJobWizard({
                 <div className="min-w-0 break-words">
                   <span className="text-muted block">Category:</span>
                   <span className="font-bold text-title">
-                    {formData.categoryName || selectedCategoryObj?.name || "General"}
+                    {formData.notListed || !categoryLabel ? "Not listed" : categoryLabel}
                   </span>
                 </div>
                 <div className="min-w-0 break-words">
                   <span className="text-muted block">Service:</span>
                   <span className="font-bold text-title">
-                    {formData.serviceName || selectedServiceObj?.name || formData.customServiceName || "Standard / Custom"}
+                    {formData.service
+                      ? formData.serviceName || selectedServiceObj?.name || "Selected service"
+                      : formData.customServiceName.trim() || "Any"}
                   </span>
                 </div>
                 <div className="min-w-0 break-words">

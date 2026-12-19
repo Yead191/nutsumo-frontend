@@ -42,7 +42,7 @@ const TRACKS: Record<
       {
         title: "Receive itemized quotations",
         description:
-          "Selected professionals review your job details and submit clear, transparent quotes. Inspect proposed pricing, duration, and the statutory tax breakdown before deciding.",
+          "Selected professionals review your job details and submit clear, transparent quotes. Inspect proposed pricing, duration, and the fee breakdown before deciding.",
         badge: "No obligation",
         image: stock.finance,
       },
@@ -85,7 +85,7 @@ const TRACKS: Record<
       {
         title: "Submit official itemized quotations",
         description:
-          "Propose your exact rate (hourly or fixed) and completion timeline. The quote shows {total} in total: {nhil} NHIL, {getFund} GETFund, and a {platform} platform fee.",
+          "Propose your exact rate (hourly or fixed) and completion timeline. The quote shows only a {platform} Nutsumo platform fee, no taxes.",
         badge: "Zero dead-lead fees",
         image: stock.signing,
       },
@@ -101,8 +101,6 @@ const TRACKS: Record<
 };
 
 const FEE_STYLES = [
-  { label: "NHIL", key: "nhilRate", className: "bg-[#8A1D35]" },
-  { label: "GETFund", key: "getFundRate", className: "bg-[#C2264A]" },
   { label: "Platform fee", key: "platformFeeRate", className: "bg-primary" },
 ] as const;
 
@@ -226,8 +224,7 @@ export function HowItWorksContent() {
                 Every cedi accounted for
               </h2>
               <p className="mt-4 max-w-md text-base sm:text-lg text-white/70">
-                Each quotation shows a {figures.total} statutory and platform deduction,
-                itemized line by line. Professionals keep {figures.net} net take-home
+                Each quotation shows only a {figures.total} Nutsumo platform fee, no taxes. Professionals keep {figures.net} net take-home
                 earnings.
               </p>
             </div>

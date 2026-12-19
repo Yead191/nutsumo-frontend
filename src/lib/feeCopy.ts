@@ -4,11 +4,12 @@ const pct = (n: number) => `${Number(n.toFixed(2))}%`;
 
 /** Formatted percentages for marketing and help text, from the live (admin-set) rates. */
 export function feeFigures(rates: IFeeRates = DEFAULT_FEE_RATES) {
-  const taxes = rates.nhilRate + rates.getFundRate;
-  const total = taxes + rates.platformFeeRate;
+  // Nutsumo charges only its platform fee: no NHIL, GETFund or VAT.
+  const taxes = 0;
+  const total = rates.platformFeeRate;
   return {
-    nhil: pct(rates.nhilRate),
-    getFund: pct(rates.getFundRate),
+    nhil: pct(0),
+    getFund: pct(0),
     platform: pct(rates.platformFeeRate),
     taxes: pct(taxes),
     total: pct(total),

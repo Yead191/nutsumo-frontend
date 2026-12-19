@@ -32,7 +32,7 @@ export async function EscrowSecurityShowcase() {
       feature: "Pricing Transparency",
       traditional: "Hidden surprise markups and arbitrary middleman fees",
       nutsumo:
-        fillFees("{total} itemized: NHIL {nhil}, GETFund {getFund}, platform fee {platform}", rates),
+        fillFees("Only a {platform} platform fee, no taxes, shown on every quote", rates),
     },
     {
       feature: "Identity & Trust",

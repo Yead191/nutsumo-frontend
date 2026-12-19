@@ -25,7 +25,7 @@ export function HomeFaqSection({ faqs = [] }: HomeFaqSectionProps) {
       _id: "faq-2",
       question: "What is the {total} fee shown on quotations?",
       answer:
-        "Every quote shows the full {total}: NHIL {nhil}, GETFund {getFund}, and a {platform} Nutsumo platform fee. Clients pay the agreed contract price. Workers and professionals receive {net} in their Nutsumo balance and withdraw it to a bank account or mobile money.",
+        "Nutsumo charges only a platform fee, no taxes. Every quote shows the {platform} Nutsumo platform fee. Customers pay the agreed contract price. Workers and professionals receive {net} in their Nutsumo balance and withdraw it to a bank account or mobile money.",
     },
     {
       _id: "faq-3",
@@ -65,7 +65,7 @@ export function HomeFaqSection({ faqs = [] }: HomeFaqSectionProps) {
           </h2>
           <p className="text-sm sm:text-base text-copy font-sans">
             Everything you need to know about escrow protection, hiring pros,
-            and statutory tax transparency.
+            and our simple platform fee (no taxes).
           </p>
         </div>
 

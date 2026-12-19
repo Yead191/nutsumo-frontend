@@ -144,7 +144,7 @@ export function AcceptProposalModal({
             </div>
 
             <p className="text-[10px] text-muted pt-1">
-              * Statutory taxes (NHIL, GETFund) and the Nutsumo platform fee come out of the professional&apos;s payout, not on top of your price.
+              * There are no taxes. Only the Nutsumo platform fee comes out of the professional&apos;s payout, not on top of your price.
               {" "}You pay the quoted amount.
             </p>
           </div>

@@ -79,8 +79,9 @@ export const photos = {
     landscaping: [
       u("photo-1416879595882-3373a0480b5b", 1200),
       p("1301856", 1200),
-      u("photo-1558904541-efa8c4a08931", 1200),
-      u("photo-1592417817098-8f3d69104a49", 1200),
+      // Checked on-topic (lawn, garden). Two earlier ids here no longer resolved.
+      u("photo-1558904541-efa843a96f01", 1200),
+      "/images/services/landscaping.jpg",
     ],
     roofing: [
       u("photo-1632759145351-1d592919f522", 1200),

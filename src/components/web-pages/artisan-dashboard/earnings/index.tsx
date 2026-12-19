@@ -113,6 +113,13 @@ export function ArtisanEarnings({
   payoutStatus?: BookingPayoutStatus;
 }) {
   const { totals, bookings, withdrawals } = data;
+  // Nutsumo charges no taxes; only older bookings may carry stored tax amounts.
+  const legacyTaxes =
+    Number(totals.deductions.taxes || 0) ||
+    Number(totals.deductions.vat || 0) + Number(totals.deductions.nhil || 0) + Number(totals.deductions.getFund || 0);
+  const anyRowTaxes = bookings.some(
+    (b) => (b.vatAmount || 0) + (b.nhilAmount || 0) + (b.getFundLevyAmount || 0) > 0,
+  );
   const page = pagination?.page ?? 1;
   const totalPage = pagination?.totalPage ?? 1;
 
@@ -124,7 +131,7 @@ export function ArtisanEarnings({
           Earnings &amp; payouts
         </h1>
         <p className="mt-1 text-xs text-copy sm:text-sm">
-          What your paid jobs earned, what was deducted for taxes and the Nutsumo fee, and where each payout is.
+          What your paid jobs earned, the Nutsumo platform fee (no taxes), and where each payout is.
         </p>
       </div>
 
@@ -143,17 +150,13 @@ export function ArtisanEarnings({
           <p className="mt-1 text-xs text-muted">Across all paid jobs. Each job uses the rates in force when it was booked.</p>
           <div className="mt-3">
             <Line label="Gross job value" value={totals.gross} strong />
-            <div className="mt-1 rounded-xl bg-smoke/60 px-3 py-1">
-              <p className="pt-1 text-[11px] font-semibold text-muted">Statutory taxes</p>
-              {Number(totals.deductions.vat || 0) > 0 && (
-                <Line label="VAT (legacy)" value={totals.deductions.vat ?? 0} negative />
-              )}
-              <Line label="NHIL" value={totals.deductions.nhil} negative />
-              <Line label="GETFund levy" value={totals.deductions.getFund} negative />
-              <Line label="Taxes subtotal" value={totals.deductions.taxes} />
-            </div>
+            {legacyTaxes > 0 && (
+              <div className="mt-1 rounded-xl bg-smoke/60 px-3 py-1">
+                <Line label="Taxes (older bookings)" value={legacyTaxes} negative />
+              </div>
+            )}
             <div className="mt-1.5 rounded-xl bg-smoke/60 px-3 py-1">
-              <p className="pt-1 text-[11px] font-semibold text-muted">Nutsumo</p>
+              <p className="pt-1 text-[11px] font-semibold text-muted">Nutsumo (no taxes, only a platform fee)</p>
               <Line label="Platform fee" value={totals.deductions.platformFee} negative />
             </div>
             <div className="mt-2 border-t border-line/70 pt-1">
@@ -225,7 +228,7 @@ export function ArtisanEarnings({
                 <tr className="border-b border-line/70">
                   <th className="py-2 pr-3 font-semibold">Job</th>
                   <th className="py-2 pr-3 text-right font-semibold">Job amount</th>
-                  <th className="py-2 pr-3 text-right font-semibold">Taxes</th>
+                  {anyRowTaxes && <th className="py-2 pr-3 text-right font-semibold">Taxes (older bookings)</th>}
                   <th className="py-2 pr-3 text-right font-semibold">Platform fee</th>
                   <th className="py-2 pr-3 text-right font-semibold">You receive</th>
                   <th className="py-2 font-semibold">Payout</th>
@@ -251,9 +254,11 @@ export function ArtisanEarnings({
                         </p>
                       </td>
                       <td className="whitespace-nowrap py-3 pr-3 text-right tabular-nums">{ghs(b.totalAmount)}</td>
-                      <td className="whitespace-nowrap py-3 pr-3 text-right tabular-nums text-rose-600" title={`${(b.vatAmount || 0) > 0 ? `VAT (legacy) ${ghs(b.vatAmount)}, ` : ""}NHIL ${ghs(b.nhilAmount)}, GETFund ${ghs(b.getFundLevyAmount)}`}>
-                        − {ghs(taxes)}
-                      </td>
+                      {anyRowTaxes && (
+                        <td className="whitespace-nowrap py-3 pr-3 text-right tabular-nums text-rose-600">
+                          {taxes > 0 ? `− ${ghs(taxes)}` : "—"}
+                        </td>
+                      )}
                       <td className="whitespace-nowrap py-3 pr-3 text-right tabular-nums text-rose-600">− {ghs(b.platformServiceFeeAmount)}</td>
                       <td className="whitespace-nowrap py-3 pr-3 text-right font-semibold tabular-nums text-emerald-700">{ghs(b.artisanPayoutAmount)}</td>
                       <td className="py-3">

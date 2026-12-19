@@ -1,7 +1,8 @@
 /**
- * Ghana statutory levies (NHIL, GETFund) plus the Nutsumo platform fee.
- * Nutsumo charges no VAT. Old bookings may still carry a `vatAmount` (legacy);
- * it is kept in the breakdown only so those totals still add up.
+ * Nutsumo charges only its platform fee: no NHIL, GETFund or VAT.
+ * Old bookings may still carry stored tax amounts (vat/NHIL/GETFund, legacy);
+ * they are kept in the breakdown only so those totals still add up, and shown
+ * as a single "Taxes (older booking)" line when the amount is above 0.
  *
  * The live rates are set by admins (GET /settings/public, see
  * settingsActions.getFeeRatesAction) and frozen onto each booking when it is
@@ -10,8 +11,9 @@
  */
 
 export const TAX_RATES = {
-  NHIL: 2.5,
-  GET_FUND_LEVY: 2.5,
+  /** No taxes any more: kept at 0 for old call sites. */
+  NHIL: 0,
+  GET_FUND_LEVY: 0,
   PLATFORM: 2.5,
 } as const;
 
@@ -28,13 +30,13 @@ export const DEFAULT_FEE_RATES: IFeeRates = {
 };
 
 /** @deprecated Rates are configurable; derive from IFeeRates instead. */
-export const STATUTORY_DEDUCTION_PERCENTAGE = 5;
+export const STATUTORY_DEDUCTION_PERCENTAGE = 0;
 /** @deprecated Rates are configurable; derive from IFeeRates instead. */
 export const PLATFORM_FEE_PERCENTAGE = 2.5;
 /** @deprecated Rates are configurable; derive from IFeeRates instead. */
-export const TOTAL_DEDUCTION_PERCENTAGE = 7.5;
+export const TOTAL_DEDUCTION_PERCENTAGE = 2.5;
 /** @deprecated Rates are configurable; derive from IFeeRates instead. */
-export const ARTISAN_NET_PAYOUT_PERCENTAGE = 92.5;
+export const ARTISAN_NET_PAYOUT_PERCENTAGE = 97.5;
 
 export interface IFeeBreakdown {
   grossAmount: number;
@@ -56,28 +58,30 @@ export interface IFeeBreakdown {
 
 const money = (n: number) => Number((Number(n) || 0).toFixed(2));
 
+/** Only the platform fee is deducted now (taxes are always 0 for new work). */
 export const totalDeductionRate = (rates: IFeeRates = DEFAULT_FEE_RATES) =>
-  money(rates.nhilRate + rates.getFundRate + rates.platformFeeRate);
+  money(rates.platformFeeRate);
 
 export const calculateFeeBreakdown = (
   amount: number | string,
   rates: IFeeRates = DEFAULT_FEE_RATES,
 ): IFeeBreakdown => {
   const safeAmount = Math.max(0, Number(amount) || 0);
-  const nhilAmount = money((safeAmount * rates.nhilRate) / 100);
-  const getFundLevyAmount = money((safeAmount * rates.getFundRate) / 100);
-  const taxAmount = money(nhilAmount + getFundLevyAmount);
+  // No taxes on new work: only the platform fee is deducted.
+  const nhilAmount = 0;
+  const getFundLevyAmount = 0;
+  const taxAmount = 0;
   const platformServiceFeeAmount = money((safeAmount * rates.platformFeeRate) / 100);
   const totalDeductions = money(taxAmount + platformServiceFeeAmount);
 
   return {
     grossAmount: safeAmount,
     vatAmount: 0,
-    nhilRate: rates.nhilRate,
+    nhilRate: 0,
     nhilAmount,
-    getFundLevyRate: rates.getFundRate,
+    getFundLevyRate: 0,
     getFundLevyAmount,
-    taxRate: money(rates.nhilRate + rates.getFundRate),
+    taxRate: 0,
     taxAmount,
     platformServiceFeeRate: rates.platformFeeRate,
     platformServiceFeeAmount,
@@ -110,8 +114,9 @@ export const bookingFeeBreakdown = (
   const getFundLevyAmount = booking.getFundLevyAmount ?? 0;
   const platformServiceFeeAmount = booking.platformServiceFeeAmount ?? 0;
   const taxAmount = money(vatAmount + nhilAmount + getFundLevyAmount);
-  const nhilRate = booking.nhilRate ?? fallbackRates.nhilRate;
-  const getFundLevyRate = booking.getFundLevyRate ?? fallbackRates.getFundRate;
+  // Rates are only meaningful when an old booking actually stored a tax amount.
+  const nhilRate = nhilAmount > 0 ? (booking.nhilRate ?? 0) : 0;
+  const getFundLevyRate = getFundLevyAmount > 0 ? (booking.getFundLevyRate ?? 0) : 0;
   const platformServiceFeeRate = booking.platformServiceFeeRate ?? fallbackRates.platformFeeRate;
   const total = booking.totalAmount || 0;
   const legacyVatRate = total > 0 && vatAmount > 0 ? (vatAmount / total) * 100 : 0;

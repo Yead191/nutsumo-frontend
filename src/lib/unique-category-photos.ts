@@ -213,7 +213,7 @@ const RULES: Array<[RegExp, string[]]> = [
   // Writing & marketing
   [/proofread|copy ?edit|(?<!video )(?<!photo )editing/, [p.editingPaper, p.notesPen, p.openBooks]],
   [/translat|language|interpret/, [p.loveToLearn, p.library]],
-  [/copywrit|content|blog|ghostwrit|script|writ/, [p.penWriting, p.laptopTyping, p.journal, p.fountainPen, p.notebookCoffee, p.bloggerDesk]],
+  [/copywrit|content|blog|ghostwrit|\bscript|writ/, [p.penWriting, p.laptopTyping, p.journal, p.fountainPen, p.notebookCoffee, p.bloggerDesk]],
   [/\bseo\b|search engine/, [p.seoSketches, p.laptopCharts, p.growthGraph]],
   [/social media/, [p.socialApps, p.instagram, p.socialMediaLetters]],
   [/email market|digital market|marketing/, [p.digitalMarketing, p.marketingStrategy, p.laptopStrategy, p.growthGraph]],
@@ -223,18 +223,18 @@ const RULES: Array<[RegExp, string[]]> = [
   [/\bai\b|artificial|machine learning/, [p.ai, p.robot]],
   [/data scien|data analy|analytic|database/, [p.analyticsDashboard, p.laptopCharts, p.serverRack]],
   [/blockchain|crypto|web3/, [p.blockchain]],
-  [/game dev|gaming/, [p.gameDev, p.gamepad]],
+  [/game dev|\bgaming/, [p.gameDev, p.gamepad]],
   [/mobile app|\bios\b|android/, [p.appInHand, p.homeScreen]],
   [/e ?commerce|online store|shopify/, [p.openShop, p.cardReader]],
   [/cyber|information security/, [p.circuitBoard, p.matrix]],
   [/devops|cloud/, [p.serverRack, p.networkCables]],
-  [/testing|quality assurance|\bqa\b/, [p.codeMonitors, p.codePython]],
-  [/software|web|frontend|backend|full ?stack|program|develop/, [p.code, p.codeLaptop, p.codeCss, p.codeDesk, p.codeEditor, p.codePython]],
+  [/software testing|app testing|quality assurance|\bqa\b/, [p.codeMonitors, p.codePython]],
+  [/software|\bweb\b|website|web develop|frontend|backend|full ?stack|programm|(?:software|web|app) develop|developer/, [p.code, p.codeLaptop, p.codeCss, p.codeDesk, p.codeEditor, p.codePython]],
 
   // Device repair & IT
   [/it support|network/, [p.networkCables, p.serverRack, p.laptopAndPhone]],
   [/computer|laptop|pc repair/, [p.pcInternals, p.soldering]],
-  [/phone|tablet/, [p.phoneOnDesk, p.soldering]],
+  [/\bphone|smartphone|tablet/, [p.phoneOnDesk, p.soldering]],
   [/cctv|camera install|home security|alarm/, [p.cctvWall, p.smartLock]],
   [/printer/, [p.printer]],
 
@@ -252,7 +252,7 @@ const RULES: Array<[RegExp, string[]]> = [
   [/\btax/, [p.taxStatement, p.phoneCalculator]],
   [/account|bookkeep|audit/, [p.calculatorForms, p.taxStatement]],
   [/financ/, [stock.finance, p.phoneCalculator]],
-  [/legal|law|contract draft/, [p.lawLibrary, stock.legal, p.signingPaper]],
+  [/legal|\blaw\b|lawyer|attorney|contract draft/, [p.lawLibrary, stock.legal, p.signingPaper]],
   [/data entry|transcri|virtual assist|secretar|admin/, [p.laptopNotes, p.officeDesk, stock.laptopWork]],
   [/customer support|call cent/, [p.callCentre, p.coworkers, p.teamLaptops]],
   [/\bhr\b|human resource|recruit/, [p.businessman, p.suit, p.openOffice]],
@@ -269,7 +269,7 @@ const RULES: Array<[RegExp, string[]]> = [
   [/cater/, [p.catering, p.fineDining]],
   [/chef|cook/, [stock.chef, stock.homeCooking]],
   [/dog train|obedience/, [p.happyDog, p.dogsPlaying, p.puppy]],
-  [/\bpet\b|\bdog|groom/, [p.dogsRunning, p.catAndDog, p.dogRunningGrass, p.puppy]],
+  [/\bpet\b|\bdog|pet groom/, [p.dogsRunning, p.catAndDog, p.dogRunningGrass, p.puppy]],
   [/errand|personal assist/, [stock.checkout, p.laptopNotes]],
 
   // Health & beauty
@@ -279,7 +279,7 @@ const RULES: Array<[RegExp, string[]]> = [
   [/nutrition|diet/, [p.healthyBowl]],
   [/physio|therap|counsel|health/, [p.stethoscope, p.meditation]],
   [/barber/, [stock.barber, p.salon]],
-  [/hair|salon/, [p.hair, p.salon]],
+  [/\bhair|salon/, [p.hair, p.salon]],
   [/\bnail/, [p.nails]],
   [/makeup|beauty/, [p.makeup]],
   [/skin|esthetic|facial/, [p.facial]],
@@ -303,22 +303,22 @@ const RULES: Array<[RegExp, string[]]> = [
   [/jewel/, [p.pearls]],
 
   // Home services
-  [/plumb|pipe/, [local("plumbing"), stock.pipes, unsplash("photo-1585704032915-c3400ca199e7"), stock.bathroom]],
-  [/electr|wiring/, [local("electrical"), stock.electrician, stock.electricianPortrait]],
+  [/plumb|\bpipe/, [local("plumbing"), stock.pipes, unsplash("photo-1585704032915-c3400ca199e7"), stock.bathroom]],
+  [/\belectric|wiring/, [local("electrical"), stock.electrician, stock.electricianPortrait]],
   [/hvac|air ?con|cooling|heating/, [local("hvac")]],
-  [/landscap|garden|lawn|tree/, [local("landscaping"), stock.lawn, stock.gardening]],
+  [/landscap|garden|lawn|\btree/, [local("landscaping"), stock.lawn, stock.gardening]],
   [/appliance|fridge|washing machine/, [local("appliance-repair")]],
   [/pest|fumigat/, [local("pest-control"), p.sprayingPlants]],
   [/handyman/, [local("handyman"), stock.tools]],
   [/clean|housekeep|laundry/, [stock.cleaner, stock.vacuum, stock.sprayCleaning]],
   [/solar/, [p.solarField]],
   [/smart home/, [p.smartLock]],
-  [/pool/, [p.poolGarden]],
+  [/\bpool/, [p.poolGarden]],
   [/upholster|furniture/, [p.sofa, p.armchair]],
 
   // Agriculture, industry, marine
-  [/agricult|farm|crop|livestock|poultry/, [p.tractorField, p.wheatField, p.cornCrop, p.vegetables, p.seedlings]],
-  [/manufactur|production|factory|industrial/, [p.factoryMachinery, p.automationRig, p.machineParts]],
+  [/agricult|farm|\bcrop|livestock|poultry/, [p.tractorField, p.wheatField, p.cornCrop, p.vegetables, p.seedlings]],
+  [/manufactur|factory|industrial|production line/, [p.factoryMachinery, p.automationRig, p.machineParts]],
   [/machinery|heavy equipment|generator/, [p.machineParts, stock.tools, p.factoryMachinery]],
   [/marine|boat|yacht|sail/, [p.sailboat, p.yachtMarina, p.superyacht, p.boatAerial]],
   [/diving|scuba/, [p.diver]],
@@ -327,30 +327,37 @@ const RULES: Array<[RegExp, string[]]> = [
   [/motorcycle/, [p.motorcycle]],
   [/bicycle|bike/, [p.bicycle]],
   [/mechanic|car repair|auto repair|\bengine\b/, [stock.mechanic, p.wrench, p.engineBay]],
-  [/\bauto|\bcar\b|vehicle|\btire|\btow/, [p.engineBay, p.sedan, p.sportsCar]],
+  [/\bauto(?!mat)|\bcar\b|vehicle|\btires?\b|\btow(?:ing)?\b/, [p.engineBay, p.sedan, p.sportsCar]],
 
   // Construction & renovation
   [/paint/, [local("painting"), stock.paintRoller, p.paintingWall]],
   [/\broof/, [stock.roofer, local("roofing")]],
   [/weld/, [p.weldingSparks]],
   [/carpent|wood|cabinet/, [stock.carpenter, stock.kitchenBright]],
-  [/mason|tile|floor/, [stock.tiles, stock.constructionSite]],
+  [/mason|\btil(?:e|ing)|floor/, [stock.tiles, stock.constructionSite]],
   [/kitchen|bathroom|remodel|renovat/, [stock.kitchen, stock.bathroom, stock.kitchenBright]],
   [/interior/, [stock.livingRoom, p.calmLounge, p.sideboard, p.bedroom]],
-  [/architect|draft|civil|structural|engineer|inspection/, [stock.architectPlans, p.houseExterior]],
+  [/(?<!software |system |cloud |solutions? |data )architect|drafting|civil|structural|building engineer|home inspection|building inspection|property inspection/, [stock.architectPlans, p.houseExterior]],
   [/window|door|glass/, [stock.modernHouse, p.modernFacade]],
-  [/construct|contract|concrete|drywall|plaster|fenc|demolition|excavat/, [stock.constructionTeam, stock.constructionSite]],
+  [/construct|contractor|general contract|concrete|drywall|plaster|fenc|demolition|excavat/, [stock.constructionTeam, stock.constructionSite]],
   [/repair|technic|maintenance/, [stock.tools, stock.deviceRepair]],
 ];
 
-const normalize = (texts: Array<string | undefined | null>) => texts.filter(Boolean).join(" ").replace(/-/g, " ").toLowerCase();
+const normalize = (text: string) => text.replace(/-/g, " ").toLowerCase();
 
-/** Every on-topic photo for a category, best match first. */
+/**
+ * Every on-topic photo for a category, best match first. Texts are matched
+ * one by one in the order given (name before slug), so the name's own photos
+ * always rank ahead of anything a secondary text happens to match.
+ */
 export function categoryPhotoCandidates(...texts: Array<string | undefined | null>): string[] {
-  const q = normalize(texts);
   const out: string[] = [];
-  for (const [pattern, photos] of RULES) {
-    if (pattern.test(q)) for (const photo of photos) if (!out.includes(photo)) out.push(photo);
+  for (const text of texts) {
+    if (!text) continue;
+    const q = normalize(String(text));
+    for (const [pattern, photos] of RULES) {
+      if (pattern.test(q)) for (const photo of photos) if (!out.includes(photo)) out.push(photo);
+    }
   }
   return out;
 }

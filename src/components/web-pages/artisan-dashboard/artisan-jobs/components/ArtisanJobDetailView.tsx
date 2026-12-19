@@ -39,6 +39,7 @@ import {
   type IBookingItem,
 } from "@/helpers/next-fetch/apiActions/bookingActions";
 import { DeliverWorkModal } from "./DeliverWorkModal";
+import { AiPolishButton } from "@/components/assistant/AiWriteButton";
 import { WithdrawProposalModal } from "./WithdrawProposalModal";
 import type { IJobItem } from "../types";
 import { getImageUrl } from "@/lib/getImageUrl";
@@ -66,7 +67,7 @@ interface ArtisanJobDetailViewProps {
   booking?: IBookingItem | null;
   /** Socket.IO origin for live location sharing. */
   socketUrl?: string;
-  /** Live tax/fee rates (admin-configured); defaults are used if missing. */
+  /** Live fee rates (admin-configured); defaults are used if missing. */
   feeRates?: IFeeRates;
 }
 
@@ -269,6 +270,7 @@ export function ArtisanJobDetailView({
   const inputClass =
     "w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-title placeholder:text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15";
   const labelClass = "mb-1.5 block text-sm font-medium text-title";
+  const quoteAiContext = `Job: ${job.title || ""}\n${job.description || ""}`.slice(0, 4000);
 
   return (
     <div className="space-y-6">
@@ -467,7 +469,7 @@ export function ArtisanJobDetailView({
                           GH₵{netPayout.toFixed(2)}
                         </p>
                         <p className="mt-1.5 text-xs text-muted">
-                          from a GH₵{bookingGross.toFixed(2)} job, after {deductionRate}% taxes &amp; fees
+                          from a GH₵{bookingGross.toFixed(2)} job, after the {deductionRate}% Nutsumo platform fee{bookingFees.taxAmount > 0 ? " (and taxes on this older booking)" : ""}
                         </p>
                       </div>
 
@@ -725,9 +727,17 @@ export function ArtisanJobDetailView({
                     </div>
                   </div>
                   <div>
-                    <label className={labelClass}>
-                      Message <span className="text-rose-500">*</span>
-                    </label>
+                    <div className="mb-1.5 flex items-center justify-between gap-2">
+                      <label className="block text-sm font-medium text-title">
+                        Message <span className="text-rose-500">*</span>
+                      </label>
+                      <AiPolishButton
+                        value={editMessage}
+                        onChange={setEditMessage}
+                        field="quote message"
+                        context={quoteAiContext}
+                      />
+                    </div>
                     <textarea
                       rows={4}
                       required
@@ -858,13 +868,11 @@ export function ArtisanJobDetailView({
                           </span>
                         </div>
                         <dl className="mt-3 space-y-1.5 border-t border-line pt-3 text-xs">
-                          <p className="text-[11px] font-semibold text-muted">Statutory taxes</p>
-                          <FeeRow label={`NHIL (${pctLabel(fees.nhilRate)})`} value={`−GH₵${fees.nhilAmount.toFixed(2)}`} />
-                          <FeeRow label={`GETFund levy (${pctLabel(fees.getFundLevyRate)})`} value={`−GH₵${fees.getFundLevyAmount.toFixed(2)}`} />
-                          <p className="pt-1 text-[11px] font-semibold text-muted">Nutsumo</p>
-                          <FeeRow label={`Platform fee (${pctLabel(fees.platformServiceFeeRate)})`} value={`−GH₵${fees.platformServiceFeeAmount.toFixed(2)}`} />
+                          <FeeRow label="Customer pays" value={`GH₵${fees.grossAmount.toFixed(2)}`} />
+                          <p className="pt-1 text-[11px] font-semibold text-muted">No taxes, only a platform fee</p>
+                          <FeeRow label={`Nutsumo platform fee (${pctLabel(fees.platformServiceFeeRate)})`} value={`−GH₵${fees.platformServiceFeeAmount.toFixed(2)}`} />
                           <div className="border-t border-dashed border-line pt-1.5">
-                            <FeeRow label={`Total deductions (${pctLabel(deductionPct)})`} value={`−GH₵${fees.totalDeductions.toFixed(2)}`} strong />
+                            <FeeRow label="You'll receive" value={`GH₵${fees.netPayoutAmount.toFixed(2)}`} strong />
                           </div>
                         </dl>
                       </div>
@@ -893,9 +901,17 @@ export function ArtisanJobDetailView({
                 </div>
 
                 <div>
-                  <label className={labelClass}>
-                    Your pitch <span className="text-rose-500">*</span>
-                  </label>
+                  <div className="mb-1.5 flex items-center justify-between gap-2">
+                    <label className="block text-sm font-medium text-title">
+                      Your pitch <span className="text-rose-500">*</span>
+                    </label>
+                    <AiPolishButton
+                      value={message}
+                      onChange={setMessage}
+                      field="quote message"
+                      context={quoteAiContext}
+                    />
+                  </div>
                   <textarea
                     required
                     rows={4}

@@ -24,6 +24,8 @@ import {
 } from "@/components/shared/ServiceCategoryFilterModal";
 import { Pagination, type IPaginationData } from "@/components/shared/Pagination";
 import type { IJobItem } from "../types";
+import { AiPillButton, useAiWrite } from "@/components/assistant/AiWriteButton";
+import { getMarketplaceCategories } from "@/helpers/next-fetch/apiActions/marketplaceActions";
 
 interface ArtisanJobsFeedProps {
   availableJobs: IJobItem[];
@@ -159,6 +161,65 @@ export function ArtisanJobsFeed({
     });
   };
 
+  // "Ask AI": turn what the pro typed ("I repair phones", "social media") into
+  // matching categories + keywords, then filter the feed with the best match.
+  const { run: runAi, busy: aiBusy } = useAiWrite();
+  const [aiCategories, setAiCategories] = useState<{ _id: string; name: string }[]>([]);
+  const [aiKeywords, setAiKeywords] = useState<string[]>([]);
+
+  const askAi = async () => {
+    const text = searchTerm.trim();
+    if (text.length < 2) {
+      toast.error("Type the kind of work you do, then tap Ask AI.");
+      return;
+    }
+    const data = await runAi({ kind: "search", text, field: "job leads search" });
+    if (!data) return;
+
+    let names = new Map<string, string>();
+    if (data.categoryIds?.length) {
+      try {
+        const res = await getMarketplaceCategories();
+        names = new Map((res.data ?? []).map((c) => [c._id, c.name]));
+      } catch {
+        /* names are cosmetic */
+      }
+    }
+    const cats = (data.categoryIds ?? [])
+      .filter((id) => names.has(id))
+      .map((id) => ({ _id: id, name: names.get(id) as string }));
+    const keywords = Array.from(
+      new Set(
+        [data.workName, ...(data.suggestions ?? [])]
+          .map((k) => (k || "").trim())
+          .filter((k) => k.length >= 2),
+      ),
+    ).slice(0, 6);
+    setAiCategories(cats);
+    setAiKeywords(keywords);
+
+    if (cats[0]) {
+      applyAiCategory(cats[0]);
+    } else if (keywords[0]) {
+      applyAiKeyword(keywords[0]);
+    } else {
+      toast.info("AI couldn't match that to a kind of work. Try different words.");
+    }
+  };
+
+  const applyAiCategory = (cat: { _id: string; name: string }) => {
+    setActiveCategory(cat._id);
+    setActiveService("");
+    setFilterLabel(`${cat.name} (Category)`);
+    setSearchTerm("");
+    applyUrlParams({ searchTerm: "", category: cat._id, service: "" });
+  };
+
+  const applyAiKeyword = (keyword: string) => {
+    setSearchTerm(keyword);
+    applyUrlParams({ searchTerm: keyword, category: activeCategory, service: activeService });
+  };
+
   const hasActiveFilter = Boolean(activeCategory || activeService || searchTerm.trim());
   const [savingAlert, setSavingAlert] = useState(false);
 
@@ -204,6 +265,15 @@ export function ArtisanJobsFeed({
             />
           </form>
 
+          <AiPillButton
+            label="Ask AI"
+            size="md"
+            loading={aiBusy}
+            onClick={askAi}
+            title="Describe the work you do and AI finds matching jobs"
+            className="justify-center rounded-2xl py-2.5 text-xs"
+          />
+
           <button
             type="button"
             onClick={saveAlert}
@@ -247,6 +317,51 @@ export function ArtisanJobsFeed({
             )}
           </div>
         </div>
+
+        {/* AI SUGGESTIONS */}
+        {(aiCategories.length > 0 || aiKeywords.length > 0) && (
+          <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-line/60">
+            <span className="inline-flex items-center gap-1 text-xs text-muted">
+              <Sparkles className="h-3.5 w-3.5 text-primary" />
+              AI suggests:
+            </span>
+            {aiCategories.map((cat) => (
+              <button
+                key={cat._id}
+                type="button"
+                onClick={() => applyAiCategory(cat)}
+                className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+                  activeCategory === cat._id
+                    ? "border-primary bg-primary text-white"
+                    : "border-primary/25 bg-primary/5 text-primary hover:bg-primary/10"
+                }`}
+              >
+                {cat.name}
+              </button>
+            ))}
+            {aiKeywords.map((keyword) => (
+              <button
+                key={keyword}
+                type="button"
+                onClick={() => applyAiKeyword(keyword)}
+                className="rounded-full border border-line bg-white px-3 py-1 text-xs font-semibold text-title hover:border-primary hover:text-primary transition-colors cursor-pointer"
+              >
+                &ldquo;{keyword}&rdquo;
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => {
+                setAiCategories([]);
+                setAiKeywords([]);
+              }}
+              className="text-xs text-muted hover:text-primary cursor-pointer"
+              aria-label="Hide AI suggestions"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
 
         {/* ACTIVE FILTER CHIP */}
         {(activeCategory || activeService) && (

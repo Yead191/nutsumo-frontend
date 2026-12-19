@@ -17,7 +17,7 @@ import { bookingFeeBreakdown, DEFAULT_FEE_RATES, type IFeeRates } from "@/lib/ta
 
 interface ArtisanBookingsListProps {
   bookings: IBookingItem[];
-  /** Live tax/fee rates, used only for bookings without stored amounts. */
+  /** Live fee rates, used only for bookings without stored amounts. */
   feeRates?: IFeeRates;
 }
 
@@ -110,7 +110,7 @@ export function ArtisanBookingsList({ bookings, feeRates = DEFAULT_FEE_RATES }: 
                   </span>
                 </div>
                 {booking.totalAmount !== undefined && (
-                  <span className="text-[10px] text-emerald-700 font-semibold block" title="After statutory taxes (NHIL, GETFund) and the Nutsumo platform fee">
+                  <span className="text-[10px] text-emerald-700 font-semibold block" title="After the Nutsumo platform fee. No taxes.">
                     Your net payout: GH₵
                     {bookingFeeBreakdown(booking, feeRates).netPayoutAmount.toLocaleString()}
                   </span>

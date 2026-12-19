@@ -10,13 +10,16 @@ import {
   RotateCcw,
   Scale,
   ShieldCheck,
-  Wallet,
   X,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 
-export const SAFETY_TAGLINE = "Your Work. Your Payment. Your Protection. All on Nutsumo.";
+export const SAFETY_TAGLINE = "Your safety. Your work. Your payment protection.";
+
+/** Shared opening line of the safety notice, for customers and professionals alike. */
+export const SAFETY_INTRO =
+  "For everyone's protection, keep all bookings, communication and payments on Nutsumo.";
 
 export type SafetyAudience = "customer" | "pro";
 
@@ -24,36 +27,33 @@ const ACK_KEY = (who: SafetyAudience) => `nutsumo.safetyNotice.v1.${who}`;
 /** Closed without "Don't show this again": stay quiet until the next visit. */
 const SESSION_KEY = (who: SafetyAudience) => `nutsumo.safetyNotice.v1.${who}.session`;
 
+/** The same five protections apply to customers and professionals. */
+const SHARED_PROTECTIONS: { icon: LucideIcon; title: string; text: string }[] = [
+  { icon: Headphones, title: "Customer support", text: "Our team helps customers and professionals before, during and after every job." },
+  { icon: ShieldCheck, title: "Payment protection", text: "Payments are securely held until the customer approves the completed work." },
+  { icon: RotateCcw, title: "Cancellations & refunds", text: "Cancellations, no-shows and refunds are handled fairly for both sides." },
+  { icon: Scale, title: "Dispute resolution", text: "If something goes wrong, Nutsumo reviews both sides fairly, with the evidence." },
+  { icon: ReceiptText, title: "Secure payment records", text: "Every payment and payout has a receipt and a record you can check." },
+];
+
 export const PROTECTIONS: Record<
   SafetyAudience,
   { icon: LucideIcon; title: string; text: string }[]
 > = {
-  customer: [
-    { icon: Headphones, title: "Customer support", text: "Our team helps you before, during and after every job." },
-    { icon: ShieldCheck, title: "Payment protection", text: "Your money is held in escrow until you approve the work." },
-    { icon: RotateCcw, title: "Cancellations & refunds", text: "Cancellations and refunds are handled for you." },
-    { icon: Scale, title: "Dispute resolution", text: "If something goes wrong, Nutsumo reviews it fairly." },
-    { icon: ReceiptText, title: "Secure payment records", text: "Every payment has a receipt and a record you can check." },
-  ],
-  pro: [
-    { icon: Wallet, title: "Guaranteed payment", text: "Customers pay into escrow before you start: no chasing money." },
-    { icon: Headphones, title: "Pro support", text: "Our team backs you up when a job gets difficult." },
-    { icon: RotateCcw, title: "Cancellation protection", text: "Late cancellations and no-shows are handled by Nutsumo." },
-    { icon: Scale, title: "Dispute resolution", text: "Disagreements are reviewed fairly, with your evidence." },
-    { icon: ReceiptText, title: "Payment records", text: "Every payout is recorded for your earnings and taxes." },
-  ],
+  customer: SHARED_PROTECTIONS,
+  pro: SHARED_PROTECTIONS,
 };
 
 const COPY: Record<SafetyAudience, { title: string; intro: string; warning: string }> = {
   customer: {
     title: "Important Safety Notice",
-    intro: "For your protection, always book and pay your professional through Nutsumo.",
-    warning: "Bookings and payments made outside Nutsumo are not covered by:",
+    intro: SAFETY_INTRO,
+    warning: "Bookings, messages and payments made outside Nutsumo are not covered by:",
   },
   pro: {
     title: "Important Safety Notice",
-    intro: "Keep every customer and every payment on Nutsumo. It's how we protect your work and your earnings.",
-    warning: "Jobs or payments taken outside Nutsumo are not covered by:",
+    intro: SAFETY_INTRO,
+    warning: "Bookings, messages and payments made outside Nutsumo are not covered by:",
   },
 };
 
@@ -155,7 +155,8 @@ export function SafetyNoticeModal({
                 {copy.title}
               </h2>
             </div>
-            <p className="mt-2 text-sm leading-relaxed text-white/90">{copy.intro}</p>
+            <p className="mt-2 text-sm font-semibold leading-snug text-white">{SAFETY_TAGLINE}</p>
+            <p className="mt-1.5 text-sm leading-relaxed text-white/90">{copy.intro}</p>
           </div>
 
           <div className="px-5 pb-4 pt-4 sm:px-6">
@@ -185,7 +186,7 @@ export function SafetyNoticeModal({
             ) : null}
 
             <p className="mt-4 rounded-2xl border border-primary/20 bg-primary/5 px-4 py-3 text-center text-[13px] font-bold leading-snug text-primary">
-              {SAFETY_TAGLINE}
+              Book, chat and pay on Nutsumo. That&apos;s how everyone stays protected.
             </p>
           </div>
         </div>

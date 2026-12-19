@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { RepeatsInline } from "@/components/web-pages/recurring/plan-parts";
@@ -26,19 +26,40 @@ import { SendProposalModal } from "./SendProposalModal";
 import type { IJobItem } from "../types";
 import { getImageUrl } from "@/lib/getImageUrl";
 import { categoryPhoto } from "@/lib/stock-photos";
+import { encodeJobDraft } from "@/lib/job-draft";
 
 interface JobDetailsViewProps {
   job: IJobItem;
   currentUserRole?: string | null;
   currentUserId?: string | null;
+  /** Open the quote form straight away (pro returning from sign-in via "I can do this job"). */
+  openQuote?: boolean;
 }
 
 export function JobDetailsView({
   job,
   currentUserRole,
   currentUserId,
+  openQuote = false,
 }: JobDetailsViewProps) {
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const ownsJob =
+    typeof job.customer === "object" && job.customer
+      ? job.customer._id === currentUserId
+      : job.customer === currentUserId;
+  // Professionals coming back from sign-in land straight in the quote form;
+  // customers just see the normal job view.
+  const [isModalOpen, setIsModalOpen] = useState(
+    () => openQuote && currentUserRole === "ARTISAN" && !ownsJob,
+  );
+
+  // Drop ?quote=1 so a refresh doesn't reopen the form.
+  useEffect(() => {
+    if (!openQuote || typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has("quote")) return;
+    url.searchParams.delete("quote");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+  }, [openQuote]);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
 
   const categoryName =
@@ -49,10 +70,13 @@ export function JobDetailsView({
       : job.customServiceName || "";
 
   const isArtisan = currentUserRole === "ARTISAN";
-  const isOwner =
-    typeof job.customer === "object" && job.customer
-      ? job.customer._id === currentUserId
-      : job.customer === currentUserId;
+  const isOwner = ownsJob;
+
+  // "I can do this job": sign in (or sign up as a pro), then come back here
+  // with the quote form open.
+  const quoteReturnPath = `/jobs/${job._id}?quote=1`;
+  const proLoginHref = `/login?role=pro&redirect=${encodeURIComponent(quoteReturnPath)}`;
+  const proSignupHref = `/signup?role=pro&redirect=${encodeURIComponent(quoteReturnPath)}`;
 
   const formattedDate = job.preferredDate
     ? new Date(job.preferredDate).toLocaleDateString(undefined, {
@@ -70,6 +94,26 @@ export function JobDetailsView({
         year: "numeric",
       })
     : "";
+
+  // "Post a job like this": the post-job wizard opens pre-filled.
+  const postLikeThisHref = (() => {
+    const categoryId =
+      typeof job.category === "object" && job.category ? job.category._id : typeof job.category === "string" ? job.category : undefined;
+    const serviceId =
+      typeof job.service === "object" && job.service ? job.service._id : typeof job.service === "string" ? job.service : undefined;
+    try {
+      return `/account/post-job?draft=${encodeJobDraft({
+        title: job.title,
+        description: job.description,
+        categoryId: categoryId || undefined,
+        categoryName: categoryName || undefined,
+        serviceId: serviceId || undefined,
+        serviceName: serviceName || undefined,
+      })}`;
+    } catch {
+      return "/account/post-job";
+    }
+  })();
 
   // Illustrative cover when the client attached no photos.
   const cover = categoryPhoto(serviceName, categoryName, job.title);
@@ -280,31 +324,49 @@ export function JobDetailsView({
                 <span>Submit Quotation</span>
               </button>
             ) : currentUserRole ? (
-              <div className="rounded-2xl bg-slate-100 p-4 border border-line text-xs text-slate-700 space-y-1 text-center">
-                <p className="font-semibold">Looking to submit a quote?</p>
-                <p className="text-[11px] text-muted">
-                  You are currently logged in as a Client. To submit proposals,
-                  register or switch to a Job Seeker account.
-                </p>
+              <div className="space-y-3">
+                <div className="rounded-2xl bg-slate-100 p-4 border border-line text-xs text-slate-700 space-y-1 text-center">
+                  <p className="font-semibold">Looking to submit a quote?</p>
+                  <p className="text-[11px] text-muted">
+                    You are currently logged in as a customer. To submit quotes,
+                    switch to your professional account.
+                  </p>
+                </div>
+                <Link
+                  href={postLikeThisHref}
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-white py-3 px-5 text-sm font-semibold text-title ring-1 ring-slate-200 hover:ring-title transition"
+                >
+                  <Send className="h-4 w-4" />
+                  <span>Post a job like this</span>
+                </Link>
               </div>
             ) : (
               <div className="space-y-3">
                 <Link
-                  href={`/login?next=/jobs/${job._id}`}
+                  href={proLoginHref}
                   className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-primary hover:bg-primary-hover text-white py-3.5 px-5 text-base font-semibold transition-colors"
                 >
-                  <Send className="h-4 w-4" />
-                  <span>Log in to Submit Quote</span>
+                  <Wrench className="h-4 w-4" />
+                  <span>I can do this job</span>
                 </Link>
-                <p className="text-center text-[11px] text-muted">
-                  Don't have an account?{" "}
-                  <Link
-                    href="/register"
-                    className="font-bold text-primary hover:underline"
-                  >
-                    Sign up as Job Seeker
-                  </Link>
+                <p className="text-center text-[12px] leading-relaxed text-copy">
+                  New to Nutsumo?{" "}
+                  <Link href={proSignupHref} className="font-bold text-primary hover:underline">
+                    Sign up
+                  </Link>{" "}
+                  or{" "}
+                  <Link href={proLoginHref} className="font-bold text-primary hover:underline">
+                    sign in
+                  </Link>{" "}
+                  to submit your quote.
                 </p>
+                <Link
+                  href={postLikeThisHref}
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-white py-3 px-5 text-sm font-semibold text-title ring-1 ring-slate-200 hover:ring-title transition"
+                >
+                  <Send className="h-4 w-4" />
+                  <span>Post a job like this</span>
+                </Link>
               </div>
             )}
 

@@ -56,8 +56,8 @@ export function ArtisanAboutCredentials({
       desc: "Adheres to platform dispute guidelines with 100% escrow protection.",
     },
     {
-      title: "Statutory Tax Compliant",
-      desc: "Quotes show NHIL, GETFund, and the Nutsumo platform fee.",
+      title: "Transparent Pricing",
+      desc: "Quotes show only the Nutsumo platform fee. No taxes.",
     },
   ];
 

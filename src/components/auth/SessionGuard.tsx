@@ -4,6 +4,8 @@ import * as React from "react";
 import Cookies from "js-cookie";
 import { toast } from "sonner";
 import getProfile from "@/helpers/next-fetch/core/getProfile";
+import { isStaffRole } from "@/lib/auth-redirect";
+import { rejectStaffSession } from "@/lib/staff-session";
 
 /**
  * SessionGuard is a silent client-side sentinel.
@@ -22,6 +24,13 @@ export function SessionGuard() {
       try {
         isCheckingRef.current = true;
         const profile = await getProfile();
+
+        // Staff accounts belong on the staff dashboard: end the website session.
+        if (isStaffRole(profile?.role || profile?.data?.role || Cookies.get("role"))) {
+          await rejectStaffSession();
+          window.location.href = "/login?staff=1";
+          return;
+        }
 
         if (!profile || profile?.status === "blocked") {
           Cookies.remove("accessToken", { path: "/" });

@@ -54,9 +54,9 @@ function Row({
  * Transparent money breakdown for a booking.
  * - Customer: what they pay (the job amount, minus a Nutsumo Rewards discount
  *   when points were used; older bookings may show a legacy referral discount).
- * - Both: how the job amount is split into taxes (NHIL, GETFund), the
- *   Nutsumo platform fee, and the professional's net payout. Taxes and the
- *   platform fee are shown as separate groups.
+ * - Both: how the job amount is split into the Nutsumo platform fee and the
+ *   professional's net payout. Nutsumo charges no taxes; older bookings that
+ *   stored a tax amount show one "Taxes (older booking)" line so totals add up.
  */
 export function PaymentBreakdown({
   booking,
@@ -126,13 +126,11 @@ export function PaymentBreakdown({
       </p>
       <Row label="Job amount" value={ghs(fees.grossAmount)} />
 
-      <div className="mt-1 rounded-xl bg-smoke/60 px-3 py-1.5">
-        <p className="pt-1 text-[11px] font-semibold text-muted">Statutory taxes</p>
-        {fees.vatAmount > 0 && <Row label="VAT (legacy)" value={ghs(fees.vatAmount)} negative />}
-        <Row label={`NHIL (${pct(fees.nhilRate)})`} value={ghs(fees.nhilAmount)} negative />
-        <Row label={`GETFund levy (${pct(fees.getFundLevyRate)})`} value={ghs(fees.getFundLevyAmount)} negative />
-        <Row label={`Taxes subtotal (${pct(fees.taxRate)})`} value={ghs(fees.taxAmount)} muted />
-      </div>
+      {fees.taxAmount > 0 && (
+        <div className="mt-1 rounded-xl bg-smoke/60 px-3 py-1.5">
+          <Row label="Taxes (older booking)" value={ghs(fees.taxAmount)} negative />
+        </div>
+      )}
 
       <div className="mt-1.5 rounded-xl bg-smoke/60 px-3 py-1.5">
         <p className="pt-1 text-[11px] font-semibold text-muted">Nutsumo</p>

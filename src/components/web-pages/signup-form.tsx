@@ -19,11 +19,20 @@ import {
 } from "@/lib/referral";
 import { validateReferralCodeAction } from "@/helpers/next-fetch/apiActions/referralActions";
 import { getDeviceId } from "@/lib/deviceId";
+import { ProfessionInput } from "@/components/shared/ProfessionInput";
+import { isStaffRole, redirectFromParams, redirectQuery } from "@/lib/auth-redirect";
+import { rejectStaffSession } from "@/lib/staff-session";
 
 export function SignupForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [role, setRole] = React.useState<"USER" | "ARTISAN">("USER");
+  // ?role=pro opens the professional form (e.g. from "I can do this job").
+  const [role, setRole] = React.useState<"USER" | "ARTISAN">(() => {
+    const r = (searchParams.get("role") || "").toLowerCase();
+    return r === "pro" || r === "artisan" ? "ARTISAN" : "USER";
+  });
+  // Same-site path to return to after the account is ready.
+  const redirectTo = redirectFromParams(searchParams, "/");
 
   // Referral: ?ref=CODE from an invite link (also remembered for 30 days).
   const [referralCode, setReferralCode] = React.useState("");
@@ -59,7 +68,7 @@ export function SignupForm() {
   const [name, setName] = React.useState("");
   const [email, setEmail] = React.useState("");
   const [phone, setPhone] = React.useState("");
-  const [trade, setTrade] = React.useState("Plumber");
+  const [trade, setTrade] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [confirmPassword, setConfirmPassword] = React.useState("");
   const [showPassword, setShowPassword] = React.useState(false);
@@ -74,6 +83,11 @@ export function SignupForm() {
 
     if (!name || !email || !password) {
       setError("Please fill in all required fields.");
+      return;
+    }
+
+    if (role === "ARTISAN" && trade.trim().length < 2) {
+      setError("Please tell us your profession (type any kind of work you do).");
       return;
     }
 
@@ -98,7 +112,7 @@ export function SignupForm() {
           password,
           phone: phone || undefined,
           role,
-          trade: role === "ARTISAN" ? trade : undefined,
+          trade: role === "ARTISAN" ? trade.trim() : undefined,
           referralCode: referralCode || undefined,
           deviceId: getDeviceId() || undefined,
         },
@@ -110,7 +124,7 @@ export function SignupForm() {
       ) {
         toast.info("Account already created. Please verify your email.");
         router.push(
-          `/verify-otp?email=${encodeURIComponent(email)}&flow=verify&role=${role}`
+          `/verify-otp?email=${encodeURIComponent(email)}&flow=verify&role=${role}${redirectQuery(redirectTo)}`
         );
         return;
       }
@@ -127,7 +141,7 @@ export function SignupForm() {
         res.message || "Account created! Please check your email for the verification code."
       );
       router.push(
-        `/verify-otp?email=${encodeURIComponent(email)}&flow=verify&role=${role}`
+        `/verify-otp?email=${encodeURIComponent(email)}&flow=verify&role=${role}${redirectQuery(redirectTo)}`
       );
     } catch (err: any) {
       console.error("Signup error:", err);
@@ -154,6 +168,10 @@ export function SignupForm() {
           (res.data as any)?.accessToken ||
           (res.data as any)?.token;
         const userRole = res.data?.role || "USER";
+        if (isStaffRole(userRole)) {
+          setError(await rejectStaffSession());
+          return;
+        }
         if (token) Cookies.set("accessToken", token, { expires: 7, path: "/" });
         if (userRole) Cookies.set("role", userRole, { expires: 7, path: "/" });
 
@@ -162,7 +180,7 @@ export function SignupForm() {
         }
 
         toast.success("Signed up with Google successfully!");
-        router.push("/");
+        router.push(redirectTo);
         router.refresh();
       } else {
         toast.error(res?.message || "Google sign up failed");
@@ -317,22 +335,16 @@ export function SignupForm() {
             >
               Primary Skill / Profession *
             </label>
-            <select
+            <ProfessionInput
               id="trade"
+              required
               value={trade}
-              onChange={(e) => setTrade(e.target.value)}
-              className="h-11 sm:h-12 w-full rounded-xl bg-[#FFF9FA]/60 border border-slate-200 px-3 text-base sm:text-sm text-slate-900 focus:bg-white focus:border-[#FE375D] focus:ring-2 focus:ring-[#FE375D]/15 transition-all outline-none"
-            >
-              <option value="Plumber">Plumber</option>
-              <option value="Electrician">Electrician</option>
-              <option value="Carpenter">Carpenter</option>
-              <option value="Painter & Decorator">Painter & Decorator</option>
-              <option value="HVAC Specialist">HVAC Specialist</option>
-              <option value="Mason / Builder">Mason / Builder</option>
-              <option value="Handyman">Handyman</option>
-              <option value="Roofer">Roofer</option>
-              <option value="Welder">Welder</option>
-            </select>
+              onValueChange={setTrade}
+              className="h-11 sm:h-12 w-full rounded-xl bg-[#FFF9FA]/60 border border-slate-200 px-4 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-[#FE375D] focus:ring-2 focus:ring-[#FE375D]/15 transition-all outline-none"
+            />
+            <p className="mt-1 text-[11px] text-slate-500">
+              Pick a suggestion or type any kind of work you do.
+            </p>
           </div>
         )}
 
@@ -442,7 +454,7 @@ export function SignupForm() {
       <p className="mt-5 text-center text-xs sm:text-sm text-slate-500">
         Already have an account?{" "}
         <Link
-          href="/login"
+          href={"/login" + redirectQuery(redirectTo, "?")}
           className="font-bold text-[#FE375D] hover:underline"
         >
           Login

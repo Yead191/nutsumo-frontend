@@ -30,9 +30,9 @@ const PILLARS = [
   },
   {
     icon: TrendingUp,
-    title: "Statutory Tax Compliance",
+    title: "One Simple Platform Fee",
     description:
-      "A transparent {total} deduction ({nhil} NHIL, {getFund} GETFund, and a {platform} Nutsumo platform fee) brings formal trust to every kind of work in Ghana, protecting both client and worker.",
+      "Only a {platform} Nutsumo platform fee, no taxes, brings formal trust to every kind of work in Ghana, protecting both customer and professional.",
   },
   {
     icon: HeartHandshake,

@@ -25,3 +25,54 @@ export async function askAssistantAction(
     body: { messages },
   });
 }
+
+export type AssistantWriteKind = "job" | "search" | "polish";
+
+export interface AssistantWriteJobResult {
+  title: string;
+  description: string;
+  workName: string;
+  /** "" when no category fits. */
+  categoryId: string;
+  alternativeCategoryIds: string[];
+}
+
+export interface AssistantWriteSearchResult {
+  categoryIds: string[];
+  workName: string;
+  suggestions: string[];
+}
+
+export interface AssistantWritePolishResult {
+  text: string;
+}
+
+export interface AssistantWriteInput {
+  kind: AssistantWriteKind;
+  /** 2..4000 characters. */
+  text: string;
+  field?: string;
+  context?: string;
+}
+
+/**
+ * POST /assistant/write: "Write with AI" wherever people type. Works for
+ * guests too; the signed-in user's token is attached automatically.
+ * Errors come back as { success: false, message } (503 when AI is not
+ * configured, 429 when it is busy).
+ */
+export type AssistantWriteResult<K extends AssistantWriteKind> = K extends "job"
+  ? AssistantWriteJobResult
+  : K extends "search"
+    ? AssistantWriteSearchResult
+    : AssistantWritePolishResult;
+
+export async function assistantWriteAction<K extends AssistantWriteKind>(
+  input: AssistantWriteInput & { kind: K },
+): Promise<FetchResponse<AssistantWriteResult<K>>> {
+  const text = (input.text ?? "").trim().slice(0, 4000);
+  const body: AssistantWriteInput = { kind: input.kind, text };
+  if (input.field?.trim()) body.field = input.field.trim().slice(0, 60);
+  if (input.context?.trim()) body.context = input.context.trim().slice(0, 4000);
+  return nextFetch("/assistant/write", { method: "POST", body });
+}

@@ -209,6 +209,44 @@ export async function getMarketplaceCategories(): Promise<
   }
 }
 
+export interface IPopularCategoryItem extends ICategoryItem {
+  /** How often the category was used in jobs/bookings (0 for varied fallback picks). */
+  usageCount?: number;
+  /** Kind-of-work group the backend mixed it from (e.g. "home", "beauty", "digital"). */
+  group?: string;
+}
+
+/**
+ * GET /category/popular?limit=N (public): categories ranked by real usage and
+ * mixed across kinds of work. Returns { success: false } on an older backend
+ * that doesn't have the endpoint, so callers can fall back to the full list.
+ */
+export async function getPopularCategories(
+  limit: number = 16,
+): Promise<FetchResponse<IPopularCategoryItem[]>> {
+  try {
+    const res = await nextFetch<IPopularCategoryItem[]>(
+      `/category/popular?limit=${Math.min(24, Math.max(4, limit))}`,
+      {
+        method: "GET",
+        cache: "force-cache",
+        next: { revalidate: 600 },
+        tags: ["categories"],
+      },
+    );
+    if (!res.success || !Array.isArray(res.data)) {
+      return { success: false, data: [], message: res.message };
+    }
+    return {
+      ...res,
+      data: res.data.filter((c) => c && typeof c._id === "string" && typeof c.name === "string"),
+    };
+  } catch (error) {
+    console.error("Failed to fetch popular categories:", error instanceof Error ? error.message : error);
+    return { success: false, data: [] };
+  }
+}
+
 /**
  * GET /category/:id
  */

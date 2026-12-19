@@ -36,7 +36,7 @@ interface ArtisanProposalsListProps {
   quotations: IQuotationItem[];
   bookings?: IBookingItem[];
   onViewContract?: () => void;
-  /** Live tax/fee rates (admin-configured). */
+  /** Live fee rates (admin-configured). */
   feeRates?: IFeeRates;
 }
 
@@ -466,7 +466,7 @@ export function ArtisanProposalsList({
                   </div>
                 </div>
 
-                {/* TAKE-HOME EARNINGS BREAKDOWN STRIP (STATUTORY LEVIES, PLATFORM FEE & NET) */}
+                {/* TAKE-HOME EARNINGS BREAKDOWN STRIP (PLATFORM FEE & NET, NO TAXES) */}
                 <div className="rounded-2xl border border-line/70 bg-smoke/40 p-3 sm:p-3.5 space-y-2">
                   <div className="grid grid-cols-3 gap-2 text-center text-xs">
                     <div className="min-w-0">
@@ -478,7 +478,7 @@ export function ArtisanProposalsList({
                       </span>
                     </div>
                     <div className="min-w-0 border-x border-line/70 px-1">
-                      <span className="block text-[10px] text-muted font-medium uppercase" title="Statutory taxes (NHIL, GETFund) plus the Nutsumo platform fee">
+                      <span className="block text-[10px] text-muted font-medium uppercase" title="Only the Nutsumo platform fee. No taxes.">
                         Deductions ({deductionPct}%)
                       </span>
                       <span className="block font-semibold tabular-nums text-rose-600 wrap-anywhere">
@@ -495,11 +495,15 @@ export function ArtisanProposalsList({
                     </div>
                   </div>
                   <div className="text-[10px] text-muted text-center pt-1.5 border-t border-line/40 flex items-center justify-center gap-2 flex-wrap font-medium">
-                    <span>NHIL {pctOf(feeBreakdown.nhilRate)}: -GH₵{feeBreakdown.nhilAmount.toFixed(2)}</span>
+                    {feeBreakdown.taxAmount > 0 && (
+                      <>
+                        <span>Taxes (older booking): -GH₵{feeBreakdown.taxAmount.toFixed(2)}</span>
+                        <span className="text-line">•</span>
+                      </>
+                    )}
+                    <span>Nutsumo platform fee {pctOf(feeBreakdown.platformServiceFeeRate)}: -GH₵{feeBreakdown.platformServiceFeeAmount.toFixed(2)}</span>
                     <span className="text-line">•</span>
-                    <span>GETFund {pctOf(feeBreakdown.getFundLevyRate)}: -GH₵{feeBreakdown.getFundLevyAmount.toFixed(2)}</span>
-                    <span className="text-line">•</span>
-                    <span>Platform fee {pctOf(feeBreakdown.platformServiceFeeRate)}: -GH₵{feeBreakdown.platformServiceFeeAmount.toFixed(2)}</span>
+                    <span>No taxes</span>
                   </div>
                 </div>
 

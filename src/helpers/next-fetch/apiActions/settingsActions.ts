@@ -45,8 +45,9 @@ export async function getFeeRatesAction(): Promise<IFeeRates> {
   const f = res.success ? res.data?.fees : undefined;
   if (!f) return DEFAULT_FEE_RATES;
   return {
-    nhilRate: Number(f.nhilRate ?? DEFAULT_FEE_RATES.nhilRate),
-    getFundRate: Number(f.getFundRate ?? DEFAULT_FEE_RATES.getFundRate),
+    // Nutsumo charges only the platform fee: no NHIL / GETFund / VAT.
+    nhilRate: 0,
+    getFundRate: 0,
     platformFeeRate: Number(f.platformFeeRate ?? DEFAULT_FEE_RATES.platformFeeRate),
   };
 }

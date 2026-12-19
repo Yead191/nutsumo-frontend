@@ -4,7 +4,7 @@ import Image from "next/image";
 import { Star, BadgeCheck, MapPin, ArrowRight, ArrowUpRight } from "lucide-react";
 import type { IArtisanProfileItem } from "@/helpers/next-fetch/apiActions/marketplaceActions";
 import { getImageUrl } from "@/lib/getImageUrl";
-import { categoryPhoto, stock } from "@/lib/stock-photos";
+import { categoryPhoto } from "@/lib/stock-photos";
 
 interface FeaturedArtisansGridProps {
   artisans: IArtisanProfileItem[];
@@ -74,21 +74,26 @@ function ArtisanPhotoCard({ artisan }: { artisan: IArtisanProfileItem }) {
   // Their own photo if they uploaded one; otherwise a photo of their trade.
   const ownPhoto =
     user.image && !DEFAULT_AVATAR.test(String(user.image)) ? getImageUrl(user.image) : null;
-  const cover =
-    ownPhoto || categoryPhoto(trade, categoryName, artisan.businessName) || stock.constructionTeam;
+  // No generic fallback photo: a pro whose work has no on-topic photo gets the
+  // branded gradient instead of another trade's picture.
+  const cover = ownPhoto || categoryPhoto(trade, categoryName, artisan.businessName);
 
   return (
     <Link
       href={profileUrl}
       className="group relative block aspect-[3/4] overflow-hidden rounded-3xl bg-slate-900 shadow-[0_1px_3px_rgba(15,23,42,0.12)] transition-shadow hover:shadow-2xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/40"
     >
-      <Image
-        src={cover}
-        alt={ownPhoto ? displayName : ""}
-        fill
-        sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-        className="object-cover transition-transform duration-700 group-hover:scale-105"
-      />
+      {cover ? (
+        <Image
+          src={cover}
+          alt={ownPhoto ? displayName : ""}
+          fill
+          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+          className="object-cover transition-transform duration-700 group-hover:scale-105"
+        />
+      ) : (
+        <div aria-hidden="true" className="absolute inset-0 bg-linear-to-br from-[#4A0D1E] via-[#2A0A12] to-primary" />
+      )}
 
       {/* Fade to black so the text stays readable on any photo */}
       <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/35 to-black/10" />

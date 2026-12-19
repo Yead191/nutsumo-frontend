@@ -32,7 +32,7 @@ export function HomeTestimonialsSection({
       name: "Samuel Osei",
       role: "Small Business Owner",
       comment:
-        "What I love most is the fee breakdown. Everything was upfront: NHIL, GETFund, and the platform fee were itemized on the proposal. The driver I hired for our deliveries was punctual, professional and reliable.",
+        "What I love most is the fee breakdown. Everything was upfront: the platform fee was shown on the proposal. The driver I hired for our deliveries was punctual, professional and reliable.",
       rating: 5,
     },
   ];

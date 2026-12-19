@@ -7,6 +7,16 @@ export function proxy(request: NextRequest) {
   const accessToken = request.cookies.get("accessToken")?.value;
   const role = request.cookies.get("role")?.value;
 
+  // Nutsumo staff sign in on the separate staff dashboard, not the website:
+  // end that session and explain on the login page.
+  if (accessToken && (role === "ADMIN" || role === "SUPER_ADMIN")) {
+    const res = NextResponse.redirect(new URL("/login?staff=1", request.url));
+    res.cookies.delete("accessToken");
+    res.cookies.delete("role");
+    res.cookies.delete("identityStatus");
+    return res;
+  }
+
   // Protect Artisan / Agent Dashboard (/pro and /pro/*)
   if (pathname === "/pro" || pathname.startsWith("/pro/")) {
     if (!accessToken) {

@@ -9,6 +9,8 @@ import Cookies from "js-cookie";
 import { nextFetch } from "@/helpers/next-fetch/core/NextFetch";
 import { useResendOtp } from "@/hooks/useResendOtp";
 import { OtpInput } from "@/components/ui/otp-input";
+import { isStaffRole, redirectFromParams, redirectQuery } from "@/lib/auth-redirect";
+import { rejectStaffSession } from "@/lib/staff-session";
 
 export const RESET_TOKEN_KEY = "nutsumo:resetToken";
 const OTP_LENGTH = 4;
@@ -19,6 +21,7 @@ export function VerifyOtpForm() {
   const email = searchParams.get("email") || "";
   const flow = searchParams.get("flow") === "reset" ? "reset" : "verify";
   const roleParam = searchParams.get("role") || "";
+  const redirectTo = redirectFromParams(searchParams, "");
 
   const [code, setCode] = React.useState("");
   const [isSubmitting, setIsSubmitting] = React.useState(false);
@@ -75,6 +78,13 @@ export function VerifyOtpForm() {
         const userRole = response.data?.role || roleParam;
         const createToken = response.data?.createToken;
 
+        // Staff accounts use the separate staff dashboard, not the website.
+        if (isStaffRole(response.data?.role)) {
+          await rejectStaffSession();
+          router.push("/login?staff=1");
+          return;
+        }
+
         if (createToken) {
           Cookies.set("accessToken", createToken, { expires: 7, path: "/" });
         }
@@ -88,12 +98,19 @@ export function VerifyOtpForm() {
         // If Artisan, route directly to ID Card & Selfie Verification!
         if (userRole === "ARTISAN") {
           toast.info("Please verify your National ID and selfie to complete registration.");
-          router.push(`/verify-identity?email=${encodeURIComponent(email)}`);
+          router.push(`/verify-identity?email=${encodeURIComponent(email)}${redirectQuery(redirectTo)}`);
+          return;
+        }
+
+        // Signed in by the verification: go straight back to where they were.
+        if (createToken && redirectTo) {
+          router.push(redirectTo);
+          router.refresh();
           return;
         }
 
         toast.success("Account verified! You can now log in.");
-        router.push("/login");
+        router.push("/login" + redirectQuery(redirectTo, "?"));
       } catch (err: any) {
         console.error("verify-otp error:", err);
         toast.error(err?.message || "Verification failed. Please try again.");
@@ -101,7 +118,7 @@ export function VerifyOtpForm() {
         setIsSubmitting(false);
       }
     },
-    [email, flow, roleParam, router]
+    [email, flow, roleParam, router, redirectTo]
   );
 
   return (
@@ -123,7 +140,7 @@ export function VerifyOtpForm() {
       <p className="text-sm text-slate-500 mb-6">
         We&apos;ve sent a verification code to{" "}
         <span className="font-semibold text-slate-800 break-all">{email || "your email"}</span>.
-        Enter the code below to continue.
+        Enter the code below to continue. Codes last 10 minutes.
       </p>
 
       <div className="space-y-6">

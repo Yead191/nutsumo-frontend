@@ -12,6 +12,7 @@ import {
 } from "@/helpers/next-fetch/apiActions/artisanActions";
 import type { AddServiceInput, CatalogServiceItem } from "../types";
 import { RateTypePicker } from "./RateTypePicker";
+import { AiPolishButton } from "@/components/assistant/AiWriteButton";
 import type { RateTypeKey } from "@/lib/rate-type";
 
 interface CategoryOption {
@@ -233,7 +234,7 @@ export function AddServiceModal({
                   : "text-muted hover:text-title"
               }`}
             >
-              Custom service
+              Add your own service
             </button>
           </div>
 
@@ -265,6 +266,7 @@ export function AddServiceModal({
                     value={customCategoryName}
                     onChange={(e) => setCustomCategoryName(e.target.value)}
                     placeholder="e.g. Healthcare"
+                    maxLength={80}
                     className="text-xs"
                   />
                 </div>
@@ -276,7 +278,8 @@ export function AddServiceModal({
                 <TextField
                   value={customName}
                   onChange={(e) => setCustomName(e.target.value)}
-                  placeholder="e.g. Solar water heater installation"
+                  placeholder="e.g. Solar water heater installation, Uber driver, Instagram management"
+                  maxLength={80}
                   className="text-xs"
                 />
                 <p className="mt-1.5 text-[11px] text-muted">
@@ -343,11 +346,11 @@ export function AddServiceModal({
               ) : catalogServices.length === 0 ? (
                 <div className="py-6 text-center text-xs text-muted space-y-2">
                   <p>No matching services found in catalog.</p>
-                  {catalogSearch.trim().length >= 3 && (
+                  {catalogSearch.trim().length >= 1 && (
                     <button
                       type="button"
                       onClick={() => {
-                        setCustomName(catalogSearch.trim());
+                        setCustomName(catalogSearch.trim().slice(0, 80));
                         setMode("custom");
                       }}
                       className="font-bold text-primary hover:underline"
@@ -406,6 +409,18 @@ export function AddServiceModal({
                 </div>
               )}
             </div>
+            <button
+              type="button"
+              onClick={() => {
+                if (catalogSearch.trim() && !customName.trim()) {
+                  setCustomName(catalogSearch.trim().slice(0, 80));
+                }
+                setMode("custom");
+              }}
+              className="mt-2 text-xs font-bold text-primary hover:underline"
+            >
+              Can&apos;t find it? Add your own service
+            </button>
           </div>
 
           </div>
@@ -459,9 +474,19 @@ export function AddServiceModal({
 
           {/* Scope & Details */}
           <div>
-            <label className="text-xs font-bold text-title block mb-1.5">
-              4. Scope & Details (Optional)
-            </label>
+            <div className="flex items-center justify-between gap-2 mb-1.5">
+              <label className="text-xs font-bold text-title block">
+                4. Scope & Details (Optional)
+              </label>
+              <AiPolishButton
+                value={addDescription}
+                onChange={setAddDescription}
+                field="service description"
+                context={
+                  mode === "custom" ? customName.trim() : selectedService?.name || ""
+                }
+              />
+            </div>
             <TextArea
               rows={2}
               value={addDescription}

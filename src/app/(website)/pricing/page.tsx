@@ -9,7 +9,7 @@ import { getFeeRatesAction } from "@/helpers/next-fetch/apiActions/settingsActio
 export const metadata: Metadata = {
   title: "Pricing & Transparent Platform Fees | Nutsumo",
   description:
-    "100% free for clients to browse and request quotes. Zero upfront lead fees for professionals. See exactly how statutory levies and the Nutsumo platform fee are deducted.",
+    "100% free for clients to browse and request quotes. Zero upfront lead fees for professionals. Nutsumo charges only a platform fee on completed jobs. No taxes.",
 };
 
 /** Worked example on a GH₵ 1,000 job, computed from the rates above. */
@@ -26,7 +26,7 @@ const PRO_FEATURES = [
   { strong: "Zero upfront cost:", text: "free profile listing and quote submission" },
   { strong: "Zero pay-per-lead charges:", text: "never pay for dead inquiries" },
   { strong: "{net} net:", text: "lands in your Nutsumo balance, then withdraw to bank or mobile money" },
-  { strong: "Full breakdown:", text: "{nhil} NHIL, {getFund} GETFund, plus a {platform} platform fee" },
+  { strong: "Simple breakdown:", text: "only a {platform} platform fee, no taxes" },
 ];
 
 const cedi = (value: number) =>
@@ -37,8 +37,6 @@ export default async function PricingPage() {
   const rates = await getFeeRatesAction();
   const figures = feeFigures(rates);
   const BREAKDOWN = [
-    { name: "NHIL (National Health Insurance)", rate: rates.nhilRate, note: "Healthcare infrastructure fund", color: "#8A1D35" },
-    { name: "GETFund (Ghana Education Trust)", rate: rates.getFundRate, note: "National education support levy", color: "#C2264A" },
     { name: "Nutsumo platform fee", rate: rates.platformFeeRate, note: "Charged only on a completed funded job", color: "#FE375D" },
   ];
   const TOTAL = figures.totalValue;
@@ -148,7 +146,7 @@ export default async function PricingPage() {
               <p className="relative mt-4 font-display text-5xl font-semibold text-white! sm:text-6xl">
                 {TOTAL}%
               </p>
-              <p className="relative mt-1 text-sm font-medium text-primary">Total deduction, only on completed jobs</p>
+              <p className="relative mt-1 text-sm font-medium text-primary">Platform fee, only on completed jobs. No taxes.</p>
               <p className="relative mt-5 text-[15px] leading-relaxed text-white/70">
                 No membership fees, no bidding tokens. Deducted only when you successfully
                 complete a funded job.
@@ -180,25 +178,24 @@ export default async function PricingPage() {
       <section className="bg-white py-20 sm:py-28">
         <div className="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:gap-16 lg:px-8">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-primary">Tax transparency</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-primary">Fee transparency</p>
             <h2 className="mt-3 font-display text-3xl font-semibold text-title sm:text-4xl">
               Where every cedi of the {TOTAL}% goes
             </h2>
             <p className="mt-4 text-base leading-relaxed text-copy">
-              Ghana&apos;s statutory levies are NHIL {figures.nhil} + GETFund {figures.getFund}. Our own
-              platform fee is just {figures.platform}, charged only when an escrow job is completed.
-              Nutsumo charges no VAT.
+              Nutsumo charges only a platform fee, no taxes: just {figures.platform}, charged only
+              when an escrow job is completed. No NHIL, GETFund or VAT is deducted.
             </p>
 
             {/* Stacked bar */}
             <div className="mt-8">
-              <div className="flex h-4 overflow-hidden rounded-full bg-emerald-500" role="img" aria-label={`${TOTAL}% deductions, ${NET}% to the professional`}>
+              <div className="flex h-4 overflow-hidden rounded-full bg-emerald-500" role="img" aria-label={`${TOTAL}% platform fee, ${NET}% to the professional`}>
                 {BREAKDOWN.map((row) => (
                   <span key={row.name} style={{ width: `${row.rate}%`, backgroundColor: row.color }} />
                 ))}
               </div>
               <div className="mt-3 flex justify-between text-xs font-semibold">
-                <span className="text-primary">{TOTAL}% deductions</span>
+                <span className="text-primary">{TOTAL}% platform fee</span>
                 <span className="text-emerald-700">{NET}% to the pro</span>
               </div>
             </div>
@@ -213,7 +210,7 @@ export default async function PricingPage() {
               </div>
               <dl className="mt-5 grid grid-cols-2 gap-3 text-sm sm:gap-4">
                 <div className="min-w-0 rounded-xl bg-white p-3.5 ring-1 ring-slate-200 sm:p-4">
-                  <dt className="text-copy">Total deductions</dt>
+                  <dt className="text-copy">Platform fee</dt>
                   <dd className="mt-1 whitespace-nowrap font-display text-xl font-semibold tabular-nums text-title sm:text-2xl">{cedi((EXAMPLE_JOB * TOTAL) / 100)}</dd>
                 </div>
                 <div className="min-w-0 rounded-xl bg-white p-3.5 ring-1 ring-emerald-200 sm:p-4">
@@ -239,7 +236,7 @@ export default async function PricingPage() {
                 </li>
               ))}
               <li className="flex items-center justify-between gap-4 bg-slate-50 px-5 py-5 sm:px-7">
-                <p className="text-[15px] font-semibold text-title">Total deduction</p>
+                <p className="text-[15px] font-semibold text-title">Total deduction (no taxes)</p>
                 <span className="font-display text-lg font-semibold text-title">{TOTAL.toFixed(1)}%</span>
               </li>
               <li className="flex items-center justify-between gap-4 bg-emerald-50 px-5 py-5 sm:px-7">

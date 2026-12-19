@@ -81,46 +81,46 @@ export const stock = {
 
 /** Ordered: first match wins, so specific phrases come before broad ones. */
 const CATEGORY_PHOTO_RULES: Array<[RegExp, string]> = [
-  [/plumb|pipe/, "/images/services/plumbing.jpg"],
-  [/electr|wiring/, "/images/services/electrical.jpg"],
+  [/plumb|\bpipe/, "/images/services/plumbing.jpg"],
+  [/\belectric|wiring/, "/images/services/electrical.jpg"],
   [/hvac|air ?con|cooling|heating/, "/images/services/hvac.jpg"],
   [/landscap|garden|lawn/, "/images/services/landscaping.jpg"],
-  [/appliance|fridge|washing/, "/images/services/appliance-repair.jpg"],
+  [/appliance|fridge|washing machine/, "/images/services/appliance-repair.jpg"],
   [/pest|fumigat/, "/images/services/pest-control.jpg"],
   [/handyman/, "/images/services/handyman.jpg"],
   [/paint/, "/images/services/painting.jpg"],
-  [/\bauto|\bcar\b|vehicle|\btire|\btow|motorcycle|bicycle/, stock.mechanic],
+  [/\bauto(?!mat)|\bcar\b|vehicle|\btires?\b|\btow(?:ing)?\b|motorcycle|bicycle/, stock.mechanic],
   [/\broof/, stock.roofer],
-  [/architect|draft|civil|structural|engineer(?!.*software)|inspection/, stock.architectPlans],
+  [/(?<!software |system |cloud |solutions? |data )architect|drafting|civil|structural|building engineer|home inspection|building inspection|property inspection/, stock.architectPlans],
   [/demolition|excavat/, stock.constructionSite],
   [/cabinet|countertop/, stock.kitchenBright],
-  [/tree|snow|junk/, stock.gardening],
+  [/\btree|\bsnow|\bjunk/, stock.gardening],
   [/tutor|lesson|test prep|tech training|teach|academic|educat/, stock.classroom],
   [/sales|lead gen|public relations|customer support|human resource|recruit|project manag|real estate|insurance|facility|transcri|data entry/, stock.meeting],
   [/errand|personal assist/, stock.delivery],
   [/clean|housekeep|laundry/, stock.cleaner],
   [/carpent|wood|furniture/, stock.carpenter],
-  [/mason|tile|floor/, stock.tiles],
+  [/mason|\btil(?:e|ing)|floor/, stock.tiles],
   [/kitchen|bathroom|remodel|renovat/, stock.kitchen],
   [/interior/, stock.livingRoom],
-  [/construct|contract|concrete|drywall|plaster|weld|fenc/, stock.constructionTeam],
+  [/construct|contractor|general contract|concrete|drywall|plaster|weld|fenc/, stock.constructionTeam],
   [/window|door/, stock.modernHouse],
   [/\bai\b|machine learning|data|analytic/, stock.analytics],
   [/cyber|information security|devops|cloud/, stock.dataCenter],
-  [/it support|network|computer|laptop|phone|tablet|cctv|printer/, stock.deviceRepair],
-  [/software|mobile app|web|e-?commerce|testing|quality assurance|game dev|blockchain/, stock.codeLaptop],
-  [/\bui\b|\bux\b|design|graphic|illustrat|anim|3d/, stock.designTools],
+  [/it support|network|computer|laptop|\bphone|smartphone|tablet|cctv|printer/, stock.deviceRepair],
+  [/software|mobile app|\bweb|e-?commerce|software testing|quality assurance|\bqa\b|game dev|blockchain/, stock.codeLaptop],
+  [/\bui\b|\bux\b|design|graphic|illustrat|\banimat|\b3d\b/, stock.designTools],
   [/market|seo|social media|content|writ|copy|translat|proofread/, stock.laptopWork],
   [/account|bookkeep|financ|tax/, stock.finance],
-  [/legal|law/, stock.legal],
+  [/legal|\blaw\b|lawyer|attorney/, stock.legal],
   [/office|admin|virtual assist|secretar|consult|\bhr\b/, stock.womenMeeting],
   [/chef|cook|cater/, stock.chef],
   [/nann|child|babysit|elder|caregiv|care ?giver|domestic/, stock.family],
   [/tutor|teach|educat/, stock.classroom],
   [/driv|chauffeur/, stock.rideDriver],
   [/deliver|moving|mover|logistic/, stock.delivery],
-  [/mechanic|auto|vehicle|car repair/, stock.mechanic],
-  [/hair|barber|beauty|salon|makeup/, stock.barber],
+  [/mechanic(?!al)|\bauto(?!mat)|vehicle|car repair/, stock.mechanic],
+  [/\bhair|barber|beauty|salon|makeup/, stock.barber],
   [/fitness|trainer|gym/, stock.fitness],
   [/wedding|event|party|\bdj\b/, stock.eventTable],
   [/photo|video|music|audio/, stock.concert],
@@ -179,8 +179,21 @@ export function rotatingCategoryPhoto(
   return pool[index % pool.length];
 }
 
-/** Picks an on-topic photo for a category/service name, or null if none fits. */
+/**
+ * Picks an on-topic photo for a category/service name, or null if none fits.
+ *
+ * Texts are tried one at a time, most specific first (callers pass e.g.
+ * service, then category, then a free-text title): the first text that matches
+ * a rule decides. Joining them would let a later, unrelated word win on rule
+ * order (a "Landscaping" card from a pro whose trade is "Electrician" used to
+ * get the electrical photo because the /electric/ rule is listed first).
+ */
 export function categoryPhoto(...texts: Array<string | undefined | null>): string | null {
-  const q = texts.filter(Boolean).join(" ").replace(/-/g, " ").toLowerCase();
-  return CATEGORY_PHOTO_RULES.find(([pattern]) => pattern.test(q))?.[1] ?? null;
+  for (const text of texts) {
+    if (!text) continue;
+    const q = String(text).replace(/-/g, " ").toLowerCase();
+    const hit = CATEGORY_PHOTO_RULES.find(([pattern]) => pattern.test(q));
+    if (hit) return hit[1];
+  }
+  return null;
 }

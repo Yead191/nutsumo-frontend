@@ -18,6 +18,7 @@ import { toast } from "sonner";
 import { submitQuotationAction } from "@/helpers/next-fetch/apiActions/quotationActions";
 import type { RateType } from "@/helpers/next-fetch/apiActions/quotationActions";
 import type { IJobItem } from "../types";
+import { AiPolishButton } from "@/components/assistant/AiWriteButton";
 
 interface SendProposalModalProps {
   isOpen: boolean;
@@ -55,7 +56,7 @@ export function SendProposalModal({
 
     if (!isLoggedIn) {
       toast.error("Please log in to submit a proposal");
-      router.push(`/login?next=/jobs/${job._id}`);
+      router.push(`/login?role=pro&redirect=${encodeURIComponent(`/jobs/${job._id}?quote=1`)}`);
       return;
     }
 
@@ -144,7 +145,7 @@ export function SendProposalModal({
                 You must be logged in as a registered Job Seeker to send proposals to clients.
               </p>
               <Link
-                href={`/login?next=/jobs/${job._id}`}
+                href={`/login?role=pro&redirect=${encodeURIComponent(`/jobs/${job._id}?quote=1`)}`}
                 className="mt-2 inline-flex items-center gap-1.5 font-bold text-[#FE375D] hover:underline"
               >
                 Log In Now &rarr;
@@ -231,9 +232,17 @@ export function SendProposalModal({
 
             {/* COVER LETTER / MESSAGE */}
             <div>
-              <label className="block text-xs font-semibold text-title mb-1.5">
-                Proposal Details & Message <span className="text-[#FE375D]">*</span>
-              </label>
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <label className="block text-xs font-semibold text-title">
+                  Proposal Details & Message <span className="text-[#FE375D]">*</span>
+                </label>
+                <AiPolishButton
+                  value={message}
+                  onChange={setMessage}
+                  field="quote message"
+                  context={`Job: ${job.title || ""}\n${job.description || ""}`.slice(0, 4000)}
+                />
+              </div>
               <textarea
                 required
                 rows={4}

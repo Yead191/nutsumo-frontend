@@ -61,7 +61,7 @@ const faqs: FaqItem[] = [
   {
     category: "artisan",
     q: "How does the {total} fee work?",
-    a: "Nutsumo deducts {total} only when a funded job is completed and released. That is {nhil} NHIL, {getFund} GETFund, and a {platform} Nutsumo platform fee. You keep {net} in your Nutsumo balance.",
+    a: "Nutsumo charges only a platform fee, no taxes. The {platform} Nutsumo platform fee is deducted only when a funded job is completed and released. You keep {net} in your Nutsumo balance.",
   },
   {
     category: "artisan",
@@ -102,7 +102,7 @@ export default function FaqPage() {
       <PageBanner
         eyebrow="Help centre"
         title="How can we help?"
-        description="Clear answers about escrow protection, verified worker screening, statutory taxes and fast payouts."
+        description="Clear answers about escrow protection, verified worker screening, our simple platform fee (no taxes) and fast payouts."
         image={stock.consultation}
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "FAQ" }]}
       >

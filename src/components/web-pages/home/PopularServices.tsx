@@ -11,7 +11,14 @@ import { getCategoryIcon } from "./category-icons";
 
 interface PopularServicesProps {
   categories: ICategoryItem[];
+  /**
+   * From GET /category/popular: ranked by real usage and mixed across kinds of
+   * work. Shown as the first "Most popular" tab; empty on an older backend.
+   */
+  popular?: ICategoryItem[];
 }
+
+const POPULAR_KEY = "__popular";
 
 const CARDS_PER_GROUP = 8;
 
@@ -34,8 +41,18 @@ const ASPECTS = ["aspect-[4/5]", "aspect-[3/2]", "aspect-[5/6]", "aspect-[4/3]",
  * Fiverr-style "browse by category": pill tabs for each group, then a masonry of
  * large image cards with the category name underneath.
  */
-export function PopularServices({ categories }: PopularServicesProps) {
-  const groups = useMemo(() => groupCategories((categories || []).filter((c) => c.isActive !== false)), [categories]);
+export function PopularServices({ categories, popular = [] }: PopularServicesProps) {
+  const groups = useMemo(() => {
+    const grouped = groupCategories((categories || []).filter((c) => c.isActive !== false));
+    const seen = new Set<string>();
+    const popularList = (popular || []).filter((c) => {
+      if (!c?._id || c.isActive === false || seen.has(c._id)) return false;
+      seen.add(c._id);
+      return true;
+    });
+    if (popularList.length < 4) return grouped;
+    return [{ key: POPULAR_KEY, label: "Most popular", categories: popularList }, ...grouped];
+  }, [categories, popular]);
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
 
@@ -48,6 +65,7 @@ export function PopularServices({ categories }: PopularServicesProps) {
 
   if (groups.length === 0) return null;
   const active = groups.find((group) => group.key === activeKey) ?? groups[0];
+  const isPopularTab = active.key === POPULAR_KEY;
   const shown = active.categories.slice(0, CARDS_PER_GROUP);
 
   return (
@@ -101,7 +119,17 @@ export function PopularServices({ categories }: PopularServicesProps) {
           ))}
         </div>
 
-        {active.categories.length > shown.length ? (
+        {isPopularTab ? (
+          <div className="mt-2 flex justify-center">
+            <Link
+              href="/browse-pros"
+              className="inline-flex items-center gap-2 rounded-full border border-title px-5 py-2.5 text-sm font-semibold text-title transition hover:bg-title hover:text-white"
+            >
+              Browse all services
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        ) : active.categories.length > shown.length ? (
           <div className="mt-2 flex justify-center">
             <Link
               href="/browse-pros"

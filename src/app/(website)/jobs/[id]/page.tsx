@@ -6,6 +6,7 @@ import { JobDetailsView } from "@/components/web-pages/jobs-marketplace/componen
 
 interface JobDetailPageProps {
   params: Promise<{ id: string }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }
 
 export async function generateMetadata({
@@ -27,8 +28,11 @@ export async function generateMetadata({
   };
 }
 
-export default async function JobDetailPage({ params }: JobDetailPageProps) {
+export default async function JobDetailPage({ params, searchParams }: JobDetailPageProps) {
   const { id } = await params;
+  // ?quote=1: a professional came back from sign-in via "I can do this job".
+  const query = (await searchParams) ?? {};
+  const openQuote = query.quote === "1";
 
   const [jobRes, profileRes] = await Promise.all([
     getJobDetailsAction(id),
@@ -49,6 +53,7 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
         job={job}
         currentUserRole={currentUserRole}
         currentUserId={currentUserId}
+        openQuote={openQuote}
       />
     </div>
   );

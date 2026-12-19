@@ -6,7 +6,7 @@ import { fillFees } from "@/lib/feeCopy";
 export const metadata: Metadata = {
   title: "Terms & Conditions  Nutsumo Marketplace",
   description:
-    "Review our Terms of Service governing client quote requests, verified professional contracts, escrow payment policies, and statutory compliance in Ghana.",
+    "Review our Terms of Service governing client quote requests, verified professional contracts, escrow payment policies, and the Nutsumo platform fee in Ghana.",
 };
 
 const sections: LegalSection[] = [
@@ -21,9 +21,9 @@ const sections: LegalSection[] = [
     note: "Escrow Protection Guarantee: Professionals do not receive client payout until work is signed off. Direct off-platform cash transactions void all escrow warranties.",
   },
   {
-    title: "3. Direct Custom Quotations & Statutory Deductions",
-    body: "Professionals submit transparent quotations specifying proposed labor, materials, and timeframes. Completed orders deduct {total} in total: {nhil} NHIL, {getFund} GETFund, and a {platform} Nutsumo platform fee. Professionals receive {net} in their Nutsumo balance and withdraw it to a bank account or mobile money.",
-    note: "Statutory Transparency: Both client and professional receive a fully itemized receipt detailing statutory levies upon payment completion.",
+    title: "3. Direct Custom Quotations & Platform Fee",
+    body: "Professionals submit transparent quotations specifying proposed labor, materials, and timeframes. Nutsumo charges only a platform fee, no taxes: completed orders deduct a {platform} Nutsumo platform fee, and Nutsumo does not deduct NHIL, GETFund or VAT. Professionals receive {net} in their Nutsumo balance and withdraw it to a bank account or mobile money.",
+    note: "Fee Transparency: Both customer and professional receive a fully itemized receipt showing the platform fee upon payment completion.",
   },
   {
     title: "4. Professional Auditing & Biometric Verification",

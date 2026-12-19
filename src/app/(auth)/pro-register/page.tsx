@@ -5,10 +5,10 @@ import { useState } from "react";
 import { CheckCircle2, Loader2, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
-import { Field, NativeSelect, TextArea, TextField } from "@/components/ui/field";
+import { Field, NativeSelect, TextArea, TextField, controlClass } from "@/components/ui/field";
+import { ProfessionInput } from "@/components/shared/ProfessionInput";
 import { AuthLinks } from "@/components/web-pages/auth-links";
 import { PasswordField } from "@/components/ui/password-field";
-import { categories } from "@/Mockdata";
 
 const steps = ["Account", "Business", "Service area", "Background check"];
 type CheckStatus = "idle" | "running" | "clear";
@@ -151,17 +151,15 @@ export default function ProRegisterPage() {
                 placeholder="e.g. Ama's Kitchen, or your full name"
               />
             </Field>
-            <Field label="Primary skill / profession *">
-              <NativeSelect value={form.trade} onChange={(e) => patch({ trade: e.target.value })}>
-                <option value="" disabled>
-                  Select your primary skill or profession
-                </option>
-                {categories.map((item) => (
-                  <option key={item.id} value={item.slug}>
-                    {item.name}
-                  </option>
-                ))}
-              </NativeSelect>
+            <Field
+              label="Primary skill / profession *"
+              hint="Pick a suggestion or type any kind of work you do, e.g. Uber driver or Instagram manager."
+            >
+              <ProfessionInput
+                value={form.trade}
+                onValueChange={(trade) => patch({ trade })}
+                className={controlClass}
+              />
             </Field>
             <Field label="Short bio (optional)">
               <TextArea

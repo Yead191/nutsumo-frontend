@@ -3,6 +3,7 @@ import {
   getFeaturedArtisans,
   getMarketplaceTestimonials,
   getMarketplaceFaqs,
+  getPopularCategories,
 } from "@/helpers/next-fetch/apiActions/marketplaceActions";
 import { HeroMarketplace } from "@/components/web-pages/home/HeroMarketplace";
 import { CategoryGrid } from "@/components/web-pages/home/CategoryGrid";
@@ -26,9 +27,10 @@ import { getRewardSettingsAction } from "@/helpers/next-fetch/apiActions/setting
 export const revalidate = 300; // 5-minute Incremental Static Regeneration (ISR)
 
 export default async function HomePage() {
-  const [categoriesRes, artisansRes, testimonialsRes, faqsRes, rewardRules] =
+  const [categoriesRes, popularRes, artisansRes, testimonialsRes, faqsRes, rewardRules] =
     await Promise.all([
       getMarketplaceCategories(),
+      getPopularCategories(16),
       getFeaturedArtisans(8),
       getMarketplaceTestimonials(6),
       getMarketplaceFaqs(),
@@ -36,6 +38,9 @@ export default async function HomePage() {
     ]);
 
   const categories = categoriesRes?.data || [];
+  // Ranked by real usage and mixed across kinds of work; empty on an older
+  // backend, in which case PopularServices shows the grouped list as before.
+  const popularCategories = popularRes?.success ? popularRes.data || [] : [];
   const artisans = artisansRes?.data || [];
   const testimonials = testimonialsRes?.data || [];
   const faqs = faqsRes?.data || [];
@@ -55,7 +60,7 @@ export default async function HomePage() {
       <div className="reveal"><CitiesMarquee /></div>
 
       {/* 3. Fiverr-style tabbed showcase of popular services */}
-      <div className="reveal"><PopularServices categories={categories} /></div>
+      <div className="reveal"><PopularServices categories={categories} popular={popularCategories} /></div>
 
       {/* 4. Value props with photo collage */}
       <div className="reveal"><MakeItHappenSection /></div>

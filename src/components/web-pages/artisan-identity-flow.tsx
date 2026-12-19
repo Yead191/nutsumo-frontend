@@ -19,6 +19,7 @@ import {
 import { toast } from "sonner";
 import { submitArtisanIdentity, getIdentityStatus } from "@/helpers/next-fetch/apiActions/authActions";
 import { getMyProfile } from "@/helpers/next-fetch/apiActions/profileActions";
+import { redirectFromParams } from "@/lib/auth-redirect";
 
 type StepType =
   | "front_capture"
@@ -45,6 +46,8 @@ export function ArtisanIdentityFlow() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const emailParam = searchParams.get("email") || "";
+  // Where to go once done (e.g. back to a job they wanted to quote on).
+  const returnTo = redirectFromParams(searchParams, "");
 
   const [step, setStep] = React.useState<StepType>("front_capture");
   const [email, setEmail] = React.useState(emailParam);
@@ -371,10 +374,10 @@ export function ArtisanIdentityFlow() {
           </button>
 
           <Link
-            href="/"
+            href={returnTo || "/"}
             className="inline-block text-xs font-semibold text-slate-500 hover:text-slate-800 transition-colors pt-2"
           >
-            Return to Homepage
+            {returnTo ? "Return to where you were" : "Return to Homepage"}
           </Link>
         </div>
       </div>
@@ -398,7 +401,7 @@ export function ArtisanIdentityFlow() {
           </p>
 
           <Link
-            href="/pro"
+            href={returnTo || "/pro"}
             className="w-full h-12 rounded-xl bg-[#FE375D] hover:bg-[#e0284e] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-[0_4px_16px_rgba(254,55,93,0.3)] transition-all group cursor-pointer"
           >
             <span>Get Started</span>

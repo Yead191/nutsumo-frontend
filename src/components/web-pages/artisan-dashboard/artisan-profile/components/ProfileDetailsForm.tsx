@@ -3,7 +3,9 @@
 import React, { useState } from "react";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
-import { Field, TextField, TextArea } from "@/components/ui/field";
+import { Field, TextField, TextArea, controlClass } from "@/components/ui/field";
+import { ProfessionInput } from "@/components/shared/ProfessionInput";
+import { AiPolishButton } from "@/components/assistant/AiWriteButton";
 import { AddressAutocomplete } from "@/components/ui/address-autocomplete";
 import { Button } from "@/components/ui/button";
 import { Loader2, MapPin, Save } from "lucide-react";
@@ -85,11 +87,15 @@ export function ProfileDetailsForm({
           />
         </Field>
 
-        <Field label="Primary Skill / Profession">
-          <TextField
+        <Field
+          label="Primary Skill / Profession"
+          hint="Pick a suggestion or type any kind of work you do."
+        >
+          <ProfessionInput
             value={form.trade}
-            onChange={(e) => onChange("trade", e.target.value)}
-            placeholder="e.g. Private Chef, Driver, Nanny, Electrician"
+            onValueChange={(text) => onChange("trade", text)}
+            placeholder="e.g. Private Chef, Uber driver, Instagram manager, Electrician"
+            className={controlClass}
           />
         </Field>
 
@@ -194,6 +200,14 @@ export function ProfileDetailsForm({
               placeholder="Describe your background, specialty skills, and client standards..."
             />
           </Field>
+          <div className="mt-2 flex justify-end">
+            <AiPolishButton
+              value={form.bio}
+              onChange={(text) => onChange("bio", text)}
+              field="professional bio"
+              context={[form.trade, form.businessName].filter(Boolean).join(" - ")}
+            />
+          </div>
         </div>
       </div>
 

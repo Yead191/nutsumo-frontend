@@ -12,22 +12,35 @@ import { loginWithGoogle } from "@/helpers/next-fetch/apiActions/authActions";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { clearReferralCode, getReferralCode } from "@/lib/referral";
 import { getDeviceId } from "@/lib/deviceId";
+import {
+  STAFF_ACCOUNT_MESSAGE,
+  isStaffRole,
+  redirectFromParams,
+  redirectQuery,
+} from "@/lib/auth-redirect";
+import { rejectStaffSession } from "@/lib/staff-session";
 
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const rawRedirect =
-    searchParams.get("redirect") || searchParams.get("next") || "/";
-  const redirectTo = rawRedirect.startsWith("/")
-    ? rawRedirect
-    : "/" + rawRedirect;
+  // Only same-site paths are honoured (e.g. /jobs/123?quote=1).
+  const redirectTo = redirectFromParams(searchParams, "/");
+  const staffNotice = searchParams.get("staff") === "1";
+  const wantsPro = searchParams.get("role") === "pro";
+  const signupHref = (() => {
+    const q = new URLSearchParams();
+    if (wantsPro) q.set("role", "pro");
+    if (redirectTo !== "/") q.set("redirect", redirectTo);
+    const qs = q.toString();
+    return qs ? `/signup?${qs}` : "/signup";
+  })();
 
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [showPassword, setShowPassword] = React.useState(false);
   const [isLoading, setIsLoading] = React.useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = React.useState(false);
-  const [error, setError] = React.useState("");
+  const [error, setError] = React.useState(staffNotice ? STAFF_ACCOUNT_MESSAGE : "");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,7 +48,6 @@ export function LoginForm() {
       setError("Please enter both email and password.");
       return;
     }
-    console.log("yoyoy");
     try {
       setIsLoading(true);
       setError("");
@@ -44,7 +56,6 @@ export function LoginForm() {
         method: "POST",
         body: { email, password, deviceId: getDeviceId() || undefined },
       });
-      console.log(response, "auth");
       // Handle unverified account
       const errMessage = (response?.message || "").toLowerCase();
       if (
@@ -55,7 +66,8 @@ export function LoginForm() {
       ) {
         toast.info("Your email is not verified yet. A verification code has been sent.");
         router.push(
-          "/verify-otp?email=" + encodeURIComponent(email) + "&flow=verify&role=ARTISAN"
+          "/verify-otp?email=" + encodeURIComponent(email) + "&flow=verify&role=ARTISAN" +
+            redirectQuery(redirectTo)
         );
         return;
       }
@@ -81,6 +93,12 @@ export function LoginForm() {
         response.data?.identityStatus ||
         response.data?.user?.identityStatus;
 
+      // Staff accounts use the separate staff dashboard, not the website.
+      if (isStaffRole(role)) {
+        setError(await rejectStaffSession());
+        return;
+      }
+
       if (accessToken) {
         Cookies.set("accessToken", accessToken, { expires: 7, path: "/" });
       }
@@ -100,7 +118,7 @@ export function LoginForm() {
       // If Artisan and identity documents are not yet submitted or need updates, direct to verification
       if (role === "ARTISAN" && (identityStatus === "not_submitted" || identityStatus === "needs_update")) {
         toast.info("Please complete your identity verification to start accepting jobs.");
-        router.push("/verify-identity?email=" + encodeURIComponent(email));
+        router.push("/verify-identity?email=" + encodeURIComponent(email) + redirectQuery(redirectTo));
         return;
       }
 
@@ -132,6 +150,10 @@ export function LoginForm() {
           (res.data as any)?.accessToken ||
           (res.data as any)?.token;
         const role = res.data?.role || "USER";
+        if (isStaffRole(role)) {
+          setError(await rejectStaffSession());
+          return;
+        }
         if (token) Cookies.set("accessToken", token, { expires: 7, path: "/" });
         if (role) Cookies.set("role", role, { expires: 7, path: "/" });
 
@@ -304,7 +326,7 @@ export function LoginForm() {
       <p className="mt-6 text-center text-xs sm:text-sm text-slate-500">
         Don&apos;t have an account?{" "}
         <Link
-          href="/signup"
+          href={signupHref}
           className="font-bold text-[#FE375D] hover:underline"
         >
           Create one

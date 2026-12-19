@@ -15,7 +15,7 @@ import {
   getServicesByCategory,
 } from "@/helpers/next-fetch/apiActions/marketplaceActions";
 import { getImageUrl } from "@/lib/getImageUrl";
-import { categoryPhoto, rotatingCategoryPhoto, stock } from "@/lib/stock-photos";
+import { categoryPhoto, rotatingCategoryPhoto } from "@/lib/stock-photos";
 
 export const revalidate = 3600; // 1 hour ISR
 
@@ -46,8 +46,7 @@ export default async function CategoryServicesPage({
   const services = servicesRes?.data || [];
   const heroImage =
     (category.image ? getImageUrl(category.image) : null) ||
-    categoryPhoto(category.name, category.slug) ||
-    stock.constructionTeam;
+    categoryPhoto(category.name, category.slug);
   const browseHref = `/browse-pros?category=${category.slug || category._id}`;
 
   return (
@@ -65,14 +64,16 @@ export default async function CategoryServicesPage({
         </nav>
 
         <div className="relative isolate mt-5 overflow-hidden rounded-3xl bg-[#2A0A12]">
-          <Image
-            src={heroImage}
-            alt=""
-            fill
-            priority
-            sizes="(min-width: 1280px) 1216px, 100vw"
-            className="-z-10 object-cover"
-          />
+          {heroImage ? (
+            <Image
+              src={heroImage}
+              alt=""
+              fill
+              priority
+              sizes="(min-width: 1280px) 1216px, 100vw"
+              className="-z-10 object-cover"
+            />
+          ) : null}
           <div className="absolute inset-0 -z-10 bg-linear-to-r from-[#2A0A12] via-[#2A0A12]/80 to-[#2A0A12]/20" />
           <div className="max-w-2xl px-5 py-12 sm:px-12 sm:py-20">
             <h1 className="font-display text-[34px] font-semibold leading-[1.08] tracking-[-0.02em] text-white! wrap-break-word sm:text-5xl">
