@@ -3,6 +3,7 @@ import getProfile from "@/helpers/next-fetch/core/getProfile";
 import {
   getConversationsAction,
   startConversationAction,
+  startSupportConversationAction,
 } from "@/helpers/next-fetch/apiActions/chatActions";
 import { ChatInbox } from "./ChatInbox";
 
@@ -16,6 +17,8 @@ export interface MessagesSearchParams {
   dm?: string;
   /** Optional job context for a new conversation. */
   job?: string;
+  /** `?support=1` opens (or creates) the chat with the Nutsumo team. */
+  support?: string;
 }
 
 const isObjectId = (value?: string) => !!value && /^[a-f\d]{24}$/i.test(value);
@@ -35,8 +38,17 @@ export async function MessagesPage({
   if (!me) redirect(`/login?redirect=${basePath}`);
 
   let startError: string | null = null;
+
+  if (searchParams.support && searchParams.support !== "0") {
+    const support = await startSupportConversationAction();
+    if (support.success && support.data?._id) {
+      redirect(`${basePath}?c=${support.data._id}`);
+    }
+    startError = support.message || "Couldn't open Nutsumo Support right now.";
+  }
+
   const target = [searchParams.to, searchParams.recipient, searchParams.dm].find(isObjectId);
-  if (target) {
+  if (target && !startError) {
     const started = await startConversationAction(target, isObjectId(searchParams.job) ? searchParams.job : undefined);
     if (started.success && started.data?._id) {
       redirect(`${basePath}?c=${started.data._id}`);

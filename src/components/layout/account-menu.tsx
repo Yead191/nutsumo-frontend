@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ChevronDown,
+  Headset,
   LayoutDashboard,
   LogOut,
   Repeat,
@@ -33,6 +34,7 @@ export function AccountMenu({ user }: { user: User }) {
   const isPro = user.role === "pro";
   const profileHref = isPro ? "/pro/profile" : "/account/profile";
   const dashboardHref = isPro ? "/pro" : "/account";
+  const supportHref = `${isPro ? "/pro/messages" : "/account/messages"}?support=1`;
 
   useEffect(() => {
     function onPointer(event: MouseEvent) {
@@ -104,6 +106,14 @@ export function AccountMenu({ user }: { user: User }) {
             >
               <UserRound className="h-4 w-4 text-muted" />
               Profile
+            </Link>
+            <Link
+              href={supportHref}
+              role="menuitem"
+              className="flex items-center gap-2.5 rounded-[10px] px-3 py-2 font-display text-xs sm:text-sm font-medium text-title hover:bg-smoke transition-colors"
+            >
+              <Headset className="h-4 w-4 text-primary" />
+              Message Nutsumo Support
             </Link>
           </div>
 

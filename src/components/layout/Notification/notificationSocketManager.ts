@@ -78,6 +78,12 @@ export function resolveNotificationPath(
   if (clean === "/messages" || clean === "/chat") {
     return userRole === "ARTISAN" ? "/pro/messages" : "/account/messages";
   }
+  // "/chat/<conversationId>" (e.g. SUPPORT_MESSAGE, new chat messages) -> inbox with that chat open
+  const chatMatch = clean.match(/^\/(?:chat|messages)\/([^/?#]+)\/?$/);
+  if (chatMatch) {
+    const inbox = userRole === "ARTISAN" ? "/pro/messages" : "/account/messages";
+    return `${inbox}?c=${encodeURIComponent(chatMatch[1])}`;
+  }
   if (clean === "/services" || clean === "/my-services") {
     return "/pro/services";
   }

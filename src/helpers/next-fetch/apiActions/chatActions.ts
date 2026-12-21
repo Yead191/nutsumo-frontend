@@ -6,7 +6,7 @@ export interface IChatParticipant {
   _id: string;
   name: string;
   image?: string;
-  role: "USER" | "ARTISAN" | string;
+  role: "USER" | "ARTISAN" | "SUPPORT" | string;
 }
 
 export interface IChatConversation {
@@ -18,6 +18,9 @@ export interface IChatConversation {
   lastSender?: string | null;
   unreadCount?: number;
   updatedAt?: string;
+  /** True for the user's chat with the Nutsumo team. */
+  isSupport?: boolean;
+  kind?: "DIRECT" | "SUPPORT";
 }
 
 export interface IChatMessage {
@@ -30,6 +33,8 @@ export interface IChatMessage {
   contactMasked?: boolean;
   readBy: string[];
   createdAt: string;
+  /** Sent by a Nutsumo staff member (support conversations). */
+  fromTeam?: boolean;
 }
 
 /** GET /chat/conversations: the signed-in user's conversations, newest first. */
@@ -46,6 +51,11 @@ export async function startConversationAction(
     method: "POST",
     body: { participantId, ...(jobId ? { jobId } : {}) },
   });
+}
+
+/** POST /chat/support: the signed-in user's conversation with the Nutsumo team (created on first use). */
+export async function startSupportConversationAction(): Promise<FetchResponse<IChatConversation>> {
+  return nextFetch<IChatConversation>("/chat/support", { method: "POST" });
 }
 
 /** GET /chat/conversations/:id/messages: a page of messages (older than `before`). */

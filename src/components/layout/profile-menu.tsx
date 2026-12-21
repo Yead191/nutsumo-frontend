@@ -18,6 +18,7 @@ import {
   AlertTriangle,
   ArrowRight,
   Gem,
+  Headset,
 } from "lucide-react";
 import { getImageUrl } from "@/lib/getImageUrl";
 import { cn } from "@/lib/cn";
@@ -91,6 +92,7 @@ export function ProfileMenu({ user, onLogout }: ProfileMenuProps) {
   const jobsHref = isArtisan ? "/pro/jobs" : "/account/bookings";
   const profileHref = isArtisan ? "/pro/profile" : "/account/profile";
   const securityHref = isArtisan ? "/pro/security" : "/account/security";
+  const supportHref = `${isArtisan ? "/pro/messages" : "/account/messages"}?support=1`;
 
   const userImage = getImageUrl(user?.image);
 
@@ -278,6 +280,15 @@ export function ProfileMenu({ user, onLogout }: ProfileMenuProps) {
             >
               <Settings className="h-4 w-4 text-slate-400" />
               <span>Security Settings</span>
+            </Link>
+
+            <Link
+              href={supportHref}
+              onClick={() => setIsOpen(false)}
+              className="flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-50 rounded-xl transition-colors"
+            >
+              <Headset className="h-4 w-4 text-[#FE375D]" />
+              <span>Message Nutsumo Support</span>
             </Link>
 
             <RoleSwitchButton

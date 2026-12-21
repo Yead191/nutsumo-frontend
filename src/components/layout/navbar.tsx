@@ -14,6 +14,7 @@ import {
   LogOut,
   AlertTriangle,
   Bell,
+  Headset,
 } from "lucide-react";
 import Cookies from "js-cookie";
 import { toast } from "sonner";
@@ -391,6 +392,19 @@ export function Navbar({ user }: NavbarProps) {
                     <div className="flex items-center gap-2.5">
                       <Bell className="h-4 w-4 text-[#FE375D]" />
                       <span>Notifications</span>
+                    </div>
+                    <ArrowRight className="h-3.5 w-3.5 text-slate-400" />
+                  </Link>
+
+                  {/* Mobile: chat with the Nutsumo team */}
+                  <Link
+                    href={`${isArtisan ? "/pro/messages" : "/account/messages"}?support=1`}
+                    onClick={() => setOpen(false)}
+                    className="flex items-center justify-between px-3.5 py-2.5 text-sm font-semibold text-slate-800 rounded-xl bg-slate-50 border border-slate-200/60 hover:border-[#FE375D] transition-colors"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <Headset className="h-4 w-4 text-[#FE375D]" />
+                      <span>Message Nutsumo Support</span>
                     </div>
                     <ArrowRight className="h-3.5 w-3.5 text-slate-400" />
                   </Link>
