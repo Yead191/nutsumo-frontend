@@ -1,5 +1,6 @@
 "use client";
 
+import { RoleSwitchButton } from "./RoleSwitchButton";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect, useCallback, useMemo } from "react";
@@ -443,6 +444,14 @@ export function Navbar({ user }: NavbarProps) {
                       </Link>
                     </>
                   )}
+
+                  {/* Customer <-> professional mode, same as the desktop menu */}
+                  <RoleSwitchButton
+                    currentRole={user.role}
+                    email={user.email}
+                    onDone={() => setOpen(false)}
+                    className="justify-center border border-slate-200/60 bg-white py-2.5 text-sm"
+                  />
 
                   <button
                     type="button"

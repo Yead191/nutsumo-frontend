@@ -20,27 +20,12 @@ export function ArtisanAboutCredentials({
     profile.bio ||
     `Dedicated professional committed to reliable, punctual and high-quality work. With practical experience serving individuals, households and businesses in Ghana, I take pride in doing every job to the highest standard.`;
 
+  // Only show what this professional actually entered. No made-up skills or
+  // tools: generic ones looked wrong for trades like property management.
   const skills: string[] = profile.skills?.length
     ? profile.skills
-    : profile.specialties?.length
-      ? profile.specialties
-      : [
-          "Emergency Repairs",
-          "Precision Diagnostic",
-          "Preventative Maintenance",
-          "Residential & Commercial",
-          "Safety Code Compliance",
-          "Post-Service Clean-up",
-        ];
-
-  const tools: string[] = profile.tools?.length
-    ? profile.tools
-    : [
-          "Professional Diagnostic Tools",
-          "Heavy-Duty Hand & Power Toolsets",
-          "Calibrated Testing Equipment",
-          "Safety Protective Gear & Helmets",
-        ];
+    : (profile.specialties ?? []);
+  const tools: string[] = profile.tools ?? [];
 
   const verifications = [
     {
@@ -75,6 +60,7 @@ export function ArtisanAboutCredentials({
         </p>
 
         {/* Skills Pills */}
+        {skills.length ? (
         <div className="pt-4 border-t border-slate-100">
           <span className="text-xs font-bold uppercase tracking-wider text-muted font-display block mb-3">
             Specialized Skills & Expertise
@@ -91,8 +77,10 @@ export function ArtisanAboutCredentials({
             ))}
           </div>
         </div>
+        ) : null}
 
         {/* Tools */}
+        {tools.length ? (
         <div className="pt-4 border-t border-slate-100">
           <span className="text-xs font-bold uppercase tracking-wider text-muted font-display block mb-3">
             Equipment & Tools Provided
@@ -109,6 +97,7 @@ export function ArtisanAboutCredentials({
             ))}
           </div>
         </div>
+        ) : null}
       </div>
 
       {/* 2. Trust, Safety & Compliance Card */}
