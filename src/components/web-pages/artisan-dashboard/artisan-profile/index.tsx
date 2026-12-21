@@ -37,6 +37,8 @@ export function ProfessionalProfileManager({
     experienceYears:
       user?.experienceYears ?? user?.artisanProfile?.experienceYears ?? 0,
     bio: user?.bio || user?.artisanProfile?.bio || "",
+    skills: user?.artisanProfile?.skills ?? [],
+    tools: user?.artisanProfile?.tools ?? [],
     availabilityStatus:
       (user?.availabilityStatus as AvailabilityStatus) ||
       (user?.artisanProfile?.availabilityStatus as AvailabilityStatus) ||
@@ -79,6 +81,8 @@ export function ProfessionalProfileManager({
           user?.artisanProfile?.experienceYears ??
           prev.experienceYears,
         bio: user?.bio ?? user?.artisanProfile?.bio ?? prev.bio,
+        skills: user?.artisanProfile?.skills ?? prev.skills,
+        tools: user?.artisanProfile?.tools ?? prev.tools,
         availabilityStatus:
           (user?.availabilityStatus as AvailabilityStatus) ??
           (user?.artisanProfile?.availabilityStatus as AvailabilityStatus) ??
@@ -201,6 +205,8 @@ export function ProfessionalProfileManager({
         phone: form.phone.trim(),
         experienceYears: Number(form.experienceYears) || 0,
         bio: form.bio.trim(),
+        skills: form.skills,
+        tools: form.tools,
         availabilityStatus: form.availabilityStatus,
       };
 

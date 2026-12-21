@@ -20,6 +20,8 @@ export interface ProfileFormState {
   phone: string;
   experienceYears: number;
   bio: string;
+  skills: string[];
+  tools: string[];
   availabilityStatus: AvailabilityStatus;
   identityStatus: IdentityStatus;
 }

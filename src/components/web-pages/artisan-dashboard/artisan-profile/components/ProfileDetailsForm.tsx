@@ -5,7 +5,8 @@ import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Field, TextField, TextArea, controlClass } from "@/components/ui/field";
 import { ProfessionInput } from "@/components/shared/ProfessionInput";
-import { AiPolishButton } from "@/components/assistant/AiWriteButton";
+import { AiPillButton, AiPolishButton, useAiWrite } from "@/components/assistant/AiWriteButton";
+import { LabelListInput } from "@/components/shared/LabelListInput";
 import { AddressAutocomplete } from "@/components/ui/address-autocomplete";
 import { Button } from "@/components/ui/button";
 import { Loader2, MapPin, Save } from "lucide-react";
@@ -28,6 +29,17 @@ export function ProfileDetailsForm({
   onSave,
 }: ProfileDetailsFormProps) {
   const [locating, setLocating] = useState(false);
+  const [ideas, setIdeas] = useState<{ skills: string[]; tools: string[] }>({ skills: [], tools: [] });
+  const { run: runAi, loading: aiLoading } = useAiWrite();
+
+  const suggestSkills = async () => {
+    if (form.trade.trim().length < 2) {
+      toast.info("Add your profession first. Nutsumo AI suggests skills that fit it.");
+      return;
+    }
+    const out = await runAi({ kind: "skills", text: form.trade, context: form.bio });
+    if (out) setIdeas({ skills: out.skills ?? [], tools: out.tools ?? [] });
+  };
   const hasPoint =
     typeof form.serviceLatitude === "number" &&
     typeof form.serviceLongitude === "number";
@@ -209,6 +221,36 @@ export function ProfileDetailsForm({
             />
           </div>
         </div>
+      </div>
+
+      <div className="space-y-5 border-t border-line pt-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="font-display text-base font-bold text-title">Skills & Equipment</h3>
+            <p className="text-xs text-muted">
+              Show customers what you do best. Keep them about your own profession.
+            </p>
+          </div>
+          <AiPillButton label="Suggest with AI" loading={aiLoading === "skills"} onClick={suggestSkills} />
+        </div>
+        <Field label="Skills">
+          <LabelListInput
+            ariaLabel="Add a skill"
+            values={form.skills}
+            onChange={(next) => onChange("skills", next)}
+            placeholder="e.g. Tenant relations, then press Enter"
+            suggestions={ideas.skills}
+          />
+        </Field>
+        <Field label="Equipment & Tools (optional)">
+          <LabelListInput
+            ariaLabel="Add equipment or a tool"
+            values={form.tools}
+            onChange={(next) => onChange("tools", next)}
+            placeholder="e.g. Pressure washer"
+            suggestions={ideas.tools}
+          />
+        </Field>
       </div>
 
       <div className="pt-4 border-t border-line flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

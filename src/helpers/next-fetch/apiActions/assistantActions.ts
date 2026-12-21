@@ -26,7 +26,7 @@ export async function askAssistantAction(
   });
 }
 
-export type AssistantWriteKind = "job" | "search" | "polish";
+export type AssistantWriteKind = "job" | "search" | "polish" | "skills";
 
 export interface AssistantWriteJobResult {
   title: string;
@@ -47,6 +47,11 @@ export interface AssistantWritePolishResult {
   text: string;
 }
 
+export interface AssistantWriteSkillsResult {
+  skills: string[];
+  tools: string[];
+}
+
 export interface AssistantWriteInput {
   kind: AssistantWriteKind;
   /** 2..4000 characters. */
@@ -65,7 +70,9 @@ export type AssistantWriteResult<K extends AssistantWriteKind> = K extends "job"
   ? AssistantWriteJobResult
   : K extends "search"
     ? AssistantWriteSearchResult
-    : AssistantWritePolishResult;
+    : K extends "skills"
+      ? AssistantWriteSkillsResult
+      : AssistantWritePolishResult;
 
 export async function assistantWriteAction<K extends AssistantWriteKind>(
   input: AssistantWriteInput & { kind: K },
