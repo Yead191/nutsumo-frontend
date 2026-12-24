@@ -4,8 +4,15 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { withdrawWalletAction, type IArtisanWallet } from "@/helpers/next-fetch/apiActions/walletActions";
+import { cn } from "@/lib/cn";
+import {
+  withdrawWalletAction,
+  type IArtisanWallet,
+  type IWithdrawalItem,
+  type WithdrawMethod,
+} from "@/helpers/next-fetch/apiActions/walletActions";
 import { StripeAccountButton } from "@/components/web-pages/artisan-dashboard/overview/StripeAccountButton";
+import { PayoutAccountCard, payoutDestinationLabel } from "./PayoutAccountCard";
 
 const money = (value: number) =>
   `GH₵ ${Number(value || 0).toLocaleString(undefined, {
@@ -20,6 +27,20 @@ const entryLabel: Record<IArtisanWallet["ledger"][number]["entryType"], string> 
   CREDIT_REFERRAL: "Referral earnings transfer",
 };
 
+const withdrawalStatusLabel: Record<IWithdrawalItem["status"], string> = {
+  REQUESTED: "Requested",
+  PROCESSING: "On its way",
+  PAID: "Paid out",
+  FAILED: "Failed",
+};
+
+const withdrawalMethodLabel: Record<IWithdrawalItem["method"], string> = {
+  PAYSTACK: "Paystack",
+  STRIPE: "Stripe",
+  MOMO: "Mobile money",
+  BANK: "Bank",
+};
+
 export function ArtisanWallet({
   wallet,
   stripeConnected,
@@ -30,6 +51,15 @@ export function ArtisanWallet({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [amount, setAmount] = useState("");
+  const [methodChoice, setMethodChoice] = useState<WithdrawMethod | null>(null);
+  const paystackPayouts = Boolean(wallet.paystackPayouts);
+  const paystackReady = paystackPayouts && Boolean(wallet.paystackReady);
+  const methods: WithdrawMethod[] = [
+    ...(paystackReady ? (["PAYSTACK"] as const) : []),
+    ...(stripeConnected ? (["STRIPE"] as const) : []),
+  ];
+  const method = methodChoice && methods.includes(methodChoice) ? methodChoice : (methods[0] ?? null);
+  const canWithdraw = method !== null;
   const feeFlat = wallet.withdrawalFeeFlat ?? 0;
   const feeRate = wallet.withdrawalFeeRate ?? 0;
   const maxWithdrawal = wallet.maximumWithdrawal ?? 0;
@@ -45,13 +75,18 @@ export function ArtisanWallet({
   };
 
   const withdraw = () => {
+    if (!method) return;
     startTransition(async () => {
-      const result = await withdrawWalletAction(Number(amount));
+      const result = await withdrawWalletAction(Number(amount), method);
       if (!result.success) {
         toast.error(result.message || "Withdrawal could not be started");
         return;
       }
-      toast.success(result.message || "Withdrawal sent");
+      toast.success(
+        result.data?.status === "PROCESSING"
+          ? "Withdrawal on its way. It shows as paid once it lands in your account."
+          : result.message || "Withdrawal sent",
+      );
       setAmount("");
       refresh();
     });
@@ -65,15 +100,23 @@ export function ArtisanWallet({
             Wallet
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-muted">
-            Released job earnings sit here. A withdrawal sends the amount to your connected Stripe account.
+            {paystackPayouts
+              ? "Released job earnings sit here. A withdrawal sends the amount to your mobile money or bank account, or to your connected Stripe account."
+              : "Released job earnings sit here. A withdrawal sends the amount to your connected Stripe account."}
           </p>
         </div>
         <span
           className={`rounded-full px-3 py-1 text-xs font-semibold ${
-            stripeConnected ? "bg-emerald-50 text-emerald-800" : "bg-[#fff1f3] text-[#d4234c]"
+            canWithdraw ? "bg-emerald-50 text-emerald-800" : "bg-[#fff1f3] text-[#d4234c]"
           }`}
         >
-          {stripeConnected ? "Stripe connected" : "Stripe not connected"}
+          {paystackPayouts
+            ? canWithdraw
+              ? "Ready to withdraw"
+              : "No payout account yet"
+            : stripeConnected
+              ? "Stripe connected"
+              : "Stripe not connected"}
         </span>
       </div>
 
@@ -93,14 +136,25 @@ export function ArtisanWallet({
       </section>
 
       <section className="grid gap-4 @3xl:grid-cols-2">
-        <div className="space-y-3 rounded-2xl border border-line bg-white p-4">
-          <h2 className="font-display text-base font-bold text-title">Stripe</h2>
-          <p className="text-sm text-muted">
-            {stripeConnected
-              ? "Your Stripe account is connected. Withdrawals go there. Login Stripe opens the Stripe dashboard for this account."
-              : "Connect Stripe before you withdraw. Stripe collects identity and bank details on their own page."}
-          </p>
-          <StripeAccountButton connected={stripeConnected} />
+        <div className="space-y-4">
+          {paystackPayouts ? (
+            <PayoutAccountCard destination={wallet.destination} ready={paystackReady} />
+          ) : null}
+          <div className="space-y-3 rounded-2xl border border-line bg-white p-4">
+            <h2 className="font-display text-base font-bold text-title">
+              {paystackPayouts ? "Stripe (optional)" : "Stripe"}
+            </h2>
+            <p className="text-sm text-muted">
+              {stripeConnected
+                ? paystackPayouts
+                  ? "Your Stripe account is connected. You can also withdraw there. Login Stripe opens the Stripe dashboard for this account."
+                  : "Your Stripe account is connected. Withdrawals go there. Login Stripe opens the Stripe dashboard for this account."
+                : paystackPayouts
+                  ? "Prefer Stripe? Connect it to withdraw there instead. Stripe collects identity and bank details on their own page."
+                  : "Connect Stripe before you withdraw. Stripe collects identity and bank details on their own page."}
+            </p>
+            <StripeAccountButton connected={stripeConnected} />
+          </div>
         </div>
 
         <form
@@ -114,8 +168,43 @@ export function ArtisanWallet({
           <p className="text-xs text-muted">
             Minimum {money(wallet.minimumWithdrawal)}
             {maxWithdrawal > 0 ? `, maximum ${money(maxWithdrawal)} at a time` : ""}.
-            {hasFee ? ` Withdrawal fee: ${feeLabel}.` : ""} The amount leaves your balance when Stripe accepts the transfer.
+            {hasFee ? ` Withdrawal fee: ${feeLabel}.` : ""} The amount leaves your balance when the transfer is accepted.
           </p>
+          {methods.length > 1 ? (
+            <fieldset className="space-y-2" disabled={isPending}>
+              <legend className="text-xs font-semibold text-title">Send to</legend>
+              {methods.map((m) => (
+                <label
+                  key={m}
+                  className={cn(
+                    "flex cursor-pointer items-start gap-2.5 rounded-xl border px-3 py-2.5 text-sm transition-colors",
+                    method === m ? "border-primary bg-primary/5" : "border-line hover:border-primary/40",
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="withdraw-method"
+                    value={m}
+                    checked={method === m}
+                    onChange={() => setMethodChoice(m)}
+                    className="mt-0.5 accent-[#FE375D]"
+                  />
+                  <span className="min-w-0">
+                    <span className="block font-semibold text-title">
+                      {m === "PAYSTACK" ? "To my mobile money / bank (Paystack)" : "To Stripe"}
+                    </span>
+                    {m === "PAYSTACK" && wallet.destination ? (
+                      <span className="block break-words text-xs text-muted">{payoutDestinationLabel(wallet.destination)}</span>
+                    ) : null}
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+          ) : method === "PAYSTACK" && wallet.destination ? (
+            <p className="break-words text-xs text-muted">
+              Sending to {payoutDestinationLabel(wallet.destination)} through Paystack.
+            </p>
+          ) : null}
           <label className="block text-xs font-semibold text-title">
             Amount
             <input
@@ -139,10 +228,17 @@ export function ArtisanWallet({
           <Button
             type="submit"
             size="sm"
-            disabled={isPending || !stripeConnected || wallet.available < wallet.minimumWithdrawal}
+            disabled={isPending || !canWithdraw || wallet.available < wallet.minimumWithdrawal}
           >
             Withdraw
           </Button>
+          {!canWithdraw ? (
+            <p className="text-xs text-[#d4234c]">
+              {paystackPayouts
+                ? "Save a payout account or connect Stripe to withdraw."
+                : "Connect Stripe to withdraw."}
+            </p>
+          ) : null}
           <ul className="space-y-2 pt-2">
             {wallet.withdrawals.length === 0 ? (
               <li className="text-xs text-muted">No withdrawals yet.</li>
@@ -153,7 +249,12 @@ export function ArtisanWallet({
                     {money(item.amount)}
                     {item.fee ? <span className="ml-1 text-xs font-normal text-muted">(fee {money(item.fee)})</span> : null}
                   </span>
-                  <span className="shrink-0 text-xs font-semibold text-muted">{item.status}</span>
+                  <span className="shrink-0 text-right text-xs font-semibold text-muted">
+                    {withdrawalStatusLabel[item.status] ?? item.status}
+                    <span className="block text-[11px] font-normal">
+                      {withdrawalMethodLabel[item.method] ?? item.method}
+                    </span>
+                  </span>
                 </li>
               ))
             )}

@@ -1,16 +1,30 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Link from "next/link";
-import { CheckCircle2, ShieldCheck, ArrowRight, Lock, Clock, AlertTriangle, CreditCard } from "lucide-react";
-import { verifyBookingPaymentAction, getBookingDetailsAction } from "@/helpers/next-fetch/apiActions/bookingActions";
-import { verifySavedCardAction } from "@/helpers/next-fetch/apiActions/recurringActions";
+import { CheckCircle2, ShieldCheck, ArrowRight, Lock, Clock, AlertTriangle, CreditCard, XCircle, RefreshCw, BadgeCheck } from "lucide-react";
+import {
+  verifyBookingPaymentAction,
+  getBookingDetailsAction,
+  type IBookingItem,
+} from "@/helpers/next-fetch/apiActions/bookingActions";
+import { verifySavedCardAction, type ISavedCard } from "@/helpers/next-fetch/apiActions/recurringActions";
+import { verifyPaystackPaymentAction } from "@/helpers/next-fetch/apiActions/paymentActions";
 import { CardReturnLink } from "@/components/web-pages/recurring/card-return-link";
 
 export async function generateMetadata({
   searchParams,
 }: {
-  searchParams: Promise<{ type?: string }>;
+  searchParams: Promise<{ type?: string; provider?: string }>;
 }): Promise<Metadata> {
-  if ((await searchParams).type === "card") {
+  const { type, provider } = await searchParams;
+  if (provider === "paystack") {
+    // Paystack sends the customer back here whether or not the payment went through.
+    return {
+      title: type === "card" ? "Card · Automatic Payments · Nutsumo" : "Payment · Nutsumo",
+      description: "Checking your payment on Nutsumo.",
+    };
+  }
+  if (type === "card") {
     return {
       title: "Card Saved · Automatic Payments · Nutsumo",
       description: "Your card is saved for automatic payments on recurring jobs.",
@@ -26,21 +40,31 @@ interface PaymentSuccessPageProps {
   searchParams: Promise<{
     bookingId?: string;
     session_id?: string;
-    /** "card": Stripe setup page for automatic payments (recurring plans). */
+    /** "card": page to save a card for automatic payments (recurring plans). "membership": pro membership. */
     type?: string;
+    /** "paystack" when Paystack sent the customer back (Stripe sends no provider). */
+    provider?: string;
+    /** Paystack transaction reference (Paystack adds both). */
+    reference?: string;
+    trxref?: string;
   }>;
 }
 
 export default async function PaymentSuccessPage({
   searchParams,
 }: PaymentSuccessPageProps) {
-  const { bookingId, session_id, type } = await searchParams;
+  const { bookingId, session_id, type, provider, reference, trxref } = await searchParams;
+
+  const paystackRef = reference || trxref;
+  if (provider === "paystack" && paystackRef) {
+    return <PaystackReturnView reference={paystackRef} type={type} bookingId={bookingId} />;
+  }
 
   if (type === "card") {
     return <CardSavedView sessionId={session_id} />;
   }
 
-  let booking: any = null;
+  let booking: IBookingItem | null = null;
   let errorMsg: string | null = null;
 
   if (session_id) {
@@ -60,6 +84,10 @@ export default async function PaymentSuccessPage({
     }
   }
 
+  return <BookingPaidView booking={booking} bookingId={bookingId} />;
+}
+
+function BookingPaidView({ booking, bookingId }: { booking: IBookingItem | null; bookingId?: string }) {
   const targetBookingId = booking?._id || bookingId;
   const bookingNumber = booking?.bookingNumber || "CONFIRMED";
   const amount = booking?.totalAmount;
@@ -148,12 +176,7 @@ export default async function PaymentSuccessPage({
             </Link>
           )}
 
-          <Link
-            href="/account"
-            className="w-full sm:w-auto inline-flex items-center justify-center rounded-full border border-line bg-white px-6 py-3 text-xs sm:text-sm font-semibold text-muted hover:text-title hover:border-title transition-colors cursor-pointer"
-          >
-            Dashboard
-          </Link>
+          <DashboardLink />
         </div>
       </div>
     </div>
@@ -162,8 +185,10 @@ export default async function PaymentSuccessPage({
 
 async function CardSavedView({ sessionId }: { sessionId?: string }) {
   const res = sessionId ? await verifySavedCardAction(sessionId) : null;
-  const ok = Boolean(res?.success);
-  const card = res?.data;
+  return <CardResultView ok={Boolean(res?.success)} card={res?.data} message={res?.message} />;
+}
+
+function CardResultView({ ok, card, message }: { ok: boolean; card?: ISavedCard | null; message?: string }) {
   const label = card?.last4 ? `${(card.brand || "Card").toUpperCase()} •••• ${card.last4}` : null;
 
   return (
@@ -184,7 +209,7 @@ async function CardSavedView({ sessionId }: { sessionId?: string }) {
           <p className="mt-2 text-xs sm:text-sm text-muted max-w-md mx-auto leading-relaxed">
             {ok
               ? `${label ? `${label} is` : "Your card is"} saved securely. Turn on automatic payments on a recurring plan to pay for each visit without lifting a finger.`
-              : res?.message || "The card page didn't finish. Please try saving your card again from your plan."}
+              : message || "The card page didn't finish. Please try saving your card again from your plan."}
           </p>
         </div>
 
@@ -200,14 +225,219 @@ async function CardSavedView({ sessionId }: { sessionId?: string }) {
 
         <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
           <CardReturnLink />
-          <Link
-            href="/account"
-            className="w-full sm:w-auto inline-flex items-center justify-center rounded-full border border-line bg-white px-6 py-3 text-xs sm:text-sm font-semibold text-muted hover:text-title hover:border-title transition-colors cursor-pointer"
-          >
-            Dashboard
-          </Link>
+          <DashboardLink />
         </div>
       </div>
     </div>
+  );
+}
+
+/** Paystack transaction statuses that may still turn into a success. */
+const PENDING_STATUSES = ["pending", "ongoing", "processing", "queued"];
+
+/**
+ * Paystack sends the customer back to /payment/success whether the payment
+ * went through, failed or was closed, so check it before showing success.
+ */
+async function PaystackReturnView({
+  reference,
+  type,
+  bookingId,
+}: {
+  reference: string;
+  type?: string;
+  bookingId?: string;
+}) {
+  const verify = await verifyPaystackPaymentAction(reference);
+  const result = verify.success ? verify.data : undefined;
+  const paid = Boolean(result?.paid);
+  const status = (result?.status || "").toLowerCase();
+  const pending = !paid && PENDING_STATUSES.includes(status);
+  const reason = result?.message || (!verify.success ? verify.message : undefined) || undefined;
+
+  const kind =
+    type === "card" || result?.type === "SAVE_CARD"
+      ? "card"
+      : type === "membership" || result?.type === "MEMBERSHIP" || result?.type === "MEMBERSHIP_TRIAL"
+        ? "membership"
+        : "booking";
+
+  const checkAgainHref = `/payment/success?${new URLSearchParams({
+    ...(bookingId ? { bookingId } : {}),
+    ...(type ? { type } : {}),
+    provider: "paystack",
+    reference,
+  }).toString()}`;
+
+  if (kind === "card") {
+    if (!paid) {
+      return (
+        <PaymentNotCompletedView
+          pending={pending}
+          title={pending ? "We're still checking your card" : "Card not saved"}
+          reason={reason}
+          fallback="The card check didn't finish, so no card was saved. Please try saving your card again from your plan."
+          checkAgainHref={pending ? checkAgainHref : undefined}
+          action={<CardReturnLink />}
+        />
+      );
+    }
+    const saved = await verifySavedCardAction({ reference });
+    const card = (saved.success ? saved.data : null) || result?.card || null;
+    return (
+      <CardResultView
+        ok={saved.success || Boolean(result?.card)}
+        card={card}
+        message={saved.message}
+      />
+    );
+  }
+
+  if (kind === "membership") {
+    if (!paid) {
+      return (
+        <PaymentNotCompletedView
+          pending={pending}
+          reason={reason}
+          checkAgainHref={pending ? checkAgainHref : undefined}
+          action={<PrimaryLink href="/pro">Back to your dashboard</PrimaryLink>}
+          hideDashboard
+        />
+      );
+    }
+    return <MembershipActiveView />;
+  }
+
+  const targetBookingId = result?.bookingId || bookingId;
+  if (!paid) {
+    return (
+      <PaymentNotCompletedView
+        pending={pending}
+        reason={reason}
+        checkAgainHref={pending ? checkAgainHref : undefined}
+        action={
+          <PrimaryLink href={targetBookingId ? `/account/bookings/${targetBookingId}` : "/account/bookings"}>
+            {targetBookingId ? "Try paying again" : "Go to My Bookings"}
+          </PrimaryLink>
+        }
+      />
+    );
+  }
+
+  let booking: IBookingItem | null = null;
+  const bookingRes = await verifyBookingPaymentAction(reference, "reference");
+  if (bookingRes.success && bookingRes.data) booking = bookingRes.data;
+  if (!booking && targetBookingId) {
+    const detailsRes = await getBookingDetailsAction(targetBookingId);
+    if (detailsRes.success && detailsRes.data) booking = detailsRes.data;
+  }
+  return <BookingPaidView booking={booking} bookingId={targetBookingId || undefined} />;
+}
+
+function PaymentNotCompletedView({
+  pending,
+  title,
+  reason,
+  fallback,
+  checkAgainHref,
+  action,
+  hideDashboard,
+}: {
+  pending?: boolean;
+  title?: string;
+  reason?: string;
+  fallback?: string;
+  checkAgainHref?: string;
+  action: ReactNode;
+  hideDashboard?: boolean;
+}) {
+  return (
+    <div className="min-h-[80vh] flex items-center justify-center px-4 pt-28 pb-16 sm:px-6 sm:pb-20 bg-slate-50/50">
+      <div className="w-full max-w-xl rounded-3xl border border-line bg-white p-5 sm:p-10 shadow-xl space-y-6 text-center">
+        <div
+          className={`mx-auto grid h-20 w-20 place-items-center rounded-3xl border shadow-inner ${
+            pending ? "bg-amber-50 text-amber-600 border-amber-100" : "bg-rose-50 text-rose-600 border-rose-100"
+          }`}
+        >
+          {pending ? <Clock className="h-10 w-10 stroke-[2.2]" /> : <XCircle className="h-10 w-10 stroke-[2.2]" />}
+        </div>
+
+        <div>
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-title tracking-tight">
+            {title || (pending ? "We're still confirming your payment" : "Payment not completed")}
+          </h1>
+          <p className="mt-2 text-xs sm:text-sm text-muted max-w-md mx-auto leading-relaxed">
+            {pending
+              ? "If you approved a Mobile Money prompt, it can take a minute to confirm. Check again shortly."
+              : fallback || "Your payment didn't go through. You can try again whenever you're ready."}
+          </p>
+          {reason ? (
+            <p className="mt-3 inline-block max-w-md rounded-xl bg-slate-50 px-3 py-2 text-xs text-copy">
+              Reason: {reason}
+            </p>
+          ) : null}
+        </div>
+
+        <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+          {checkAgainHref ? (
+            <Link
+              href={checkAgainHref}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border border-line bg-white px-6 py-3 text-xs sm:text-sm font-semibold text-title hover:border-title transition-colors cursor-pointer"
+            >
+              <RefreshCw className="h-4 w-4" />
+              <span>Check again</span>
+            </Link>
+          ) : null}
+          {action}
+          {hideDashboard ? null : <DashboardLink />}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MembershipActiveView() {
+  return (
+    <div className="min-h-[80vh] flex items-center justify-center px-4 pt-28 pb-16 sm:px-6 sm:pb-20 bg-slate-50/50">
+      <div className="w-full max-w-xl rounded-3xl border border-line bg-white p-5 sm:p-10 shadow-xl space-y-6 text-center">
+        <div className="mx-auto grid h-20 w-20 place-items-center rounded-3xl bg-emerald-50 text-emerald-600 border border-emerald-100 shadow-inner">
+          <BadgeCheck className="h-10 w-10 stroke-[2.2]" />
+        </div>
+        <div>
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-title tracking-tight">
+            Your membership is active
+          </h1>
+          <p className="mt-2 text-xs sm:text-sm text-muted max-w-md mx-auto leading-relaxed">
+            Thanks! Your payment went through and your membership benefits are now on your account.
+          </p>
+        </div>
+        <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <PrimaryLink href="/pro">Go to your dashboard</PrimaryLink>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PrimaryLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link
+      href={href}
+      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#FE375D] hover:bg-[#e0284e] text-white px-7 py-3 text-xs sm:text-sm font-bold shadow-md transition-all hover:scale-[1.02] cursor-pointer"
+    >
+      <span>{children}</span>
+      <ArrowRight className="h-4 w-4" />
+    </Link>
+  );
+}
+
+function DashboardLink() {
+  return (
+    <Link
+      href="/account"
+      className="w-full sm:w-auto inline-flex items-center justify-center rounded-full border border-line bg-white px-6 py-3 text-xs sm:text-sm font-semibold text-muted hover:text-title hover:border-title transition-colors cursor-pointer"
+    >
+      Dashboard
+    </Link>
   );
 }

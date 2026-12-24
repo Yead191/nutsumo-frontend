@@ -50,6 +50,7 @@ import type {
   BookingPaymentStatus,
   BookingPayoutStatus,
 } from "./bookingActions";
+import type { PaymentProvider } from "./paymentActions";
 
 export interface IAcceptQuotationResult {
   quotation: {
@@ -89,6 +90,9 @@ export interface IAcceptQuotationResult {
     selectedArtisan: string;
   };
   checkoutUrl?: string | null;
+  paymentProvider?: PaymentProvider | null;
+  /** Paystack reference, or null for Stripe. */
+  paymentReference?: string | null;
 }
 
 /**
@@ -110,9 +114,11 @@ export async function getJobQuotationsAction(
 export async function acceptQuotationAction(
   quotationId: string,
   jobId?: string,
+  provider?: PaymentProvider,
 ): Promise<FetchResponse<IAcceptQuotationResult>> {
   const result = await nextFetch<IAcceptQuotationResult>(`/quotations/${quotationId}/accept`, {
     method: "PATCH",
+    body: provider ? { provider } : undefined,
   });
 
   if (result.success) {

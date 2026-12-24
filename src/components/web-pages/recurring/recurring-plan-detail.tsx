@@ -40,6 +40,7 @@ import {
 import type { FetchResponse } from "@/helpers/next-fetch/core/NextFetch";
 import { CARD_RETURN_KEY, atNine, ghs, longDate, scheduleText, toYmd, visitDate, ymdFromToday } from "@/lib/recurring";
 import { SafetyReminder } from "@/components/safety/safety-notice";
+import { PaymentMethodPicker, usePaymentProvider } from "@/components/shared/PaymentMethodPicker";
 import { ConfirmDialog, Dialog, DialogButtons } from "./dialog";
 import { DateInput, ONE_TIME, RepeatPicker, Switch, cardLabel, scheduleFields, type RepeatValue } from "./repeat-fields";
 import { Avatar, PlanStatusBadge, StatusChip } from "./plan-parts";
@@ -53,6 +54,7 @@ export function RecurringPlanDetail({ plan: p, isPro }: { plan: IRecurringPlan; 
   const [repeat, setRepeat] = useState<RepeatValue>(ONE_TIME);
   const [nextDate, setNextDate] = useState("");
   const [endDate, setEndDate] = useState("");
+  const payment = usePaymentProvider();
 
   const other = isPro ? p.customer : p.artisan;
   const once = p.frequency === "ONCE";
@@ -86,9 +88,10 @@ export function RecurringPlanDetail({ plan: p, isPro }: { plan: IRecurringPlan; 
   };
 
   const saveCard = async () => {
+    if (!payment.provider) return;
     setBusy("card");
     try {
-      const res = await setupSavedCardAction();
+      const res = await setupSavedCardAction(payment.provider);
       if (!res.success || !res.data?.checkoutUrl) {
         toast.error(res.message || "Couldn't open the card page");
         setBusy(null);
@@ -312,9 +315,18 @@ export function RecurringPlanDetail({ plan: p, isPro }: { plan: IRecurringPlan; 
               ) : null}
             </div>
             {!cardLabel(card) ? (
+              <PaymentMethodPicker payment={payment} purpose="card" disabled={busy === "card"} className="mt-3" />
+            ) : null}
+            {!cardLabel(card) && payment.provider === "paystack" ? (
+              <p className="mt-2 text-xs leading-relaxed text-muted">
+                We&apos;ll check your card with GH₵1 and refund it straight away. Only cards can be saved for automatic
+                payments, not Mobile Money.
+              </p>
+            ) : null}
+            {!cardLabel(card) ? (
               <button
                 type="button"
-                disabled={busy === "card"}
+                disabled={busy === "card" || !payment.provider}
                 onClick={saveCard}
                 className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-full bg-primary/10 px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary/15 disabled:opacity-50"
               >

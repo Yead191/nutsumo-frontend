@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { nextFetch, type FetchResponse } from "../core/NextFetch";
 import { revalidateTags } from "../core/revalidateTags";
 import type { BookingStatus } from "./bookingActions";
+import type { PaymentProvider } from "./paymentActions";
 
 export type RecurringFrequency =
   | "ONCE"
@@ -37,6 +38,8 @@ export interface ISavedCard {
   expMonth?: number | null;
   expYear?: number | null;
   savedAt?: string | null;
+  /** Who keeps the card: Stripe, or Paystack (Ghana). */
+  provider?: PaymentProvider | null;
 }
 
 export interface IRecurringVisit {
@@ -251,26 +254,38 @@ export async function removeSavedCardAction(): Promise<FetchResponse<null>> {
   return res;
 }
 
-/** POST /recurring/payment-method/setup  Stripe page to save a card. */
-export async function setupSavedCardAction(): Promise<
-  FetchResponse<{ checkoutUrl: string; sessionId: string }>
-> {
-  return nextFetch<{ checkoutUrl: string; sessionId: string }>(
-    "/recurring/payment-method/setup",
-    { method: "POST", body: {} },
-  );
+export interface ISavedCardSetupResult {
+  provider?: PaymentProvider;
+  checkoutUrl: string;
+  sessionId: string;
+  /** Paystack reference (starts "nts-card-"), Paystack only. */
+  reference?: string;
+}
+
+/**
+ * POST /recurring/payment-method/setup  Page to save a card: Stripe, or
+ * Paystack (a GH₵1 card check that is refunded straight away).
+ */
+export async function setupSavedCardAction(
+  provider?: PaymentProvider,
+): Promise<FetchResponse<ISavedCardSetupResult>> {
+  return nextFetch<ISavedCardSetupResult>("/recurring/payment-method/setup", {
+    method: "POST",
+    body: provider ? { provider } : {},
+  });
 }
 
 /**
  * POST /recurring/payment-method/verify  Called while rendering
  * /payment/success?type=card, so it must not revalidate (not allowed during
  * render). Plan pages read with no-store and pick the card up anyway.
+ * Pass a Stripe session id, or `{ reference }` for Paystack.
  */
 export async function verifySavedCardAction(
-  sessionId: string,
+  input: string | { reference: string },
 ): Promise<FetchResponse<ISavedCard | null>> {
   return nextFetch<ISavedCard | null>("/recurring/payment-method/verify", {
     method: "POST",
-    body: { sessionId },
+    body: typeof input === "string" ? { sessionId: input } : { reference: input.reference },
   });
 }

@@ -29,7 +29,7 @@ const PAYOUT_LABEL: Record<BookingPayoutStatus, { label: string; className: stri
 
 const WITHDRAWAL_LABEL: Record<string, string> = {
   REQUESTED: "Requested",
-  PROCESSING: "Processing",
+  PROCESSING: "On its way",
   PAID: "Paid out",
   FAILED: "Failed",
 };
@@ -310,7 +310,7 @@ export function ArtisanEarnings({
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold tabular-nums text-title">{ghs(w.amount)}</p>
                   <p className="break-words text-[11px] text-muted">
-                    {formatDate(w.createdAt)} · {w.method === "MOMO" ? "Mobile money" : w.method === "BANK" ? "Bank" : "Stripe"}
+                    {formatDate(w.createdAt)} · {w.method === "MOMO" ? "Mobile money" : w.method === "BANK" ? "Bank" : w.method === "PAYSTACK" ? "Paystack" : "Stripe"}
                     {w.reference ? ` · ref ${w.reference}` : ""}
                     {w.status === "FAILED" && w.failureReason ? ` · ${w.failureReason}` : ""}
                   </p>

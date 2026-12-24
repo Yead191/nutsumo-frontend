@@ -14,7 +14,12 @@ export interface IPayoutDestination {
   accountNumber?: string;
   momoNetwork?: MomoNetwork;
   momoNumber?: string;
+  /** Paystack bank code; required for Paystack bank payouts. */
+  bankCode?: string;
 }
+
+/** How a withdrawal is sent: Paystack (saved MoMo / bank account) or Stripe. */
+export type WithdrawMethod = "PAYSTACK" | "STRIPE";
 
 export interface IWalletLedgerEntry {
   _id: string;
@@ -31,7 +36,7 @@ export interface IWithdrawalItem {
   fee?: number;
   netAmount?: number;
   status: "REQUESTED" | "PROCESSING" | "PAID" | "FAILED";
-  method: "BANK" | "MOMO" | "STRIPE";
+  method: "BANK" | "MOMO" | "STRIPE" | "PAYSTACK";
   reference?: string;
   failureReason?: string;
   createdAt: string;
@@ -52,6 +57,10 @@ export interface IArtisanWallet {
   completedJobs: number;
   stripeConnected: boolean;
   destination: IPayoutDestination | null;
+  /** Paystack payouts are switched on. */
+  paystackPayouts?: boolean;
+  /** The saved destination is complete enough for a Paystack transfer. */
+  paystackReady?: boolean;
   ledger: IWalletLedgerEntry[];
   withdrawals: IWithdrawalItem[];
 }
@@ -212,7 +221,7 @@ export async function syncStripeAccountAction() {
 }
 
 export async function savePayoutDestinationAction(payload: IPayoutDestination) {
-  const result = await nextFetch("/wallet/destination", {
+  const result = await nextFetch<IPayoutDestination>("/wallet/destination", {
     method: "PUT",
     body: payload,
     cache: "no-store",
@@ -224,10 +233,10 @@ export async function savePayoutDestinationAction(payload: IPayoutDestination) {
   return result;
 }
 
-export async function withdrawWalletAction(amount: number) {
-  const result = await nextFetch("/wallet/withdraw", {
+export async function withdrawWalletAction(amount: number, method?: WithdrawMethod) {
+  const result = await nextFetch<IWithdrawalItem>("/wallet/withdraw", {
     method: "POST",
-    body: { amount },
+    body: method ? { amount, method } : { amount },
     cache: "no-store",
   });
   if (result.success) {

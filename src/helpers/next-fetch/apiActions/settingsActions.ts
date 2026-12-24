@@ -3,6 +3,7 @@
 import { nextFetch } from "../core/NextFetch";
 import { DEFAULT_FEE_RATES, type IFeeRates } from "@/lib/taxCalculator";
 import { DEFAULT_REWARD_SETTINGS, type IPublicRewardSettings } from "@/lib/rewards";
+import type { IPaymentGateways } from "./paymentActions";
 
 /**
  * Referral programme terms. Rewards are a share of Nutsumo's platform fee on
@@ -28,6 +29,8 @@ export interface IPublicSettings {
   fees: IFeeRates & { taxRate: number; totalDeductionRate: number };
   referral: IPublicReferralSettings;
   rewards?: Partial<IPublicRewardSettings>;
+  /** Which checkout providers are on (same as GET /payments/gateways). */
+  payments?: { gateways?: IPaymentGateways };
   updatedAt?: string;
 }
 

@@ -26,6 +26,8 @@ const nextConfig: NextConfig = {
       { protocol: "http", hostname: "31.97.58.125" },
       { protocol: "http", hostname: "192.168.2.51" },
       { protocol: "http", hostname: "31.97.103.122" },
+      { protocol: "https", hostname: "api.nutsumo.com" },
+      { protocol: "http", hostname: "api.nutsumo.com" },
       { protocol: "https", hostname: "api.ifundayiti.org" },
       { protocol: "https", hostname: "lh3.googleusercontent.com" },
     ],

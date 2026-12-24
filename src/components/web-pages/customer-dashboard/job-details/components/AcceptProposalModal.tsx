@@ -8,6 +8,7 @@ import { getImageUrl } from "@/lib/getImageUrl";
 import type { IQuotationItem } from "@/helpers/next-fetch/apiActions/quotationActions";
 import { SafetyReminder } from "@/components/safety/safety-notice";
 import { acceptQuotationAction } from "@/helpers/next-fetch/apiActions/quotationActions";
+import { PaymentMethodPicker, usePaymentProvider } from "@/components/shared/PaymentMethodPicker";
 
 interface AcceptProposalModalProps {
   proposal: IQuotationItem;
@@ -25,6 +26,7 @@ export function AcceptProposalModal({
   onSuccess,
 }: AcceptProposalModalProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const payment = usePaymentProvider();
 
   if (!isOpen) return null;
 
@@ -32,15 +34,16 @@ export function AcceptProposalModal({
   const avatarUrl = artisan?.image ? getImageUrl(artisan.image) : null;
 
   const handleConfirm = async () => {
+    if (!payment.provider) return;
     setIsSubmitting(true);
     try {
-      const res = await acceptQuotationAction(proposal._id, jobId);
+      const res = await acceptQuotationAction(proposal._id, jobId, payment.provider);
       if (res.success && res.data) {
         const checkoutUrl = res.data.checkoutUrl;
         const bookingId = res.data.booking?._id;
 
         if (checkoutUrl) {
-          toast.success("Offer accepted! Redirecting to secure Stripe Escrow Checkout... 🔒");
+          toast.success("Offer accepted! Redirecting to secure checkout…");
           window.location.href = checkoutUrl;
           return;
         }
@@ -166,7 +169,7 @@ export function AcceptProposalModal({
             <span>100% Escrow Protection Guarantee:</span>
           </p>
           <ul className="list-disc pl-5 space-y-1 text-slate-600">
-            <li>Your payment is deposited safely into <strong>Nutsumo Escrow</strong> via Stripe.</li>
+            <li>Your payment is <strong>held safely in Nutsumo escrow</strong>.</li>
             <li>Professional begins work only after escrow is confirmed.</li>
             <li>Funds are released to the professional only after you inspect and approve completion.</li>
           </ul>
@@ -176,6 +179,8 @@ export function AcceptProposalModal({
           className="mb-4"
           text="Accept and pay inside Nutsumo to keep escrow, refunds and dispute help. Never pay a pro directly."
         />
+
+        <PaymentMethodPicker payment={payment} disabled={isSubmitting} className="mb-5" />
 
         {/* ACTIONS */}
         <div className="flex flex-col-reverse gap-2.5 *:justify-center sm:flex-row sm:items-center sm:justify-end sm:gap-3">
@@ -189,7 +194,7 @@ export function AcceptProposalModal({
           </button>
           <button
             type="button"
-            disabled={isSubmitting}
+            disabled={isSubmitting || !payment.provider}
             onClick={handleConfirm}
             className="inline-flex items-center gap-2 rounded-full bg-[#FE375D] hover:bg-[#e0284e] text-white px-6 py-2.5 text-xs sm:text-sm font-semibold shadow-md transition-all hover:scale-[1.02] cursor-pointer disabled:opacity-50"
           >

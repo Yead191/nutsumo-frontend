@@ -3,6 +3,7 @@
 import { nextFetch, type FetchResponse } from "../core/NextFetch";
 import { revalidateTags } from "../core/revalidateTags";
 import { revalidatePath } from "next/cache";
+import type { PaymentProvider } from "./paymentActions";
 
 export type BookingStatus =
   | "AWAITING_PAYMENT"
@@ -180,11 +181,16 @@ export async function getBookingDetailsAction(
 }
 
 /**
- * POST /booking/:id/checkout-session  Customer initiates Stripe Escrow Checkout
+ * POST /booking/:id/checkout-session  Customer opens the escrow checkout
+ * (Stripe Checkout or Paystack: Mobile Money + cards).
  */
 export interface ICheckoutSessionResult {
+  provider?: PaymentProvider;
   checkoutUrl: string;
+  /** Stripe session id, or the Paystack reference (starts "nts-"). */
   sessionId: string;
+  /** Paystack transaction reference (Paystack only). */
+  reference?: string;
   amountPayable?: number;
   rewardPointsRedeemed?: number;
   rewardDiscount?: number;
@@ -192,22 +198,27 @@ export interface ICheckoutSessionResult {
 
 export async function createBookingCheckoutSessionAction(
   bookingId: string,
-  options: { redeemPoints?: boolean } = {},
+  options: { redeemPoints?: boolean; provider?: PaymentProvider } = {},
 ): Promise<FetchResponse<ICheckoutSessionResult>> {
   return nextFetch<ICheckoutSessionResult>(`/booking/${bookingId}/checkout-session`, {
     method: "POST",
-    body: { redeemPoints: Boolean(options.redeemPoints) },
+    body: {
+      redeemPoints: Boolean(options.redeemPoints),
+      ...(options.provider ? { provider: options.provider } : {}),
+    },
   });
 }
 
 /**
- * GET /booking/verify-payment?session_id=...  Instant UI verification callback after Stripe redirect
+ * GET /booking/verify-payment?session_id=... (Stripe) or ?reference=... (Paystack)
+ * Instant UI verification after the checkout sends the customer back.
  */
 export async function verifyBookingPaymentAction(
-  sessionId: string,
+  id: string,
+  by: "session_id" | "reference" = "session_id",
 ): Promise<FetchResponse<IBookingItem>> {
   return nextFetch<IBookingItem>(
-    `/booking/verify-payment?session_id=${encodeURIComponent(sessionId)}`,
+    `/booking/verify-payment?${by}=${encodeURIComponent(id)}`,
     {
       method: "GET",
       cache: "no-store",

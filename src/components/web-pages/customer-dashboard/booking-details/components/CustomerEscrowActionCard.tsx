@@ -29,6 +29,7 @@ import { SafetyReminder } from "@/components/safety/safety-notice";
 import { getImageUrl } from "@/lib/getImageUrl";
 import { RewardsCheckoutToggle } from "@/components/web-pages/rewards/RewardsCheckoutToggle";
 import type { IRewardPreview } from "@/helpers/next-fetch/apiActions/rewardActions";
+import { PaymentMethodPicker, usePaymentProvider } from "@/components/shared/PaymentMethodPicker";
 
 const ghs = (n: number | null | undefined) =>
   `GH₵ ${Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -49,6 +50,7 @@ export function CustomerEscrowActionCard({
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [redeemPoints, setRedeemPoints] = useState(false);
   const [rewardPreview, setRewardPreview] = useState<IRewardPreview | null>(null);
+  const payment = usePaymentProvider();
 
   const isAwaitingPayment =
     booking.status === "AWAITING_PAYMENT" || booking.paymentStatus === "UNPAID";
@@ -58,9 +60,13 @@ export function CustomerEscrowActionCard({
   const isCompleted = booking.status === "COMPLETED";
 
   const handlePayEscrow = async () => {
+    if (!payment.provider) return;
     setIsRedirecting(true);
     try {
-      const res = await createBookingCheckoutSessionAction(booking._id, { redeemPoints });
+      const res = await createBookingCheckoutSessionAction(booking._id, {
+        redeemPoints,
+        provider: payment.provider,
+      });
       if (res.success && res.data?.checkoutUrl) {
         toast.success(
           res.data.rewardDiscount && res.data.rewardDiscount > 0
@@ -171,6 +177,8 @@ export function CustomerEscrowActionCard({
 
         <SafetyReminder text="Pay only here: your money is held in escrow until you approve the work. Payments outside Nutsumo aren't protected." />
 
+        <PaymentMethodPicker payment={payment} disabled={isRedirecting} />
+
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
           <span className="text-xs text-muted flex items-center gap-1.5 text-center">
             <Lock className="h-3.5 w-3.5 shrink-0 text-muted" />
@@ -179,7 +187,7 @@ export function CustomerEscrowActionCard({
 
           <button
             type="button"
-            disabled={isRedirecting}
+            disabled={isRedirecting || !payment.provider}
             onClick={handlePayEscrow}
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary-hover text-white px-5 sm:px-7 py-3 text-xs sm:text-sm font-bold shadow-md transition-all hover:scale-[1.02] cursor-pointer disabled:opacity-50"
           >
