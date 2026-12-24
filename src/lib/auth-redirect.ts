@@ -51,3 +51,25 @@ export const STAFF_ACCOUNT_MESSAGE =
 export function isStaffRole(role: string | null | undefined): boolean {
   return Boolean(role && (STAFF_ROLES as readonly string[]).includes(String(role).toUpperCase()));
 }
+
+export type OtpChannel = "sms" | "email";
+
+/** Link to the code screen. `email` or `phone` is the account identifier. */
+export function verifyOtpHref(opts: {
+  email?: string;
+  phone?: string;
+  flow: "verify" | "reset";
+  role?: string;
+  channel?: OtpChannel | string;
+  sentTo?: string;
+  redirect?: string | null;
+}): string {
+  const q = new URLSearchParams();
+  if (opts.email) q.set("email", opts.email);
+  else if (opts.phone) q.set("phone", opts.phone);
+  q.set("flow", opts.flow);
+  if (opts.role) q.set("role", opts.role);
+  if (opts.channel === "sms" || opts.channel === "email") q.set("channel", opts.channel);
+  if (opts.sentTo) q.set("sentTo", opts.sentTo);
+  return "/verify-otp?" + q.toString() + redirectQuery(opts.redirect);
+}

@@ -11,7 +11,6 @@ import {
   ChevronRight,
   ClipboardList,
   CreditCard,
-  DollarSign,
   Layers,
   Award,
   FileCheck,
@@ -37,7 +36,8 @@ function getSidebarIcon(label: string) {
   if (norm.includes("booking")) return CalendarCheck;
   if (norm.includes("dashboard") || norm.includes("overview")) return LayoutDashboard;
   if (norm.includes("post")) return PlusCircle;
-  if (norm.includes("request") || norm.includes("job")) return ClipboardList;
+  if (norm.includes("request")) return ClipboardList;
+  if (norm.includes("job")) return Briefcase;
   if (norm.includes("message")) return MessageSquare;
   if (norm.includes("saved")) return Bookmark;
   if (norm.includes("notification")) return Bell;
@@ -48,7 +48,8 @@ function getSidebarIcon(label: string) {
   if (norm.includes("profile")) return UserRound;
   if (norm.includes("security")) return ShieldCheck;
   if (norm.includes("password")) return KeyRound;
-  if (norm.includes("service")) return DollarSign;
+  // A list of services and prices, for every kind of work (not a trade tool).
+  if (norm.includes("service")) return ClipboardList;
   if (norm.includes("portfolio")) return Layers;
   if (norm.includes("reputation")) return Award;
   if (norm.includes("subscription") || norm.includes("membership") || norm.includes("pricing")) return CreditCard;

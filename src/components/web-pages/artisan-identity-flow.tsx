@@ -373,6 +373,26 @@ export function ArtisanIdentityFlow() {
             <span>Check Review Status</span>
           </button>
 
+          {/* Sent the wrong ID or a blurry photo: start again before the review. */}
+          <button
+            type="button"
+            onClick={() => {
+              setFiles({
+                nidFront: null,
+                nidFrontUrl: null,
+                nidBack: null,
+                nidBackUrl: null,
+                selfie: null,
+                selfieUrl: null,
+              });
+              setStep("front_capture");
+            }}
+            className="w-full h-12 rounded-xl border border-[#FE375D]/40 bg-white hover:bg-[#FE375D]/5 text-[#FE375D] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer"
+          >
+            <RotateCcw className="w-4 h-4" />
+            <span>Wrong ID? Upload again</span>
+          </button>
+
           <Link
             href={returnTo || "/"}
             className="inline-block text-xs font-semibold text-slate-500 hover:text-slate-800 transition-colors pt-2"

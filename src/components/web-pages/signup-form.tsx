@@ -20,7 +20,13 @@ import {
 import { validateReferralCodeAction } from "@/helpers/next-fetch/apiActions/referralActions";
 import { getDeviceId } from "@/lib/deviceId";
 import { ProfessionInput } from "@/components/shared/ProfessionInput";
-import { isStaffRole, redirectFromParams, redirectQuery } from "@/lib/auth-redirect";
+import { PhoneInput, isValidPhone } from "@/components/shared/PhoneInput";
+import {
+  isStaffRole,
+  redirectFromParams,
+  redirectQuery,
+  verifyOtpHref,
+} from "@/lib/auth-redirect";
 import { rejectStaffSession } from "@/lib/staff-session";
 
 export function SignupForm() {
@@ -81,8 +87,13 @@ export function SignupForm() {
     e.preventDefault();
     setError("");
 
-    if (!name || !email || !password) {
+    if (!name || !email || !password || !phone) {
       setError("Please fill in all required fields.");
+      return;
+    }
+
+    if (!isValidPhone(phone)) {
+      setError("Please enter a valid phone number with the country code.");
       return;
     }
 
@@ -110,7 +121,7 @@ export function SignupForm() {
           name,
           email,
           password,
-          phone: phone || undefined,
+          phone,
           role,
           trade: role === "ARTISAN" ? trade.trim() : undefined,
           referralCode: referralCode || undefined,
@@ -118,13 +129,21 @@ export function SignupForm() {
         },
       });
 
+      // Email already registered but not verified: the server sent a new code.
       if (
         !res?.success &&
-        res?.message?.includes("Account is not verified")
+        (res?.sentTo || res?.channel || res?.message?.toLowerCase().includes("not verified"))
       ) {
-        toast.info("Account already created. Please verify your email.");
+        toast.info(res?.message || "You already have an account. Enter the code we sent to verify it.");
         router.push(
-          `/verify-otp?email=${encodeURIComponent(email)}&flow=verify&role=${role}${redirectQuery(redirectTo)}`
+          verifyOtpHref({
+            email: res?.email || email,
+            flow: "verify",
+            role,
+            channel: res?.channel,
+            sentTo: res?.sentTo,
+            redirect: redirectTo,
+          })
         );
         return;
       }
@@ -137,11 +156,23 @@ export function SignupForm() {
       }
 
       clearReferralCode();
+      const verification = res.data?.verification as
+        | { channel?: "sms" | "email"; sentTo?: string }
+        | undefined;
       toast.success(
-        res.message || "Account created! Please check your email for the verification code."
+        verification?.sentTo
+          ? `Account created. We sent a code to ${verification.sentTo}.`
+          : res.message || "Account created. Enter the code we sent you."
       );
       router.push(
-        `/verify-otp?email=${encodeURIComponent(email)}&flow=verify&role=${role}${redirectQuery(redirectTo)}`
+        verifyOtpHref({
+          email,
+          flow: "verify",
+          role,
+          channel: verification?.channel,
+          sentTo: verification?.sentTo,
+          redirect: redirectTo,
+        })
       );
     } catch (err: any) {
       console.error("Signup error:", err);
@@ -324,6 +355,20 @@ export function SignupForm() {
             placeholder="Enter your email"
             className="h-11 sm:h-12 w-full rounded-xl bg-[#FFF9FA]/60 border border-slate-200 px-4 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-[#FE375D] focus:ring-2 focus:ring-[#FE375D]/15 transition-all outline-none"
           />
+        </div>
+
+        {/* Phone number with country code */}
+        <div>
+          <label
+            htmlFor="phone"
+            className="block text-xs font-bold text-slate-800 mb-1"
+          >
+            Phone number *
+          </label>
+          <PhoneInput id="phone" required value={phone} onChange={setPhone} />
+          <p className="mt-1 text-[11px] text-slate-500">
+            We&apos;ll text a code to this number to verify your account.
+          </p>
         </div>
 
         {/* Primary Trade for Artisan */}

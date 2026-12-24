@@ -3,13 +3,18 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Loader2, ArrowRight } from "lucide-react";
+import { Loader2, ArrowRight, Mail, MessageSquare } from "lucide-react";
 import { toast } from "sonner";
 import Cookies from "js-cookie";
 import { nextFetch } from "@/helpers/next-fetch/core/NextFetch";
 import { useResendOtp } from "@/hooks/useResendOtp";
 import { OtpInput } from "@/components/ui/otp-input";
-import { isStaffRole, redirectFromParams, redirectQuery } from "@/lib/auth-redirect";
+import {
+  isStaffRole,
+  redirectFromParams,
+  redirectQuery,
+  type OtpChannel,
+} from "@/lib/auth-redirect";
 import { rejectStaffSession } from "@/lib/staff-session";
 
 export const RESET_TOKEN_KEY = "nutsumo:resetToken";
@@ -19,18 +24,46 @@ export function VerifyOtpForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const email = searchParams.get("email") || "";
+  // Forgot password by phone: the phone number is the identifier.
+  const phone = email ? "" : searchParams.get("phone") || "";
+  const channelParam = searchParams.get("channel");
   const flow = searchParams.get("flow") === "reset" ? "reset" : "verify";
   const roleParam = searchParams.get("role") || "";
   const redirectTo = redirectFromParams(searchParams, "");
 
   const [code, setCode] = React.useState("");
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [error, setError] = React.useState("");
+  const [sent, setSent] = React.useState<{ channel?: OtpChannel; sentTo?: string }>(() => ({
+    channel:
+      channelParam === "sms" || channelParam === "email"
+        ? channelParam
+        : phone
+          ? "sms"
+          : undefined,
+    sentTo: searchParams.get("sentTo") || undefined,
+  }));
   const { resend, resendIn, isCoolingDown } = useResendOtp();
+
+  const sentToLabel =
+    sent.sentTo ||
+    (sent.channel === "sms" ? phone || "your phone" : email || "your email");
+
+  const handleResend = async (channel: OtpChannel) => {
+    setError("");
+    const result = await resend(email ? { email, channel } : { phone, channel });
+    if (result.ok) {
+      setSent({ channel: result.channel || channel, sentTo: result.sentTo });
+      setCode("");
+    } else if (result.message) {
+      setError(result.message);
+    }
+  };
 
   const handleVerify = React.useCallback(
     async (otpToSubmit: string) => {
-      if (!email) {
-        toast.error("Missing email address. Please start again.");
+      if (!email && !phone) {
+        toast.error("Missing email or phone number. Please start again.");
         return;
       }
       if (otpToSubmit.length !== OTP_LENGTH) {
@@ -39,22 +72,25 @@ export function VerifyOtpForm() {
       }
 
       setIsSubmitting(true);
+      setError("");
       try {
         const response = await nextFetch("/auth/verify-email", {
           method: "POST",
           body: {
-            email,
+            ...(email ? { email } : { phone }),
             oneTimeCode: Number(otpToSubmit),
           },
         });
 
         if (!response?.success) {
-          toast.error(response?.message || "Invalid or expired code.");
+          const msg = response?.message || "Invalid or expired code.";
+          setError(msg);
+          toast.error(msg);
           setCode("");
           return;
         }
 
-        toast.success(response?.message || "Email verified successfully!");
+        toast.success(response?.message || "Code verified.");
 
         // Password Reset flow
         if (flow === "reset") {
@@ -98,7 +134,9 @@ export function VerifyOtpForm() {
         // If Artisan, route directly to ID Card & Selfie Verification!
         if (userRole === "ARTISAN") {
           toast.info("Please verify your National ID and selfie to complete registration.");
-          router.push(`/verify-identity?email=${encodeURIComponent(email)}${redirectQuery(redirectTo)}`);
+          router.push(
+            `/verify-identity?email=${encodeURIComponent(email || response.data?.email || "")}${redirectQuery(redirectTo)}`
+          );
           return;
         }
 
@@ -118,7 +156,7 @@ export function VerifyOtpForm() {
         setIsSubmitting(false);
       }
     },
-    [email, flow, roleParam, router, redirectTo]
+    [email, phone, flow, roleParam, router, redirectTo]
   );
 
   return (
@@ -138,10 +176,16 @@ export function VerifyOtpForm() {
 
       {/* Subtitle */}
       <p className="text-sm text-slate-500 mb-6">
-        We&apos;ve sent a verification code to{" "}
-        <span className="font-semibold text-slate-800 break-all">{email || "your email"}</span>.
-        Enter the code below to continue. Codes last 10 minutes.
+        We sent a code {sent.channel === "sms" ? "by text message " : ""}to{" "}
+        <span className="font-semibold text-slate-800 break-all">{sentToLabel}</span>.
+        Enter it below. Codes last 10 minutes.
       </p>
+
+      {error && (
+        <div className="mb-5 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-600 font-medium animate-in fade-in duration-200">
+          {error}
+        </div>
+      )}
 
       <div className="space-y-6">
         {/* OTP Input */}
@@ -175,18 +219,34 @@ export function VerifyOtpForm() {
           )}
         </button>
 
-        {/* Resend OTP */}
-        <p className="text-center text-xs text-slate-500">
-          Didn&apos;t receive any code?{" "}
-          <button
-            type="button"
-            onClick={() => resend(email)}
-            disabled={isCoolingDown || !email}
-            className="font-bold text-[#FE375D] hover:underline disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
-          >
-            {isCoolingDown ? ("Resend in " + resendIn + "s") : "Resend"}
-          </button>
-        </p>
+        {/* Resend code: by text message or email */}
+        <div className="text-center">
+          <p className="text-xs text-slate-500">
+            {isCoolingDown
+              ? "Didn't get it? You can send a new code in " + resendIn + "s."
+              : "Didn't get it? Send a new code by:"}
+          </p>
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => handleResend("sms")}
+              disabled={isCoolingDown || (!email && !phone)}
+              className="flex h-10 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:border-[#FE375D] hover:text-[#FE375D] transition-colors disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+            >
+              <MessageSquare className="h-3.5 w-3.5" />
+              Text message
+            </button>
+            <button
+              type="button"
+              onClick={() => handleResend("email")}
+              disabled={isCoolingDown || (!email && !phone)}
+              className="flex h-10 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:border-[#FE375D] hover:text-[#FE375D] transition-colors disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+            >
+              <Mail className="h-3.5 w-3.5" />
+              Email
+            </button>
+          </div>
+        </div>
 
         {/* Back Link */}
         <div className="pt-2 text-center">

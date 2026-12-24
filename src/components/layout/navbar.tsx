@@ -15,6 +15,11 @@ import {
   AlertTriangle,
   Bell,
   Headset,
+  LayoutDashboard,
+  User as UserIcon,
+  Gem,
+  Settings,
+  ShieldAlert,
 } from "lucide-react";
 import Cookies from "js-cookie";
 import { toast } from "sonner";
@@ -118,6 +123,31 @@ export function Navbar({ user }: NavbarProps) {
       !user?.identityStatus);
 
   const showBanner = isArtisanUnverified && !hideBanner && isAtTop;
+
+  // Phones: the same account pages as the desktop profile menu.
+  const accountLinks = isArtisan
+    ? [
+        { href: "/pro", label: "Dashboard", Icon: LayoutDashboard },
+        { href: "/pro/profile", label: "My Profile & Photo", Icon: UserIcon },
+        { href: "/pro/jobs", label: "My Jobs & Bookings", Icon: Briefcase },
+        { href: "/pro/password", label: "Password", Icon: Settings },
+      ]
+    : [
+        { href: "/account", label: "Dashboard", Icon: LayoutDashboard },
+        { href: "/account/profile", label: "My Profile & Photo", Icon: UserIcon },
+        { href: "/account/bookings", label: "My Jobs & Bookings", Icon: Briefcase },
+        { href: "/account/rewards", label: "Nutsumo Rewards", Icon: Gem },
+        { href: "/account/password", label: "Password", Icon: Settings },
+      ];
+  // Pros can (re)send their ID until it is approved, e.g. after sending the wrong one.
+  const idAction =
+    isArtisan && user?.identityStatus !== "verified"
+      ? user?.identityStatus === "pending"
+        ? { title: "ID in review", text: "Sent the wrong ID? Upload it again.", cta: "Upload ID again" }
+        : user?.identityStatus === "needs_update"
+          ? { title: "Update your ID", text: "Our team asked for new ID photos.", cta: "Update documents" }
+          : { title: "Verify your identity", text: "Upload your ID and a selfie to start getting clients.", cta: "Verify now" }
+      : null;
 
   return (
     <>
@@ -377,6 +407,44 @@ export function Navbar({ user }: NavbarProps) {
                     <span className="shrink-0 text-[10px] uppercase font-bold text-[#FE375D] bg-[#FE375D]/10 px-2 py-0.5 rounded-full">
                       {isArtisan ? "Job Seeker" : "Customer"}
                     </span>
+                  </div>
+
+                  {idAction && (
+                    <Link
+                      href={"/verify-identity?email=" + encodeURIComponent(user?.email || "")}
+                      onClick={() => setOpen(false)}
+                      className="flex items-center gap-3 rounded-xl border border-rose-200/80 bg-rose-50/90 px-3.5 py-3"
+                    >
+                      <ShieldAlert className="h-5 w-5 shrink-0 text-[#FE375D]" />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-bold text-rose-900">{idAction.title}</p>
+                        <p className="text-[11px] leading-snug text-rose-700">{idAction.text}</p>
+                      </div>
+                      <span className="shrink-0 rounded-lg bg-[#FE375D] px-2.5 py-1.5 text-[11px] font-bold text-white">
+                        {idAction.cta}
+                      </span>
+                    </Link>
+                  )}
+
+                  {/* Account pages (same as the desktop profile menu) */}
+                  <div className="flex flex-col overflow-hidden rounded-xl border border-slate-200/60 bg-white">
+                    {accountLinks.map(({ href, label, Icon }) => (
+                      <Link
+                        key={href}
+                        href={href}
+                        onClick={() => setOpen(false)}
+                        className={cn(
+                          "flex items-center justify-between border-b border-slate-100 px-3.5 py-3 text-sm font-semibold text-slate-800 last:border-b-0 hover:bg-slate-50",
+                          pathname === href && "text-[#FE375D]",
+                        )}
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <Icon className="h-4 w-4 text-slate-500" />
+                          {label}
+                        </span>
+                        <ArrowRight className="h-3.5 w-3.5 text-slate-400" />
+                      </Link>
+                    ))}
                   </div>
 
                   {/* Mobile Notifications link */}

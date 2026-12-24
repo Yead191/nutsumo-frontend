@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { Field, NativeSelect, TextArea, TextField, controlClass } from "@/components/ui/field";
 import { ProfessionInput } from "@/components/shared/ProfessionInput";
+import { PhoneInput } from "@/components/shared/PhoneInput";
 import { AuthLinks } from "@/components/web-pages/auth-links";
 import { PasswordField } from "@/components/ui/password-field";
 
@@ -125,11 +126,11 @@ export default function ProRegisterPage() {
                 placeholder="joe@business.com"
               />
             </Field>
-            <Field label="Business phone *">
-              <TextField
+            <Field as="div" label="Business phone *">
+              <PhoneInput
+                variant="field"
                 value={form.phone}
-                onChange={(e) => patch({ phone: e.target.value })}
-                placeholder="(555) 000-0000"
+                onChange={(value) => patch({ phone: value })}
               />
             </Field>
             <Field label="Password *">

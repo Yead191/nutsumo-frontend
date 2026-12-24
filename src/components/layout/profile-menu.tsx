@@ -200,19 +200,19 @@ export function ProfileMenu({ user, onLogout }: ProfileMenuProps) {
             </div>
 
             {/* Artisan Verification Action Callout */}
-            {isArtisan &&
-              (user?.identityStatus === "not_submitted" ||
-                user?.identityStatus === "needs_update" ||
-                !user?.identityStatus) && (
+            {isArtisan && user?.identityStatus !== "verified" && (
                 <div className="mt-2.5 p-2.5 rounded-xl bg-rose-50/90 border border-rose-200/80 text-left">
                   <p className="text-[11px] font-bold text-rose-900 mb-0.5">
                     {user?.identityStatus === "needs_update"
                       ? "Action Needed: Update ID"
-                      : "Identity Verification Required"}
+                      : user?.identityStatus === "pending"
+                        ? "ID in review"
+                        : "Identity Verification Required"}
                   </p>
                   <p className="text-[10px] text-rose-700 leading-snug mb-2">
-                    Upload your National ID & live selfie to activate your
-                    account and start receiving clients.
+                    {user?.identityStatus === "pending"
+                      ? "Sent the wrong ID or a blurry photo? You can upload it again."
+                      : "Upload your National ID & live selfie to activate your account and start receiving clients."}
                   </p>
                   <Link
                     href={
@@ -225,7 +225,9 @@ export function ProfileMenu({ user, onLogout }: ProfileMenuProps) {
                     <span>
                       {user?.identityStatus === "needs_update"
                         ? "Update Documents"
-                        : "Verify Identity Now"}
+                        : user?.identityStatus === "pending"
+                          ? "Upload ID Again"
+                          : "Verify Identity Now"}
                     </span>
                     <ArrowRight className="w-3 h-3" />
                   </Link>

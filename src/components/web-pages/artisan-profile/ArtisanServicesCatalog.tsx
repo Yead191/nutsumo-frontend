@@ -2,12 +2,12 @@
 
 import { rateSuffix } from "@/lib/rate-type";
 import {
-  Wrench,
   Clock,
   ArrowRight,
   Sparkles,
   Banknote,
   CheckCircle2,
+  ClipboardList,
 } from "lucide-react";
 import type { IArtisanServiceItem } from "@/helpers/next-fetch/apiActions/marketplaceActions";
 
@@ -26,7 +26,7 @@ export function ArtisanServicesCatalog({
     return (
       <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-6 sm:p-8 text-center space-y-4">
         <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-primary/10 text-primary">
-          <Wrench className="h-6 w-6" />
+          <ClipboardList className="h-6 w-6" />
         </div>
         <div className="space-y-1">
           <h3 className="font-display text-base font-bold text-title">
@@ -54,7 +54,7 @@ export function ArtisanServicesCatalog({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
         <div>
           <h2 className="font-display text-lg sm:text-xl font-bold text-title flex items-center gap-2">
-            <Wrench className="h-5 w-5 shrink-0 text-primary" />
+            <ClipboardList className="h-5 w-5 shrink-0 text-primary" />
             <span>Services & Pricing Catalog</span>
           </h2>
           <p className="text-xs text-muted mt-1">

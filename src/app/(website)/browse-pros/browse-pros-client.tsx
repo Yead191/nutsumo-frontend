@@ -392,6 +392,7 @@ export function BrowseProsClient({
               user: quoteTargetArtisan.user,
               trade: quoteTargetArtisan.trade,
               businessName: quoteTargetArtisan.businessName,
+              category: quoteTargetArtisan.category,
               location:
                 quoteTargetArtisan.location ||
                 quoteTargetArtisan.city ||

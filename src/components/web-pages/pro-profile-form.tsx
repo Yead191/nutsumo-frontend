@@ -10,7 +10,7 @@ import {
   Plus,
   ShieldCheck,
   Trash2,
-  Wrench,
+  ClipboardList,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -29,6 +29,7 @@ import {
   type Weekday,
 } from "@/lib/business-hours";
 import { CredentialAttachment } from "@/components/shared/credential-attachment";
+import { PhoneInput } from "@/components/shared/PhoneInput";
 import {
   defaultInsuranceDoc,
   defaultLicenseDoc,
@@ -293,7 +294,7 @@ export function ProProfileForm() {
         value={activeTab}
         onChange={setActiveTab}
         items={[
-          { key: "services", label: "Services & Rates", icon: Wrench, count: formData.services.length },
+          { key: "services", label: "Services & Rates", icon: ClipboardList, count: formData.services.length },
           { key: "overview", label: "Business Info", icon: Building2 },
           { key: "hours", label: "Hours & Payments", icon: Clock },
           { key: "credentials", label: "Licenses & Verification", icon: ShieldCheck },
@@ -465,13 +466,11 @@ export function ProProfileForm() {
               </p>
             </Field>
 
-            <Field label="Business Phone">
-              <TextField
+            <Field as="div" label="Business Phone">
+              <PhoneInput
+                variant="field"
                 value={formData.phone}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                  setFormData({ ...formData, phone: e.target.value })
-                }
-                placeholder="(512) 555-0198"
+                onChange={(value) => setFormData({ ...formData, phone: value })}
               />
             </Field>
 

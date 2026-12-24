@@ -208,6 +208,7 @@ export function ServiceArtisansContainer({
             user: selectedArtisanForQuote.user,
             trade: selectedArtisanForQuote.trade || categoryName,
             businessName: selectedArtisanForQuote.businessName,
+            category: selectedArtisanForQuote.category,
             location:
               selectedArtisanForQuote.location ||
               selectedArtisanForQuote.city ||

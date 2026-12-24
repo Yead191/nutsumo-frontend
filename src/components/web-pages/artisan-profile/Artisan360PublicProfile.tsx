@@ -12,9 +12,10 @@ import {
   PhoneCall,
   Clock,
   Layers,
-  Wrench,
   Star,
   FileText,
+  Pencil,
+  ClipboardList,
 } from "lucide-react";
 import { ArtisanHeroIdentity } from "./ArtisanHeroIdentity";
 import { ArtisanStatsStrip } from "./ArtisanStatsStrip";
@@ -78,11 +79,30 @@ export function Artisan360PublicProfile({
       : profile.category;
   const trade = profile.trade || categoryName || "Verified Professional";
   const startingRate = profile.startingRate || profile.hourlyRate || 50;
+  // The pro looking at their own public page: point them to where they edit it.
+  const ownerId = typeof profile.user === "string" ? profile.user : user?._id;
+  const isOwnProfile = Boolean(viewer?.id && ownerId && String(ownerId) === viewer.id);
 
   return (
     <div className="bg-slate-50/60 min-h-screen pb-24 pt-20.5">
       {/* Container with max width and comfortable padding */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
+        {isOwnProfile && (
+          <div className="flex flex-col gap-3 rounded-2xl border border-primary/20 bg-white p-4 shadow-2xs sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-slate-700">
+              <span className="font-bold text-slate-900">This is your public profile.</span>{" "}
+              Customers see it like this.
+            </p>
+            <Link
+              href="/pro/profile"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-primary/90"
+            >
+              <Pencil className="h-4 w-4" />
+              Edit profile &amp; photo
+            </Link>
+          </div>
+        )}
+
         {/* 1. HERO IDENTITY CARD */}
         <ArtisanHeroIdentity
           profile={profile}
@@ -120,7 +140,7 @@ export function Artisan360PublicProfile({
                 : "text-muted hover:text-title hover:bg-slate-50"
             }`}
           >
-            <Wrench className="h-4 w-4" />
+            <ClipboardList className="h-4 w-4" />
             <span>Services & Rates ({services.length})</span>
           </button>
 
@@ -307,8 +327,10 @@ export function Artisan360PublicProfile({
           trade,
           businessName: profile.businessName,
           location: profile.location || profile.city,
+          category: profile.category,
         }}
         categories={categories}
+        services={services}
         preselectedServiceId={preselectedService.id}
         preselectedServiceName={preselectedService.name}
         viewer={viewer}

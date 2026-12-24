@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/card";
 import { Field, TextField } from "@/components/ui/field";
 import { AddressAutocomplete } from "@/components/ui/address-autocomplete";
 import { UserAvatar } from "@/components/shared/user-avatar";
+import { PhoneInput, isValidPhone } from "@/components/shared/PhoneInput";
 import { getImageUrl } from "@/lib/getImageUrl";
 import { getMyProfile, updateUserProfile } from "@/helpers/next-fetch/apiActions/profileActions";
 
@@ -39,6 +40,8 @@ export function AccountProfileForm() {
   const [photo, setPhoto] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [photoError, setPhotoError] = useState("");
+  // The phone as loaded: an old number saved without a country code may stay as it is.
+  const [savedPhone, setSavedPhone] = useState("");
 
   const set = <K extends keyof ProfileState>(key: K, value: ProfileState[K]) =>
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -53,6 +56,7 @@ export function AccountProfileForm() {
           return;
         }
         const u = res.data as Record<string, unknown>;
+        setSavedPhone(String(u.phone ?? u.contact ?? ""));
         setForm({
           name: String(u.name ?? ""),
           email: String(u.email ?? ""),
@@ -102,10 +106,15 @@ export function AccountProfileForm() {
       toast.error("Enter your full name.");
       return;
     }
+    const phone = form.phone.trim();
+    if (phone && phone !== savedPhone && !isValidPhone(phone)) {
+      toast.error("Enter a valid phone number with the country code.");
+      return;
+    }
 
     const data: Record<string, unknown> = {
       name,
-      phone: form.phone.trim(),
+      phone,
       location: form.location.trim(),
       postCode: form.postCode.trim(),
     };
@@ -128,6 +137,7 @@ export function AccountProfileForm() {
       const updated = (res.data ?? {}) as Record<string, unknown>;
       if (updated.image) set("image", getImageUrl(updated.image));
       resetPhoto();
+      setSavedPhone(phone);
       setSaved(true);
       setTimeout(() => setSaved(false), 3500);
       toast.success("Profile saved");
@@ -247,13 +257,11 @@ export function AccountProfileForm() {
                 </div>
               </Field>
 
-              <Field label="Phone number" hint="Private: professionals never see it.">
-                <TextField
-                  type="tel"
+              <Field as="div" label="Phone number" hint="Private: professionals never see it.">
+                <PhoneInput
+                  variant="field"
                   value={form.phone}
-                  onChange={(e) => set("phone", e.target.value)}
-                  placeholder="e.g. 024 123 4567"
-                  autoComplete="tel"
+                  onChange={(value) => set("phone", value)}
                 />
               </Field>
             </div>

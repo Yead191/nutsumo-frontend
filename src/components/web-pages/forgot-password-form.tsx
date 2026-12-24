@@ -3,20 +3,31 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Loader2, ArrowRight } from "lucide-react";
+import { Loader2, ArrowRight, Mail, Smartphone } from "lucide-react";
 import { toast } from "sonner";
 import { nextFetch } from "@/helpers/next-fetch/core/NextFetch";
+import { PhoneInput, isValidPhone } from "@/components/shared/PhoneInput";
+import { verifyOtpHref } from "@/lib/auth-redirect";
+import { cn } from "@/lib/cn";
+
+type Method = "email" | "phone";
 
 export function ForgotPasswordForm() {
   const router = useRouter();
+  const [method, setMethod] = React.useState<Method>("email");
   const [email, setEmail] = React.useState("");
+  const [phone, setPhone] = React.useState("");
   const [isLoading, setIsLoading] = React.useState(false);
   const [error, setError] = React.useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email) {
+    if (method === "email" && !email) {
       setError("Please enter your email address.");
+      return;
+    }
+    if (method === "phone" && !isValidPhone(phone)) {
+      setError("Please enter a valid phone number with the country code.");
       return;
     }
 
@@ -26,18 +37,30 @@ export function ForgotPasswordForm() {
 
       const res = await nextFetch("/auth/forget-password", {
         method: "POST",
-        body: { email },
+        body:
+          method === "email"
+            ? { email: email.trim(), channel: "email" }
+            : { phone, channel: "sms" },
       });
 
       if (!res?.success) {
-        const msg = res?.message || "Failed to send reset code. Please check your email.";
+        const msg = res?.message || "Couldn't send a reset code. Please check and try again.";
         setError(msg);
         toast.error(msg);
         return;
       }
 
-      toast.success(res.message || "Reset code sent! Please check your email inbox.");
-      router.push("/verify-otp?email=" + encodeURIComponent(email) + "&flow=reset");
+      const channel = res.data?.channel || (method === "email" ? "email" : "sms");
+      const sentTo: string | undefined = res.data?.sentTo;
+      toast.success(sentTo ? `Reset code sent to ${sentTo}.` : res.message || "Reset code sent.");
+      router.push(
+        verifyOtpHref({
+          ...(method === "email" ? { email: email.trim() } : { phone }),
+          flow: "reset",
+          channel,
+          sentTo,
+        })
+      );
     } catch (err: any) {
       console.error("Forgot password error:", err);
       const msg = err?.message || "Something went wrong. Please try again.";
@@ -65,7 +88,7 @@ export function ForgotPasswordForm() {
 
       {/* Subtitle */}
       <p className="text-sm text-slate-500 mb-6">
-        Enter your registered email address and we&apos;ll send you a 4-digit code to reset your password.
+        Choose how to get a 4-digit code to reset your password.
       </p>
 
       {error && (
@@ -74,24 +97,72 @@ export function ForgotPasswordForm() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label
-            htmlFor="email"
-            className="block text-xs font-bold text-slate-800 mb-1.5"
+      {/* Email or phone */}
+      <div
+        role="tablist"
+        aria-label="Send the code by"
+        className="mb-4 grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 border border-slate-200/80"
+      >
+        {(
+          [
+            { key: "email", label: "Email", Icon: Mail },
+            { key: "phone", label: "Phone", Icon: Smartphone },
+          ] as const
+        ).map(({ key, label, Icon }) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={method === key}
+            onClick={() => {
+              setMethod(key);
+              setError("");
+            }}
+            className={cn(
+              "flex items-center justify-center gap-2 py-2 px-3 text-xs font-bold rounded-xl transition-all cursor-pointer",
+              method === key ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-900"
+            )}
           >
-            Email address
-          </label>
-          <input
-            id="email"
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="Enter your email address"
-            className="h-12 w-full rounded-xl bg-[#FFF9FA]/60 border border-slate-200 px-4 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-[#FE375D] focus:ring-2 focus:ring-[#FE375D]/15 transition-all outline-none"
-          />
-        </div>
+            <Icon className="h-3.5 w-3.5 shrink-0 text-[#FE375D]" />
+            <span>{label}</span>
+          </button>
+        ))}
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {method === "email" ? (
+          <div>
+            <label
+              htmlFor="email"
+              className="block text-xs font-bold text-slate-800 mb-1.5"
+            >
+              Email address
+            </label>
+            <input
+              id="email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Enter your email address"
+              className="h-12 w-full rounded-xl bg-[#FFF9FA]/60 border border-slate-200 px-4 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-[#FE375D] focus:ring-2 focus:ring-[#FE375D]/15 transition-all outline-none"
+            />
+            <p className="mt-1 text-[11px] text-slate-500">We&apos;ll email the code to you.</p>
+          </div>
+        ) : (
+          <div>
+            <label
+              htmlFor="phone"
+              className="block text-xs font-bold text-slate-800 mb-1.5"
+            >
+              Phone number
+            </label>
+            <PhoneInput id="phone" required value={phone} onChange={setPhone} />
+            <p className="mt-1 text-[11px] text-slate-500">
+              Use the number on your account. We&apos;ll text the code to it.
+            </p>
+          </div>
+        )}
 
         <button
           type="submit"

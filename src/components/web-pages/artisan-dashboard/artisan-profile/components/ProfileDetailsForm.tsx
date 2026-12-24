@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Field, TextField, TextArea, controlClass } from "@/components/ui/field";
 import { ProfessionInput } from "@/components/shared/ProfessionInput";
+import { PhoneInput } from "@/components/shared/PhoneInput";
 import { AiPillButton, AiPolishButton, useAiWrite } from "@/components/assistant/AiWriteButton";
 import { LabelListInput } from "@/components/shared/LabelListInput";
 import { AddressAutocomplete } from "@/components/ui/address-autocomplete";
@@ -187,11 +188,11 @@ export function ProfileDetailsForm({
           </p>
         </div>
 
-        <Field label="Direct Phone Number">
-          <TextField
+        <Field as="div" label="Direct Phone Number">
+          <PhoneInput
+            variant="field"
             value={form.phone}
-            onChange={(e) => onChange("phone", e.target.value)}
-            placeholder="(512) 555-0198"
+            onChange={(value) => onChange("phone", value)}
           />
         </Field>
 

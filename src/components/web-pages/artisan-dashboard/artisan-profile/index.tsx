@@ -10,6 +10,7 @@ import type {
   ProfileFormState,
   AvailabilityStatus,
 } from "./types";
+import { isValidPhone } from "@/components/shared/PhoneInput";
 
 export function ProfessionalProfileManager({
   user,
@@ -178,6 +179,12 @@ export function ProfessionalProfileManager({
 
   // Handle full profile submission using multipart FormData
   const handleSave = async () => {
+    // An old number saved without a country code may stay; a changed one must be complete.
+    const phone = form.phone.trim();
+    if (phone && phone !== (user?.phone || "") && !isValidPhone(phone)) {
+      toast.error("Enter a valid phone number with the country code.");
+      return;
+    }
     setIsSaving(true);
     try {
       const formData = new FormData();

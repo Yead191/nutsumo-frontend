@@ -5,18 +5,22 @@ export function Field({
   hint,
   children,
   className,
+  as = "label",
 }: {
   label: string;
   hint?: string;
   children: React.ReactNode;
   className?: string;
+  /** Use "div" when the control has its own buttons (a label would click the first one). */
+  as?: "label" | "div";
 }) {
+  const Tag = as;
   return (
-    <label className={cn("block space-y-1.5", className)}>
+    <Tag className={cn("block space-y-1.5", className)}>
       <span className="block font-display text-sm font-semibold text-title">{label}</span>
       {children}
       {hint ? <span className="block text-xs text-muted">{hint}</span> : null}
-    </label>
+    </Tag>
   );
 }
 

@@ -3,8 +3,19 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { nextFetch } from "@/helpers/next-fetch/core/NextFetch";
+import type { OtpChannel } from "@/lib/auth-redirect";
 
-const RESEND_OTP_ENDPOINT = "/auth/forget-password";
+const RESEND_OTP_ENDPOINT = "/auth/resend-otp";
+
+export type ResendTarget = {
+  email?: string;
+  phone?: string;
+  channel?: OtpChannel;
+};
+
+export type ResendResult =
+  | { ok: true; channel?: OtpChannel; sentTo?: string }
+  | { ok: false; message: string };
 
 export function useResendOtp(cooldownSeconds = 30) {
   const [resendIn, setResendIn] = useState(0);
@@ -16,28 +27,45 @@ export function useResendOtp(cooldownSeconds = 30) {
   }, [resendIn]);
 
   const resend = useCallback(
-    async (email: string) => {
-      if (!email) {
-        toast.error("Please enter a valid email address.", { id: "resend-otp" });
-        return false;
+    async (target: ResendTarget | string): Promise<ResendResult> => {
+      const t: ResendTarget = typeof target === "string" ? { email: target } : target;
+      if (!t.email && !t.phone) {
+        const message = "Missing email or phone number. Please start again.";
+        toast.error(message, { id: "resend-otp" });
+        return { ok: false, message };
       }
-      if (resendIn > 0) return false;
+      if (resendIn > 0) return { ok: false, message: "" };
 
       setResendIn(cooldownSeconds);
       try {
         const res = await nextFetch(RESEND_OTP_ENDPOINT, {
           method: "POST",
-          body: { email },
+          body: {
+            ...(t.email ? { email: t.email } : { phone: t.phone }),
+            ...(t.channel ? { channel: t.channel } : {}),
+          },
         });
         if (res?.success) {
-          toast.success(res?.message || "Verification code sent to your email", { id: "resend-otp" });
-          return true;
+          const channel: OtpChannel | undefined =
+            res.data?.channel === "sms" || res.data?.channel === "email"
+              ? res.data.channel
+              : t.channel;
+          const sentTo: string | undefined = res.data?.sentTo;
+          toast.success(sentTo ? `New code sent to ${sentTo}` : res?.message || "New code sent", {
+            id: "resend-otp",
+          });
+          return { ok: true, channel, sentTo };
         }
-        toast.error(res?.message || "Failed to resend code", { id: "resend-otp" });
-        return false;
+        // Let them try again straight away, e.g. with the other option.
+        setResendIn(0);
+        const message = res?.message || "Couldn't send a new code. Please try again.";
+        toast.error(message, { id: "resend-otp" });
+        return { ok: false, message };
       } catch {
-        toast.error("Something went wrong while resending OTP", { id: "resend-otp" });
-        return false;
+        setResendIn(0);
+        const message = "Something went wrong while sending a new code.";
+        toast.error(message, { id: "resend-otp" });
+        return { ok: false, message };
       }
     },
     [resendIn, cooldownSeconds]

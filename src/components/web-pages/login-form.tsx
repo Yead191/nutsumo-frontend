@@ -17,6 +17,7 @@ import {
   isStaffRole,
   redirectFromParams,
   redirectQuery,
+  verifyOtpHref,
 } from "@/lib/auth-redirect";
 import { rejectStaffSession } from "@/lib/staff-session";
 
@@ -60,14 +61,26 @@ export function LoginForm() {
       const errMessage = (response?.message || "").toLowerCase();
       if (
         !response?.success &&
-        (errMessage.includes("not verified") ||
+        (response?.sentTo ||
+          response?.channel ||
+          errMessage.includes("not verified") ||
           errMessage.includes("verification code") ||
-          (response as any)?.suggestRoute?.includes("verify-email"))
+          (response as { suggestRoute?: string })?.suggestRoute?.includes("verify-email"))
       ) {
-        toast.info("Your email is not verified yet. A verification code has been sent.");
+        toast.info(
+          response?.sentTo
+            ? `Your account is not verified yet. We sent a code to ${response.sentTo}.`
+            : "Your account is not verified yet. We sent you a new code."
+        );
         router.push(
-          "/verify-otp?email=" + encodeURIComponent(email) + "&flow=verify&role=ARTISAN" +
-            redirectQuery(redirectTo)
+          verifyOtpHref({
+            email: response?.email || email,
+            flow: "verify",
+            role: "ARTISAN",
+            channel: response?.channel,
+            sentTo: response?.sentTo,
+            redirect: redirectTo,
+          })
         );
         return;
       }

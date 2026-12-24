@@ -17,6 +17,11 @@ export interface FetchResponse<T = any> {
   data?: T;
   error?: string | null;
   pagination?: Pagination;
+  /** Sent with some auth errors (e.g. unverified account): where the code went. */
+  email?: string;
+  phone?: string;
+  channel?: "sms" | "email";
+  sentTo?: string;
 }
 
 type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -100,6 +105,11 @@ export const nextFetch = async <T = any>(
             ? "Your account has been blocked. Please contact support."
             : "Request failed"),
         error: json?.errorMessages || "Request failed",
+        // Unverified-account replies say where a new code was sent.
+        ...(typeof json?.email === "string" ? { email: json.email } : {}),
+        ...(typeof json?.phone === "string" ? { phone: json.phone } : {}),
+        ...(json?.channel === "sms" || json?.channel === "email" ? { channel: json.channel } : {}),
+        ...(typeof json?.sentTo === "string" ? { sentTo: json.sentTo } : {}),
       };
     }
 

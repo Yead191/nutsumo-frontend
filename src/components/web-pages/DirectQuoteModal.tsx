@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -16,7 +16,20 @@ import { createJobAction } from "@/helpers/next-fetch/apiActions/jobActions";
 import { getImageUrl } from "@/lib/getImageUrl";
 import { AddressAutocomplete } from "@/components/ui/address-autocomplete";
 import type { QuoteViewer } from "@/lib/quoteViewer";
-import type { ICategoryItem } from "@/helpers/next-fetch/apiActions/marketplaceActions";
+import type {
+  ICategoryItem,
+  IArtisanServiceItem,
+} from "@/helpers/next-fetch/apiActions/marketplaceActions";
+
+/** One choice in "Type of work": a service this pro offers, a category, or the customer's own words. */
+type WorkOption = {
+  value: string;
+  label: string;
+  serviceId?: string;
+  categoryId?: string;
+  customName?: string;
+};
+const OTHER = "other";
 
 interface DirectQuoteModalProps {
   isOpen: boolean;
@@ -35,8 +48,11 @@ interface DirectQuoteModalProps {
     trade?: string;
     businessName?: string;
     location?: string;
+    category?: { _id?: string; name?: string } | string | null;
   };
   categories?: ICategoryItem[];
+  /** The services this pro lists; shown first in "Type of work". */
+  services?: IArtisanServiceItem[];
   preselectedServiceId?: string;
   preselectedServiceName?: string;
   viewer?: QuoteViewer | null;
@@ -47,6 +63,7 @@ export function DirectQuoteModal({
   onClose,
   artisan,
   categories = [],
+  services = [],
   preselectedServiceId,
   preselectedServiceName,
   viewer = null,
@@ -56,7 +73,8 @@ export function DirectQuoteModal({
   // Form State
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("");
+  const [workChoice, setWorkChoice] = useState("");
+  const [customWork, setCustomWork] = useState("");
   const [location, setLocation] = useState("");
   const [postCode, setPostCode] = useState("");
   const [budget, setBudget] = useState("");
@@ -67,17 +85,55 @@ export function DirectQuoteModal({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [returnTo, setReturnTo] = useState("/");
 
-  // Auto-match category if artisan has a matching trade
+  const proCategoryId =
+    typeof artisan.category === "string" ? artisan.category : artisan.category?._id || "";
+
+  // What the customer can pick: this pro's own services when listed, otherwise the
+  // categories. "Something else" always lets them type the work themselves.
+  const workOptions = useMemo<WorkOption[]>(() => {
+    const own = services
+      .filter((s) => s && s.isActive !== false)
+      .map((s) => ({
+        value: `svc:${s._id}`,
+        label: s.service?.name || s.customName || "Service",
+        serviceId: s.service?._id,
+        categoryId: s.service?.category?._id || proCategoryId || undefined,
+        customName: s.service ? undefined : s.customName,
+      }));
+    if (own.length) return own;
+    return categories.map((c) => ({ value: `cat:${c._id}`, label: c.name, categoryId: c._id }));
+  }, [services, categories, proCategoryId]);
+
+  // A catalog service picked on a category page, not one of this pro's listings.
+  const presetService =
+    preselectedServiceId &&
+    !workOptions.some(
+      (o) => o.value === `svc:${preselectedServiceId}` || o.serviceId === preselectedServiceId,
+    )
+      ? preselectedServiceId
+      : "";
+
+  // Each time the form opens: pick the service they clicked, else this pro's own category.
   useEffect(() => {
-    if (categories.length > 0 && !selectedCategory) {
-      const proTrade = (artisan.trade || artisan.user?.trade || "").toLowerCase();
-      const matched = categories.find((c) =>
-        proTrade.includes(c.name.toLowerCase()) || c.name.toLowerCase().includes(proTrade)
-      );
-      if (matched) setSelectedCategory(matched._id);
-      else setSelectedCategory(categories[0]._id);
-    }
-  }, [categories, artisan, selectedCategory]);
+    if (!isOpen) return;
+    const clicked = preselectedServiceId
+      ? workOptions.find(
+          (o) => o.value === `svc:${preselectedServiceId}` || o.serviceId === preselectedServiceId,
+        )
+      : undefined;
+    const proTrade = (artisan.trade || artisan.user?.trade || "").trim().toLowerCase();
+    const sameCategory =
+      workOptions.find((o) => o.value === `cat:${proCategoryId}`) ||
+      (proTrade
+        ? workOptions.find(
+            (o) =>
+              o.value.startsWith("cat:") &&
+              (proTrade.includes(o.label.toLowerCase()) || o.label.toLowerCase().includes(proTrade)),
+          )
+        : undefined);
+    setWorkChoice(clicked?.value || (workOptions.length === 1 ? workOptions[0].value : sameCategory?.value || ""));
+    setCustomWork("");
+  }, [isOpen, preselectedServiceId, workOptions, proCategoryId, artisan.trade, artisan.user?.trade]);
 
   useEffect(() => {
     if (!isOpen || typeof window === "undefined") return;
@@ -162,6 +218,16 @@ export function DirectQuoteModal({
       return;
     }
 
+    const picked = workOptions.find((o) => o.value === workChoice);
+    if (!presetService && !picked && workChoice !== OTHER) {
+      toast.error("Please choose the type of work, or pick \"Something else\" and type it.");
+      return;
+    }
+    if (!presetService && workChoice === OTHER && customWork.trim().length < 3) {
+      toast.error("Please type the work you need (at least 3 characters).");
+      return;
+    }
+
     if (!location.trim()) {
       toast.error("Please provide your task location or address.");
       return;
@@ -182,8 +248,17 @@ export function DirectQuoteModal({
       if (postCode.trim()) formData.append("postCode", postCode.trim());
       if (budget && Number(budget) > 0) formData.append("budget", String(Number(budget)));
       if (preferredDate) formData.append("preferredDate", new Date(preferredDate).toISOString());
-      if (selectedCategory) formData.append("category", selectedCategory);
-      if (preselectedServiceId) formData.append("service", preselectedServiceId);
+      const categoryId = picked?.categoryId || proCategoryId;
+      if (categoryId) formData.append("category", categoryId);
+      if (presetService) {
+        formData.append("service", presetService);
+      } else if (workChoice === OTHER) {
+        formData.append("customServiceName", customWork.trim());
+      } else if (picked?.serviceId) {
+        formData.append("service", picked.serviceId);
+      } else if (picked?.customName) {
+        formData.append("customServiceName", picked.customName);
+      }
 
       // PIN DIRECTLY TO THIS ARTISAN
       formData.append("selectedArtisan", artisanUserId);
@@ -294,28 +369,47 @@ export function DirectQuoteModal({
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Master bathroom pipe leak repair"
+              placeholder="e.g. Kitchen tap repair, or Business plan review"
               className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-base sm:text-sm text-title placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
             />
           </div>
 
-          {/* Category Select (if not preselected) */}
-          {categories.length > 0 && (
+          {/* Type of work: this pro's services (or categories), or their own words */}
+          {!presetService && (
             <div>
               <label className="block font-bold text-title mb-1">
-                Category
+                Type of work <span className="text-rose-500">*</span>
               </label>
-              <select
-                value={selectedCategory}
-                onChange={(e) => setSelectedCategory(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-base sm:text-sm text-title focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
-              >
-                {categories.map((c) => (
-                  <option key={c._id} value={c._id}>
-                    {c.name}
+              {workOptions.length > 0 && (
+                <select
+                  value={workChoice}
+                  onChange={(e) => setWorkChoice(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-base sm:text-sm text-title focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
+                >
+                  <option value="" disabled>
+                    Choose the work you need
                   </option>
-                ))}
-              </select>
+                  {workOptions.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+                  <option value={OTHER}>Something else (type it)</option>
+                </select>
+              )}
+              {(workChoice === OTHER || workOptions.length === 0) && (
+                <input
+                  type="text"
+                  value={customWork}
+                  maxLength={150}
+                  onChange={(e) => {
+                    setCustomWork(e.target.value);
+                    if (workOptions.length === 0) setWorkChoice(OTHER);
+                  }}
+                  placeholder="e.g. Business plan review, Event decoration, Tax filing"
+                  className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-base sm:text-sm text-title placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
+                />
+              )}
             </div>
           )}
 
