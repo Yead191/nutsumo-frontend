@@ -20,6 +20,7 @@ import type {
   ICategoryItem,
   IArtisanServiceItem,
 } from "@/helpers/next-fetch/apiActions/marketplaceActions";
+import { AiPolishButton } from "@/components/assistant/AiWriteButton";
 
 /** One choice in "Type of work": a service this pro offers, a category, or the customer's own words. */
 type WorkOption = {
@@ -434,6 +435,9 @@ export function DirectQuoteModal({
               placeholder="Describe the problem, requirements, timeline, or any specific materials needed..."
               className="w-full rounded-xl border border-slate-200 bg-white p-3 text-base sm:text-sm text-title placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary leading-relaxed"
             />
+            <div className="mt-2 flex justify-end">
+              <AiPolishButton value={description} onChange={setDescription} field="job description for a quote request" />
+            </div>
           </div>
 
           {/* Location & Postcode Row */}

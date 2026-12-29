@@ -10,6 +10,7 @@ import {
   type ReviewCriteriaScores,
   type ReviewCriterionKey,
 } from "@/lib/reviewCriteria";
+import { AiPolishButton } from "@/components/assistant/AiWriteButton";
 
 interface ConfirmCompletionModalProps {
   bookingId: string;
@@ -163,6 +164,9 @@ export function ConfirmCompletionModal({
               placeholder="What went well? What could be better?"
               className="w-full rounded-2xl border border-line bg-smoke/40 p-3 text-base sm:text-sm text-title placeholder:text-muted focus:bg-white focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
             />
+            <div className="mt-2 flex justify-end">
+              <AiPolishButton value={feedback} onChange={setFeedback} field="customer review of the professional" />
+            </div>
           </div>
 
           {/* ESCROW RELEASE NOTICE */}

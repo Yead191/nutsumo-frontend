@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { disputeBookingAction } from "@/helpers/next-fetch/apiActions/bookingActions";
+import { AiPolishButton } from "@/components/assistant/AiWriteButton";
 
 interface DisputeBookingModalProps {
   bookingId: string;
@@ -108,6 +109,9 @@ export function DisputeBookingModal({
               placeholder="Describe the issue in detail (e.g., job abandoned, damage caused, work not done according to agreed scope)..."
               className="w-full rounded-2xl border border-line bg-smoke/40 p-3 text-base sm:text-sm text-title placeholder:text-muted focus:bg-white focus:outline-none focus:ring-1 focus:ring-rose-500 focus:border-rose-500"
             />
+            <div className="mt-2 flex justify-end">
+              <AiPolishButton value={reason} onChange={setReason} field="dispute description for the Nutsumo support team" />
+            </div>
           </div>
 
           <div className="rounded-2xl bg-rose-50/70 p-3.5 border border-rose-100 text-xs text-rose-950 space-y-1.5">

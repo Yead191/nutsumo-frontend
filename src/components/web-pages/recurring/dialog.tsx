@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Loader2, X } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { AiPolishButton } from "@/components/assistant/AiWriteButton";
 
 /** Same modal shell as the booking modals (backdrop, rounded card, close button). */
 export function Dialog({
@@ -185,6 +186,9 @@ function ConfirmDialogBody({
             placeholder={reason.placeholder}
             className="w-full resize-none rounded-2xl border border-line bg-smoke/40 p-3 text-base text-title placeholder:text-muted focus:border-primary focus:bg-white focus:outline-none focus:ring-1 focus:ring-primary sm:text-sm"
           />
+          <div className="mt-2 flex justify-end">
+            <AiPolishButton value={text} onChange={setText} field="short reason for the other person" />
+          </div>
         </div>
       ) : null}
     </Dialog>

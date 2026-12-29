@@ -5,6 +5,7 @@ import { AlertCircle, X, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import type { IQuotationItem } from "@/helpers/next-fetch/apiActions/quotationActions";
 import { rejectQuotationAction } from "@/helpers/next-fetch/apiActions/quotationActions";
+import { AiPolishButton } from "@/components/assistant/AiWriteButton";
 
 interface RejectProposalModalProps {
   proposal: IQuotationItem;
@@ -110,6 +111,9 @@ export function RejectProposalModal({
           rows={3}
           className="w-full rounded-xl border border-line p-3 text-base sm:text-xs text-title focus:border-[#FE375D] focus:outline-none focus:ring-1 focus:ring-[#FE375D] resize-none"
         />
+        <div className="mt-2 flex justify-end">
+          <AiPolishButton value={reason} onChange={setReason} field="polite reason for declining the professional's quote" />
+        </div>
 
         <div className="mt-5 flex flex-col-reverse gap-2.5 *:justify-center sm:flex-row sm:items-center sm:justify-end sm:gap-2.5">
           <button

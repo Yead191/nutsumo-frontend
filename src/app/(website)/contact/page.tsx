@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { AiPolishButton } from "@/components/assistant/AiWriteButton";
 import {
   Mail,
   MapPin,
@@ -247,6 +248,9 @@ export default function ContactPage() {
                       placeholder="Please describe how we can assist you..."
                       className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-[15px] text-title placeholder:text-slate-400 focus:border-title focus:outline-none focus:ring-4 focus:ring-slate-100 transition"
                     />
+                    <div className="mt-2 flex justify-end">
+                      <AiPolishButton value={message} onChange={setMessage} field="message to Nutsumo support" />
+                    </div>
                   </div>
 
                   <button

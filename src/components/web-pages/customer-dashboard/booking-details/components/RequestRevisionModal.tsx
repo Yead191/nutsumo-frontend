@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AlertCircle, RefreshCw, X, Loader2, Info } from "lucide-react";
 import { toast } from "sonner";
 import { requestBookingRevisionAction } from "@/helpers/next-fetch/apiActions/bookingActions";
+import { AiPolishButton } from "@/components/assistant/AiWriteButton";
 
 interface RequestRevisionModalProps {
   bookingId: string;
@@ -103,6 +104,9 @@ export function RequestRevisionModal({
               placeholder="E.g., The pipe joint on the left still has a slight water seep. Please inspect the seal and tighten before finalizing..."
               className="w-full rounded-2xl border border-line bg-smoke/40 p-3 text-base sm:text-sm text-title placeholder:text-muted focus:bg-white focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
             />
+            <div className="mt-2 flex justify-end">
+              <AiPolishButton value={revisionNotes} onChange={setRevisionNotes} field="revision request to the professional" />
+            </div>
           </div>
 
           <div className="rounded-2xl bg-blue-50/70 p-3.5 border border-blue-100 text-xs text-blue-950 flex items-start gap-2.5">

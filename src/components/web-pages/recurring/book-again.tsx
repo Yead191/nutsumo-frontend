@@ -10,6 +10,7 @@ import { atNine, ghs, ymdFromToday } from "@/lib/recurring";
 import { Dialog, DialogButtons } from "./dialog";
 import { AutoPayRow, DateInput, ONE_TIME, RepeatPicker, scheduleFields, type RepeatValue } from "./repeat-fields";
 import { Avatar } from "./plan-parts";
+import { AiPolishButton } from "@/components/assistant/AiWriteButton";
 
 /** "Book again" / "Make it regular" for a completed booking. */
 export function BookAgainActions({ booking }: { booking: IBookingItem }) {
@@ -171,6 +172,9 @@ function BookAgainDialog({
             placeholder="e.g. Same as last time, please bring extra supplies"
             className="w-full resize-none rounded-2xl border border-line bg-white p-3 text-base text-title placeholder:text-muted focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary sm:text-sm"
           />
+          <div className="mt-2 flex justify-end">
+            <AiPolishButton value={notes} onChange={setNotes} field="note to the professional about the visit" />
+          </div>
         </div>
 
         <div className="flex items-start gap-2 rounded-xl bg-emerald-50 p-3">
