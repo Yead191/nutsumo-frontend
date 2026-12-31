@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Loader2, ArrowRight, Mail, Smartphone } from "lucide-react";
 import { toast } from "sonner";
 import { nextFetch } from "@/helpers/next-fetch/core/NextFetch";
+import { phoneVerifierBody } from "@/lib/firebase-phone";
 import { PhoneInput, isValidPhone } from "@/components/shared/PhoneInput";
 import { verifyOtpHref } from "@/lib/auth-redirect";
 import { cn } from "@/lib/cn";
@@ -40,7 +41,7 @@ export function ForgotPasswordForm() {
         body:
           method === "email"
             ? { email: email.trim(), channel: "email" }
-            : { phone, channel: "sms" },
+            : { phone, channel: "sms", ...phoneVerifierBody() },
       });
 
       if (!res?.success) {
@@ -52,7 +53,8 @@ export function ForgotPasswordForm() {
 
       const channel = res.data?.channel || (method === "email" ? "email" : "sms");
       const sentTo: string | undefined = res.data?.sentTo;
-      toast.success(sentTo ? `Reset code sent to ${sentTo}.` : res.message || "Reset code sent.");
+      if (channel === "firebase") toast.info("Verify your phone number to reset your password.");
+      else toast.success(sentTo ? `Reset code sent to ${sentTo}.` : res.message || "Reset code sent.");
       router.push(
         verifyOtpHref({
           ...(method === "email" ? { email: email.trim() } : { phone }),

@@ -8,6 +8,7 @@ import Cookies from "js-cookie";
 import { toast } from "sonner";
 import { useGoogleLogin } from "@react-oauth/google";
 import { nextFetch } from "@/helpers/next-fetch/core/NextFetch";
+import { phoneVerifierBody } from "@/lib/firebase-phone";
 import { loginWithGoogle } from "@/helpers/next-fetch/apiActions/authActions";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { clearReferralCode, getReferralCode } from "@/lib/referral";
@@ -55,7 +56,7 @@ export function LoginForm() {
 
       const response = await nextFetch("/auth/login", {
         method: "POST",
-        body: { email, password, deviceId: getDeviceId() || undefined },
+        body: { email, password, deviceId: getDeviceId() || undefined, ...phoneVerifierBody() },
       });
       // Handle unverified account
       const errMessage = (response?.message || "").toLowerCase();
@@ -65,10 +66,12 @@ export function LoginForm() {
           response?.channel ||
           errMessage.includes("not verified") ||
           errMessage.includes("verification code") ||
-          (response as { suggestRoute?: string })?.suggestRoute?.includes("verify-email"))
+          (response as { suggestRoute?: string })?.suggestRoute?.includes("verify-"))
       ) {
         toast.info(
-          response?.sentTo
+          response?.channel === "firebase"
+            ? "Your account is not verified yet. Verify your phone number to continue."
+            : response?.sentTo
             ? `Your account is not verified yet. We sent a code to ${response.sentTo}.`
             : "Your account is not verified yet. We sent you a new code."
         );

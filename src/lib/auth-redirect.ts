@@ -52,7 +52,8 @@ export function isStaffRole(role: string | null | undefined): boolean {
   return Boolean(role && (STAFF_ROLES as readonly string[]).includes(String(role).toUpperCase()));
 }
 
-export type OtpChannel = "sms" | "email";
+/** `firebase`: the phone is verified with Firebase on this site (no server code). */
+export type OtpChannel = "sms" | "email" | "firebase";
 
 /** Link to the code screen. `email` or `phone` is the account identifier. */
 export function verifyOtpHref(opts: {
@@ -62,6 +63,8 @@ export function verifyOtpHref(opts: {
   role?: string;
   channel?: OtpChannel | string;
   sentTo?: string;
+  /** The account's phone, for verifying it with Firebase after sign-up. */
+  phoneNumber?: string;
   redirect?: string | null;
 }): string {
   const q = new URLSearchParams();
@@ -69,7 +72,8 @@ export function verifyOtpHref(opts: {
   else if (opts.phone) q.set("phone", opts.phone);
   q.set("flow", opts.flow);
   if (opts.role) q.set("role", opts.role);
-  if (opts.channel === "sms" || opts.channel === "email") q.set("channel", opts.channel);
+  if (opts.channel === "sms" || opts.channel === "email" || opts.channel === "firebase") q.set("channel", opts.channel);
+  if (opts.channel === "firebase" && opts.phoneNumber && opts.email) q.set("phoneNumber", opts.phoneNumber);
   if (opts.sentTo) q.set("sentTo", opts.sentTo);
   return "/verify-otp?" + q.toString() + redirectQuery(opts.redirect);
 }

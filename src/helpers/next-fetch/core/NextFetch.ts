@@ -20,7 +20,7 @@ export interface FetchResponse<T = any> {
   /** Sent with some auth errors (e.g. unverified account): where the code went. */
   email?: string;
   phone?: string;
-  channel?: "sms" | "email";
+  channel?: "sms" | "email" | "firebase";
   sentTo?: string;
 }
 

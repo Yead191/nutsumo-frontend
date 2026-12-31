@@ -7,6 +7,7 @@ import { Eye, EyeOff, Loader2, ArrowRight, UserCheck, Wrench, Gift } from "lucid
 import { toast } from "sonner";
 import { useGoogleLogin } from "@react-oauth/google";
 import { nextFetch } from "@/helpers/next-fetch/core/NextFetch";
+import { phoneVerifierBody } from "@/lib/firebase-phone";
 import { loginWithGoogle } from "@/helpers/next-fetch/apiActions/authActions";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import Cookies from "js-cookie";
@@ -126,6 +127,7 @@ export function SignupForm() {
           trade: role === "ARTISAN" ? trade.trim() : undefined,
           referralCode: referralCode || undefined,
           deviceId: getDeviceId() || undefined,
+          ...phoneVerifierBody(),
         },
       });
 
@@ -142,6 +144,7 @@ export function SignupForm() {
             role,
             channel: res?.channel,
             sentTo: res?.sentTo,
+            phoneNumber: phone,
             redirect: redirectTo,
           })
         );
@@ -157,10 +160,12 @@ export function SignupForm() {
 
       clearReferralCode();
       const verification = res.data?.verification as
-        | { channel?: "sms" | "email"; sentTo?: string }
+        | { channel?: "sms" | "email" | "firebase"; sentTo?: string }
         | undefined;
       toast.success(
-        verification?.sentTo
+        verification?.channel === "firebase"
+          ? "Account created. Verify your phone number to continue."
+          : verification?.sentTo
           ? `Account created. We sent a code to ${verification.sentTo}.`
           : res.message || "Account created. Enter the code we sent you."
       );
@@ -171,6 +176,7 @@ export function SignupForm() {
           role,
           channel: verification?.channel,
           sentTo: verification?.sentTo,
+          phoneNumber: phone,
           redirect: redirectTo,
         })
       );

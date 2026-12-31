@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2, ArrowRight, Mail, MessageSquare } from "lucide-react";
 import { toast } from "sonner";
 import Cookies from "js-cookie";
-import { nextFetch } from "@/helpers/next-fetch/core/NextFetch";
+import { nextFetch, type FetchResponse } from "@/helpers/next-fetch/core/NextFetch";
 import { useResendOtp } from "@/hooks/useResendOtp";
 import { OtpInput } from "@/components/ui/otp-input";
 import {
@@ -16,6 +16,7 @@ import {
   type OtpChannel,
 } from "@/lib/auth-redirect";
 import { rejectStaffSession } from "@/lib/staff-session";
+import { FirebasePhoneVerify } from "@/components/auth/FirebasePhoneVerify";
 
 export const RESET_TOKEN_KEY = "nutsumo:resetToken";
 const OTP_LENGTH = 4;
@@ -27,6 +28,8 @@ export function VerifyOtpForm() {
   // Forgot password by phone: the phone number is the identifier.
   const phone = email ? "" : searchParams.get("phone") || "";
   const channelParam = searchParams.get("channel");
+  // The number to verify with Firebase: from sign-up, or the reset phone.
+  const firebasePhone = searchParams.get("phoneNumber") || phone;
   const flow = searchParams.get("flow") === "reset" ? "reset" : "verify";
   const roleParam = searchParams.get("role") || "";
   const redirectTo = redirectFromParams(searchParams, "");
@@ -36,7 +39,7 @@ export function VerifyOtpForm() {
   const [error, setError] = React.useState("");
   const [sent, setSent] = React.useState<{ channel?: OtpChannel; sentTo?: string }>(() => ({
     channel:
-      channelParam === "sms" || channelParam === "email"
+      channelParam === "sms" || channelParam === "email" || channelParam === "firebase"
         ? channelParam
         : phone
           ? "sms"
@@ -59,6 +62,72 @@ export function VerifyOtpForm() {
       setError(result.message);
     }
   };
+
+  // After a correct code (or Firebase check): reset password, or sign in.
+  const handleSuccess = React.useCallback(
+    async (response: FetchResponse) => {
+      toast.success(response?.message || "Code verified.");
+
+      // Password Reset flow
+      if (flow === "reset") {
+        const data = response.data;
+        const token =
+          typeof data === "string"
+            ? data
+            : (data?.createToken || data?.resetPasswordToken || data?.token);
+
+        if (!token) {
+          toast.error("Could not obtain reset authorization. Please try again.");
+          return;
+        }
+
+        sessionStorage.setItem(RESET_TOKEN_KEY, token);
+        router.push("/reset-password");
+        return;
+      }
+
+      // Account Verification flow
+      const userRole = response.data?.role || roleParam;
+      const createToken = response.data?.createToken;
+
+      // Staff accounts use the separate staff dashboard, not the website.
+      if (isStaffRole(response.data?.role)) {
+        await rejectStaffSession();
+        router.push("/login?staff=1");
+        return;
+      }
+
+      if (createToken) {
+        Cookies.set("accessToken", createToken, { expires: 7, path: "/" });
+      }
+      if (userRole) {
+        Cookies.set("role", userRole, { expires: 7, path: "/" });
+      }
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("auth-changed"));
+      }
+
+      // If Artisan, route directly to ID Card & Selfie Verification!
+      if (userRole === "ARTISAN") {
+        toast.info("Please verify your National ID and selfie to complete registration.");
+        router.push(
+          `/verify-identity?email=${encodeURIComponent(email || response.data?.email || "")}${redirectQuery(redirectTo)}`
+        );
+        return;
+      }
+
+      // Signed in by the verification: go straight back to where they were.
+      if (createToken && redirectTo) {
+        router.push(redirectTo);
+        router.refresh();
+        return;
+      }
+
+      toast.success("Account verified! You can now log in.");
+      router.push("/login" + redirectQuery(redirectTo, "?"));
+    },
+    [email, flow, roleParam, router, redirectTo]
+  );
 
   const handleVerify = React.useCallback(
     async (otpToSubmit: string) => {
@@ -90,65 +159,7 @@ export function VerifyOtpForm() {
           return;
         }
 
-        toast.success(response?.message || "Code verified.");
-
-        // Password Reset flow
-        if (flow === "reset") {
-          const data = response.data;
-          const token =
-            typeof data === "string"
-              ? data
-              : (data?.createToken || data?.resetPasswordToken || data?.token);
-
-          if (!token) {
-            toast.error("Could not obtain reset authorization. Please try again.");
-            return;
-          }
-
-          sessionStorage.setItem(RESET_TOKEN_KEY, token);
-          router.push("/reset-password");
-          return;
-        }
-
-        // Account Verification flow
-        const userRole = response.data?.role || roleParam;
-        const createToken = response.data?.createToken;
-
-        // Staff accounts use the separate staff dashboard, not the website.
-        if (isStaffRole(response.data?.role)) {
-          await rejectStaffSession();
-          router.push("/login?staff=1");
-          return;
-        }
-
-        if (createToken) {
-          Cookies.set("accessToken", createToken, { expires: 7, path: "/" });
-        }
-        if (userRole) {
-          Cookies.set("role", userRole, { expires: 7, path: "/" });
-        }
-        if (typeof window !== "undefined") {
-          window.dispatchEvent(new Event("auth-changed"));
-        }
-
-        // If Artisan, route directly to ID Card & Selfie Verification!
-        if (userRole === "ARTISAN") {
-          toast.info("Please verify your National ID and selfie to complete registration.");
-          router.push(
-            `/verify-identity?email=${encodeURIComponent(email || response.data?.email || "")}${redirectQuery(redirectTo)}`
-          );
-          return;
-        }
-
-        // Signed in by the verification: go straight back to where they were.
-        if (createToken && redirectTo) {
-          router.push(redirectTo);
-          router.refresh();
-          return;
-        }
-
-        toast.success("Account verified! You can now log in.");
-        router.push("/login" + redirectQuery(redirectTo, "?"));
+        await handleSuccess(response);
       } catch (err: any) {
         console.error("verify-otp error:", err);
         toast.error(err?.message || "Verification failed. Please try again.");
@@ -156,8 +167,21 @@ export function VerifyOtpForm() {
         setIsSubmitting(false);
       }
     },
-    [email, phone, flow, roleParam, router, redirectTo]
+    [email, phone, handleSuccess]
   );
+
+  // Phone verified with Firebase: the backend checks the ID token.
+  const handleFirebaseVerified = async (idToken: string) => {
+    const response = await nextFetch("/auth/verify-phone", {
+      method: "POST",
+      body: { idToken, ...(email ? { email } : { phone }) },
+    });
+    if (!response?.success) {
+      throw new Error(response?.message || "Phone verification failed. Please try again.");
+    }
+    await handleSuccess(response);
+  };
+
 
   return (
     <div className="w-full max-w-md mx-auto">
@@ -174,6 +198,39 @@ export function VerifyOtpForm() {
         Verify your account
       </h1>
 
+      {sent.channel === "firebase" ? (
+        <div className="space-y-6">
+          <p className="text-sm text-slate-500">
+            {flow === "reset"
+              ? "Confirm your phone number to reset your password."
+              : "Confirm your phone number to finish setting up your account."}
+          </p>
+          <FirebasePhoneVerify
+            phone={firebasePhone}
+            editablePhone={!firebasePhone}
+            onVerified={handleFirebaseVerified}
+            submitLabel={flow === "reset" ? "Verify & Continue" : "Verify"}
+          />
+          <div className="text-center">
+            <p className="text-xs text-slate-500">Can&apos;t get a text message?</p>
+            <button
+              type="button"
+              onClick={() => handleResend("email")}
+              disabled={isCoolingDown || (!email && !phone)}
+              className="mt-2 inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 text-xs font-bold text-slate-700 transition-colors hover:border-[#FE375D] hover:text-[#FE375D] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <Mail className="h-3.5 w-3.5" />
+              Get a code by email instead
+            </button>
+          </div>
+          <div className="pt-2 text-center">
+            <Link href="/login" className="text-xs font-semibold text-slate-500 transition-colors hover:text-slate-800">
+              ← Back to Sign in
+            </Link>
+          </div>
+        </div>
+      ) : (
+      <>
       {/* Subtitle */}
       <p className="text-sm text-slate-500 mb-6">
         We sent a code {sent.channel === "sms" ? "by text message " : ""}to{" "}
@@ -258,6 +315,8 @@ export function VerifyOtpForm() {
           </Link>
         </div>
       </div>
+      </>
+      )}
     </div>
   );
 }

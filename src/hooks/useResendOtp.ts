@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { nextFetch } from "@/helpers/next-fetch/core/NextFetch";
+import { phoneVerifierBody } from "@/lib/firebase-phone";
 import type { OtpChannel } from "@/lib/auth-redirect";
 
 const RESEND_OTP_ENDPOINT = "/auth/resend-otp";
@@ -43,14 +44,20 @@ export function useResendOtp(cooldownSeconds = 30) {
           body: {
             ...(t.email ? { email: t.email } : { phone: t.phone }),
             ...(t.channel ? { channel: t.channel } : {}),
+            ...phoneVerifierBody(),
           },
         });
         if (res?.success) {
           const channel: OtpChannel | undefined =
-            res.data?.channel === "sms" || res.data?.channel === "email"
+            res.data?.channel === "sms" || res.data?.channel === "email" || res.data?.channel === "firebase"
               ? res.data.channel
               : t.channel;
           const sentTo: string | undefined = res.data?.sentTo;
+          if (channel === "firebase") {
+            // Nothing was sent yet: the screen texts the code through Firebase.
+            setResendIn(0);
+            return { ok: true, channel, sentTo };
+          }
           toast.success(sentTo ? `New code sent to ${sentTo}` : res?.message || "New code sent", {
             id: "resend-otp",
           });
