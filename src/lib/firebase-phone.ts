@@ -76,6 +76,7 @@ export async function confirmPhoneCode(confirmation: ConfirmationResult, code: s
 /** Plain-language message for a Firebase phone auth error. */
 export function phoneErrorMessage(error: unknown): string {
   const code = (error as { code?: string })?.code || "";
+  console.warn("Firebase phone verification error", error);
   switch (code) {
     case "auth/invalid-phone-number":
     case "auth/missing-phone-number":
@@ -98,6 +99,6 @@ export function phoneErrorMessage(error: unknown): string {
     case "auth/network-request-failed":
       return "No connection. Check your internet and try again.";
     default:
-      return "We couldn't send or check the code. Please try again, or get it by email.";
+      return `We couldn't send or check the code. Please try again, or get it by email.${code ? ` (${code})` : ""}`;
   }
 }
