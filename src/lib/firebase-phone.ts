@@ -5,16 +5,15 @@ import type { ConfirmationResult, RecaptchaVerifier } from "firebase/auth";
 /**
  * Phone codes sent by Firebase Authentication. Firebase texts the code and
  * gives back an ID token, which the backend checks at /auth/verify-phone.
- * The web config is public by design (Firebase web apps ship it to every
- * browser), so Nutsumo's project is the default; NEXT_PUBLIC_FIREBASE_* can
- * point elsewhere. Phone codes go through Firebase only when the backend also
- * has FIREBASE_PROJECT_ID set; otherwise the server texts or emails a code.
+ * The web config comes from NEXT_PUBLIC_FIREBASE_* at build time. Without it
+ * the site keeps the old flow: the server texts or emails a code. Phone codes
+ * go through Firebase only when the backend also has FIREBASE_PROJECT_ID set.
  */
 const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "AIzaSyDAeCFUII2XXUZcaoSMg81FFJVfa3rr61o",
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "nutsumootp.firebaseapp.com",
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "nutsumootp",
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || "1:534120064676:web:17215cb2c7565767862831",
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "",
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "",
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "",
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || "",
 };
 
 export const firebasePhoneEnabled = Boolean(
