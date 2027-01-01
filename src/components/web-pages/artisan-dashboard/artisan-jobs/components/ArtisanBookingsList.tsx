@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import type { IBookingItem } from "../types";
 import { bookingFeeBreakdown, DEFAULT_FEE_RATES, type IFeeRates } from "@/lib/taxCalculator";
+import { bookingContact } from "@/lib/contact-access";
 
 interface ArtisanBookingsListProps {
   bookings: IBookingItem[];
@@ -146,7 +147,7 @@ export function ArtisanBookingsList({ bookings, feeRates = DEFAULT_FEE_RATES }: 
                   <User className="h-3.5 w-3.5 shrink-0 text-muted" />
                   <span className="truncate">{clientName}</span>
                 </div>
-                {clientId ? (
+                {clientId && bookingContact(booking).canMessage ? (
                   <Link
                     href={`/pro/messages?recipient=${clientId}`}
                     className="inline-flex items-center gap-2 font-semibold text-primary hover:underline"

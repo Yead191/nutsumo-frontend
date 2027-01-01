@@ -58,6 +58,7 @@ import { ImageLightboxModal } from "@/components/shared/ImageLightboxModal";
 import { ProTripCard } from "@/components/web-pages/live-tracking/ProTripCard";
 import { RecurringVisitLink } from "@/components/web-pages/recurring/plan-parts";
 import { planIdOf, recurrenceText } from "@/lib/recurring";
+import { bookingContact } from "@/lib/contact-access";
 
 const TRACKABLE_BOOKING_STATUSES = ["CONFIRMED", "IN_PROGRESS", "REVISION_REQUESTED"];
 
@@ -202,6 +203,7 @@ export function ArtisanJobDetailView({
 
   const isRecurring = Boolean(job.recurrence?.frequency);
   const planId = planIdOf(booking?.recurringPlan);
+  const contact = bookingContact(booking);
 
   const handleSubmitProposal = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -283,8 +285,8 @@ export function ArtisanJobDetailView({
           <ArrowLeft className="h-4 w-4" />
           <span>Back to Jobs & Proposals</span>
         </Link>
-        {/* Chat opens once the pro has quoted (the backend enforces the same rule). */}
-        {customerId && (existingQuotation || booking) ? (
+        {/* Chat opens once the customer has paid (the backend enforces the same rule). */}
+        {customerId && contact.canMessage ? (
           <Link
             href={`/pro/messages?to=${customerId}&job=${job._id}`}
             className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-title shadow-2xs transition-colors hover:border-primary/50 hover:text-primary"
@@ -637,7 +639,7 @@ export function ArtisanJobDetailView({
                 <p className="mt-4 text-xs leading-relaxed text-muted">
                   Contact details stay private. Call or message your client inside Nutsumo.
                 </p>
-                {customerId ? (
+                {customerId && contact.canMessage ? (
                   <Link
                     href={`/pro/messages?to=${customerId}&job=${job._id}`}
                     className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-line py-2.5 text-sm font-semibold text-title transition-colors hover:border-primary/50 hover:text-primary"
@@ -646,7 +648,7 @@ export function ArtisanJobDetailView({
                     Message client
                   </Link>
                 ) : null}
-                {customerId && booking.status !== "CANCELLED" ? (
+                {customerId && contact.canCall ? (
                   <CallButtons
                     variant="pill"
                     className="mt-2"

@@ -238,10 +238,12 @@ export function QuoteDetail({
         ) : null}
 
         <div className="flex flex-wrap items-center gap-2 border-t border-line/70 px-5 py-4 sm:px-6">
-          <Button href={`/account/messages?dm=${quote.proId}`} size="sm" variant="ghost">
-            <MessageCircle className="h-4 w-4" />
-            Message
-          </Button>
+          {hired ? (
+            <Button href={`/account/messages?dm=${quote.proId}`} size="sm" variant="ghost">
+              <MessageCircle className="h-4 w-4" />
+              Message
+            </Button>
+          ) : null}
           {pro ? (
             <Button href={`/browse-pros/${pro.id}`} size="sm" variant="ghost">
               <UserRound className="h-4 w-4" />

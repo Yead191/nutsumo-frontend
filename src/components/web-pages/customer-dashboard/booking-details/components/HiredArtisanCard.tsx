@@ -7,9 +7,12 @@ import { CallButtons } from "@/components/call/CallButtons";
 
 interface HiredArtisanCardProps {
   artisan: IBookingUser;
+  /** Chat opens once the booking is paid; calls only while it's running. */
+  canMessage?: boolean;
+  canCall?: boolean;
 }
 
-export function HiredArtisanCard({ artisan }: HiredArtisanCardProps) {
+export function HiredArtisanCard({ artisan, canMessage = true, canCall = true }: HiredArtisanCardProps) {
   const avatarUrl = artisan?.image ? getImageUrl(artisan.image) : null;
 
   return (
@@ -69,16 +72,23 @@ export function HiredArtisanCard({ artisan }: HiredArtisanCardProps) {
           <span>View profile</span>
         </Link>
 
-        <Link
-          href={`/account/messages?recipient=${artisan?._id}`}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover text-white py-2.5 text-xs font-semibold shadow-xs transition-colors"
-        >
-          <MessageSquare className="h-4 w-4" />
-          <span>Chat on Nutsumo</span>
-        </Link>
+        {canMessage ? (
+          <Link
+            href={`/account/messages?recipient=${artisan?._id}`}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover text-white py-2.5 text-xs font-semibold shadow-xs transition-colors"
+          >
+            <MessageSquare className="h-4 w-4" />
+            <span>Chat on Nutsumo</span>
+          </Link>
+        ) : (
+          <span className="inline-flex items-center justify-center gap-2 rounded-xl border border-dashed border-line px-3 py-2.5 text-center text-xs font-medium text-muted">
+            <Lock className="h-3.5 w-3.5 shrink-0" />
+            <span>Chat opens after payment</span>
+          </span>
+        )}
       </div>
 
-      {artisan?._id ? (
+      {artisan?._id && canCall ? (
         <CallButtons
           variant="pill"
           calleeId={artisan._id}

@@ -187,6 +187,10 @@ export function ChatInbox({
   const active = conversations.find((c) => c._id === activeId) ?? null;
   const activeIsSupport = isSupportConversation(active);
   const activeOther = active && !activeIsSupport ? otherParticipant(active, me.id) : undefined;
+  // Messages and calls open once the customer has paid for a booking; calls
+  // only while it's running. Missing `access` (older server) means allowed.
+  const canMessageActive = activeIsSupport || active?.access?.canMessage !== false;
+  const canCallActive = !activeIsSupport && active?.access?.canCall !== false;
   const thread = activeId ? messages[activeId] : undefined;
 
   const previews = useMemo(() => files.map((file) => URL.createObjectURL(file)), [files]);
@@ -673,7 +677,7 @@ export function ChatInbox({
                   <span className="truncate">{active.job.title}</span>
                 </Link>
               ) : null}
-              {!activeIsSupport && activeOther?._id ? (
+              {canCallActive && activeOther?._id ? (
                 <CallButtons
                   calleeId={activeOther._id}
                   name={activeOther.name}
@@ -820,77 +824,83 @@ export function ChatInbox({
             </div>
 
             {/* Composer */}
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                void send();
-              }}
-              className="border-t border-slate-200 bg-white p-3 sm:p-4"
-            >
-              {files.length ? (
-                <div className="mb-3 flex flex-wrap gap-2">
-                  {previews.map((url, index) => (
-                    <span key={url} className="relative h-16 w-16 overflow-hidden rounded-lg ring-1 ring-slate-200">
-                      {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
-                      <img src={url} alt="" className="h-full w-full object-cover" />
-                      <button
-                        type="button"
-                        aria-label="Remove image"
-                        onClick={() => setFiles((list) => list.filter((_, i) => i !== index))}
-                        className="absolute right-0.5 top-0.5 grid h-5 w-5 place-items-center rounded-full bg-black/60 text-white cursor-pointer"
-                      >
-                        <X className="h-3 w-3" />
-                      </button>
-                    </span>
-                  ))}
+            {canMessageActive ? (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void send();
+                }}
+                className="border-t border-slate-200 bg-white p-3 sm:p-4"
+              >
+                {files.length ? (
+                  <div className="mb-3 flex flex-wrap gap-2">
+                    {previews.map((url, index) => (
+                      <span key={url} className="relative h-16 w-16 overflow-hidden rounded-lg ring-1 ring-slate-200">
+                        {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
+                        <img src={url} alt="" className="h-full w-full object-cover" />
+                        <button
+                          type="button"
+                          aria-label="Remove image"
+                          onClick={() => setFiles((list) => list.filter((_, i) => i !== index))}
+                          className="absolute right-0.5 top-0.5 grid h-5 w-5 place-items-center rounded-full bg-black/60 text-white cursor-pointer"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
+                <div className="flex items-end gap-2">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    hidden
+                    onChange={(e) => onPickFiles(e.target.files)}
+                  />
+                  <button
+                    type="button"
+                    aria-label="Attach photos"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={files.length >= MAX_IMAGES}
+                    className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-copy hover:bg-slate-100 hover:text-title disabled:opacity-40 cursor-pointer"
+                  >
+                    <ImagePlus className="h-5 w-5" />
+                  </button>
+                  <textarea
+                    value={draft}
+                    onChange={(e) => onDraftChange(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                        e.preventDefault();
+                        void send();
+                      }
+                    }}
+                    rows={1}
+                    placeholder={activeIsSupport ? "Message the Nutsumo team…" : "Type a message…"}
+                    className="max-h-36 min-h-11 flex-1 resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-[14.5px] text-title placeholder:text-slate-400 field-sizing-content focus:border-primary/50 focus:bg-white focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    aria-label="Send message"
+                    disabled={sending || (!draft.trim() && files.length === 0)}
+                    className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary text-white transition hover:bg-primary-hover disabled:opacity-40 cursor-pointer"
+                  >
+                    {sending ? <Loader2 className="h-5 w-5 animate-spin" /> : <SendHorizontal className="h-5 w-5" />}
+                  </button>
                 </div>
-              ) : null}
-              <div className="flex items-end gap-2">
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  hidden
-                  onChange={(e) => onPickFiles(e.target.files)}
-                />
-                <button
-                  type="button"
-                  aria-label="Attach photos"
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={files.length >= MAX_IMAGES}
-                  className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-copy hover:bg-slate-100 hover:text-title disabled:opacity-40 cursor-pointer"
-                >
-                  <ImagePlus className="h-5 w-5" />
-                </button>
-                <textarea
-                  value={draft}
-                  onChange={(e) => onDraftChange(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-                      e.preventDefault();
-                      void send();
-                    }
-                  }}
-                  rows={1}
-                  placeholder={activeIsSupport ? "Message the Nutsumo team…" : "Type a message…"}
-                  className="max-h-36 min-h-11 flex-1 resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-[14.5px] text-title placeholder:text-slate-400 field-sizing-content focus:border-primary/50 focus:bg-white focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  aria-label="Send message"
-                  disabled={sending || (!draft.trim() && files.length === 0)}
-                  className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary text-white transition hover:bg-primary-hover disabled:opacity-40 cursor-pointer"
-                >
-                  {sending ? <Loader2 className="h-5 w-5 animate-spin" /> : <SendHorizontal className="h-5 w-5" />}
-                </button>
-              </div>
-              <p className="mt-2 hidden text-[11px] text-slate-400 sm:block">
-                {activeIsSupport
-                  ? "Enter to send · Shift + Enter for a new line · You're messaging the Nutsumo team"
-                  : "Enter to send · Shift + Enter for a new line · Keep payments on Nutsumo to stay escrow-protected"}
+                <p className="mt-2 hidden text-[11px] text-slate-400 sm:block">
+                  {activeIsSupport
+                    ? "Enter to send · Shift + Enter for a new line · You're messaging the Nutsumo team"
+                    : "Enter to send · Shift + Enter for a new line · Keep payments on Nutsumo to stay escrow-protected"}
+                </p>
+              </form>
+            ) : (
+              <p className="border-t border-slate-200 bg-white px-4 py-4 text-center text-sm text-slate-600">
+                {active.access?.reason || "You can message each other once the booking is paid."}
               </p>
-            </form>
+            )}
           </>
         )}
       </section>

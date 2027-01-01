@@ -4,6 +4,7 @@ import { BookingHeader } from "./components/BookingHeader";
 import { BookingEscrowTracker } from "./components/BookingEscrowTracker";
 import { CustomerEscrowActionCard } from "./components/CustomerEscrowActionCard";
 import { HiredArtisanCard } from "./components/HiredArtisanCard";
+import { bookingContact } from "@/lib/contact-access";
 import { BookingContractCard } from "./components/BookingContractCard";
 import { CustomerTrackingCard } from "@/components/web-pages/live-tracking/CustomerTrackingCard";
 import { BookAgainActions } from "@/components/web-pages/recurring/book-again";
@@ -46,7 +47,7 @@ export function BookingDetailsView({ booking, tracking, socketUrl }: BookingDeta
       )}
 
       {/* 4. HIRED ARTISAN CONTACT */}
-      <HiredArtisanCard artisan={booking.artisan} />
+      <HiredArtisanCard artisan={booking.artisan} {...bookingContact(booking)} />
 
       {/* 5. CONTRACT & TERMS */}
       <BookingContractCard booking={booking} />

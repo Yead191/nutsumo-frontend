@@ -21,6 +21,11 @@ export interface IChatConversation {
   /** True for the user's chat with the Nutsumo team. */
   isSupport?: boolean;
   kind?: "DIRECT" | "SUPPORT";
+  /**
+   * What the two people may do: messages and calls once the customer has paid
+   * for a booking, calls only while it's running. `reason` says what's missing.
+   */
+  access?: { canMessage: boolean; canCall: boolean; reason?: string };
 }
 
 export interface IChatMessage {

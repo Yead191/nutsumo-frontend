@@ -160,8 +160,8 @@ export function ProposalCard({
 
         {/* STATUS / ACTION BUTTONS */}
         <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
-          {/* Chat with this pro (opens or reuses the conversation) */}
-          {artisan?._id ? (
+          {/* Chat with this pro once you've hired them (it opens after payment) */}
+          {artisan?._id && isAccepted ? (
             <Link
               href={`/account/messages?to=${artisan._id}&job=${typeof proposal.job === "string" ? proposal.job : proposal.job?._id ?? ""}`}
               className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-4 py-2 text-xs font-semibold text-title transition-colors hover:border-[#FE375D]/50 hover:text-[#FE375D]"
